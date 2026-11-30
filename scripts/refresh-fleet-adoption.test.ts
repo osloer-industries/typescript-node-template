@@ -24,6 +24,7 @@ const OSLOER_OWNER = "osloer-industries";
 const GENERATED_AT_FIXTURE = "2026-01-15T12:00:00.000Z";
 const CI_WORKFLOW_FIXTURE = ".github/workflows/ci.yml";
 const WORKFLOW_LISTING_SUFFIX = "/contents/.github/workflows?";
+const UNEXPECTED_FETCH_INPUT = "unexpected fetch input";
 
 describe("refresh-fleet-adoption", () => {
   it("formats the generated-at preamble", () => {
@@ -153,7 +154,7 @@ describe("createGitHubWorkflowFetcher", () => {
       "fetch",
       vi.fn((url: unknown) => {
         if (typeof url !== "string") {
-          return Promise.reject(new Error("unexpected fetch input"));
+          return Promise.reject(new Error(UNEXPECTED_FETCH_INPUT));
         }
         if (url.includes(WORKFLOW_LISTING_SUFFIX)) {
           return Promise.resolve(
@@ -185,7 +186,7 @@ describe("createGitHubWorkflowFetcher", () => {
       "fetch",
       vi.fn((url: unknown) => {
         if (typeof url !== "string") {
-          return Promise.reject(new Error("unexpected fetch input"));
+          return Promise.reject(new Error(UNEXPECTED_FETCH_INPUT));
         }
         if (url.includes(WORKFLOW_LISTING_SUFFIX)) {
           return Promise.resolve(
@@ -203,7 +204,7 @@ describe("createGitHubWorkflowFetcher", () => {
       "fetch",
       vi.fn((url: unknown) => {
         if (typeof url !== "string") {
-          return Promise.reject(new Error("unexpected fetch input"));
+          return Promise.reject(new Error(UNEXPECTED_FETCH_INPUT));
         }
         if (url.includes(WORKFLOW_LISTING_SUFFIX)) {
           return Promise.resolve(new Response(JSON.stringify({ broken: true }), { status: 200 }));
@@ -244,7 +245,7 @@ describe("runRefreshFleetAdoptionCli", () => {
       "fetch",
       vi.fn((url: unknown) => {
         if (typeof url !== "string") {
-          return Promise.reject(new Error("unexpected fetch input"));
+          return Promise.reject(new Error(UNEXPECTED_FETCH_INPUT));
         }
         if (url.includes(WORKFLOW_LISTING_SUFFIX)) {
           return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
