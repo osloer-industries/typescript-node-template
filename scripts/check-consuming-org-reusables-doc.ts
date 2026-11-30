@@ -7,9 +7,9 @@ export const CONSUMING_ORG_REUSABLES_DOC = "docs/consuming-org-reusables.md";
 /** Concrete `vMAJOR.MINOR.PATCH` tags (not the `vX.Y.Z` placeholder). */
 const CONCRETE_VERSION_TAG = /# v\d+\.\d+\.\d+/gu;
 
-/** Versioned blob links into the org `.github` repository. */
+/** Versioned blob links into the org `.github` repository (anchored so the host cannot be spoofed). */
 const VERSIONED_ORG_GITHUB_BLOB =
-  /github\.com\/osloer-industries\/\.github\/blob\/v\d+\.\d+\.\d+\//giu;
+  /(?:^|[^\w./-])github\.com\/osloer-industries\/\.github\/blob\/v\d+\.\d+\.\d+\//giu;
 
 /** 40-char SHAs on lines that discuss org reusables (not `REUSABLES_SHA` or `<full-sha>` placeholders). */
 const CONCRETE_ORG_REUSABLE_SHA_LINE =

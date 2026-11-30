@@ -111,6 +111,13 @@ function isWorkflowListingEntry(value: unknown): value is { type: string; path: 
   return typeof value.type === "string" && typeof value.path === "string";
 }
 
+/** Workflow paths returned from the GitHub API contents listing (no traversal or odd segments). */
+const SAFE_GITHUB_WORKFLOW_PATH = /^\.github\/workflows\/[A-Za-z0-9._-]+\.(?:ya?ml)$/u;
+
+export function isSafeGitHubWorkflowPath(path: string): boolean {
+  return SAFE_GITHUB_WORKFLOW_PATH.test(path);
+}
+
 function hasGitHubFileContent(value: unknown): value is { content: unknown } {
   return isRecord(value) && "content" in value;
 }
@@ -149,7 +156,7 @@ export function createGitHubWorkflowFetcher(token: string): WorkflowContentFetch
       if (entry.type !== "file") {
         return false;
       }
-      return entry.path.endsWith(".yml") || entry.path.endsWith(".yaml");
+      return isSafeGitHubWorkflowPath(entry.path);
     });
 
     const fileContents = await Promise.all(

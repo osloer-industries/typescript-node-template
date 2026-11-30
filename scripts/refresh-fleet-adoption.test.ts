@@ -1,22 +1,29 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyGeneratedSectionsToDoc,
   buildFleetPinsFromFixtureMap,
   buildFleetRepoPins,
+  createGitHubWorkflowFetcher,
   formatGeneratedBlockPreamble,
+  isSafeGitHubWorkflowPath,
   ORG_MATRIX_BEGIN,
   ORG_MATRIX_END,
   PIN_SNAPSHOT_BEGIN,
   PIN_SNAPSHOT_END,
   renderGeneratedSections,
+  renderOrgReusableMatrix,
   replaceMarkedBlock,
+  runRefreshFleetAdoptionCli,
 } from "./refresh-fleet-adoption.js";
 
 const FIXTURE_DIR = new URL("./fixtures/fleet-adoption/", import.meta.url);
 const TEMPLATE_REPO = "typescript-node-template";
+const TEMPLATE_CI_FIXTURE = "template-ci.yml";
+const OSLOER_OWNER = "osloer-industries";
 const GENERATED_AT_FIXTURE = "2026-01-15T12:00:00.000Z";
 const CI_WORKFLOW_FIXTURE = ".github/workflows/ci.yml";
+const WORKFLOW_LISTING_SUFFIX = "/contents/.github/workflows?";
 
 describe("refresh-fleet-adoption", () => {
   it("formats the generated-at preamble", () => {
@@ -27,7 +34,7 @@ describe("refresh-fleet-adoption", () => {
   });
 
   it("parses fixture workflows and renders the org reusable matrix", () => {
-    const templateCi = readFileSync(new URL("template-ci.yml", FIXTURE_DIR), "utf8");
+    const templateCi = readFileSync(new URL(TEMPLATE_CI_FIXTURE, FIXTURE_DIR), "utf8");
     const mixedRelease = readFileSync(new URL("homeexchange-release.yml", FIXTURE_DIR), "utf8");
     const mixedSecurity = readFileSync(new URL("mixed-workflow-security.yml", FIXTURE_DIR), "utf8");
     const repos = buildFleetPinsFromFixtureMap({
@@ -51,7 +58,7 @@ describe("refresh-fleet-adoption", () => {
   });
 
   it("builds fleet repo pins from a custom fetcher", async () => {
-    const templateCi = readFileSync(new URL("template-ci.yml", FIXTURE_DIR), "utf8");
+    const templateCi = readFileSync(new URL(TEMPLATE_CI_FIXTURE, FIXTURE_DIR), "utf8");
     const pins = await buildFleetRepoPins(async (_owner, repo) => {
       await Promise.resolve();
       if (repo === TEMPLATE_REPO) {
@@ -61,7 +68,7 @@ describe("refresh-fleet-adoption", () => {
     }, [
       {
         label: TEMPLATE_REPO,
-        owner: "osloer-industries",
+        owner: OSLOER_OWNER,
         repo: TEMPLATE_REPO,
         defaultBranch: "main",
       },
@@ -92,5 +99,106 @@ describe("refresh-fleet-adoption", () => {
     expect(updated).not.toContain("old table");
     expect(updated).not.toContain("old matrix");
     expect(replaceMarkedBlock(doc, PIN_SNAPSHOT_BEGIN, PIN_SNAPSHOT_END, "next")).toContain("next");
+  });
+
+  it("rejects missing generated markers", () => {
+    expect(() => replaceMarkedBlock("# doc", PIN_SNAPSHOT_BEGIN, PIN_SNAPSHOT_END, "x")).toThrow(/Missing generated markers/u);
+  });
+
+  it("validates workflow paths from the GitHub API", () => {
+    expect(isSafeGitHubWorkflowPath(CI_WORKFLOW_FIXTURE)).toBe(true);
+    expect(isSafeGitHubWorkflowPath(".github/workflows/ci.yaml")).toBe(true);
+    expect(isSafeGitHubWorkflowPath("../secret")).toBe(false);
+    expect(isSafeGitHubWorkflowPath(".github/workflows/evil/../ci.yml")).toBe(false);
+  });
+
+  it("renders matrix cells for missing and mixed pins", () => {
+    const templateCi = readFileSync(new URL(TEMPLATE_CI_FIXTURE, FIXTURE_DIR), "utf8");
+    const mixedSecurity = readFileSync(new URL("mixed-workflow-security.yml", FIXTURE_DIR), "utf8");
+    const repos = buildFleetPinsFromFixtureMap({
+      [TEMPLATE_REPO]: [{ relativePath: CI_WORKFLOW_FIXTURE, content: templateCi }],
+      vakt: [{ relativePath: ".github/workflows/security.yml", content: mixedSecurity }],
+    });
+    const matrix = renderOrgReusableMatrix(repos);
+    expect(matrix).toContain("*none*");
+    expect(matrix).toContain("vakt");
+  });
+});
+
+describe("createGitHubWorkflowFetcher", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.FLEET_ADOPTION_GITHUB_TOKEN;
+    delete process.env.GITHUB_TOKEN;
+  });
+
+  it("returns no files when the workflow directory is absent", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response(null, { status: 404 }))),
+    );
+    const files = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
+    expect(files).toEqual([]);
+  });
+
+  it("skips unsafe listing entries and decodes workflow content", async () => {
+    const yamlBody = [
+      "jobs:",
+      "  q:",
+      "    steps:",
+      "      - run: echo",
+    ].join("\n");
+    const encoded = Buffer.from(yamlBody, "utf8").toString("base64");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: unknown) => {
+        if (typeof url !== "string") {
+          return Promise.reject(new Error("unexpected fetch input"));
+        }
+        if (url.includes(WORKFLOW_LISTING_SUFFIX)) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify([
+                { type: "dir", path: ".github/workflows/subdir" },
+                { type: "file", path: "../../outside.yml" },
+                { type: "file", path: ".github/workflows/readme.md" },
+                { type: "file", path: CI_WORKFLOW_FIXTURE },
+              ]),
+              { status: 200 },
+            ),
+          );
+        }
+        if (url.includes("ci.yml")) {
+          return Promise.resolve(new Response(JSON.stringify({ content: encoded }), { status: 200 }));
+        }
+        return Promise.resolve(new Response("missing", { status: 404 }));
+      }),
+    );
+    const files = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
+    expect(files).toHaveLength(1);
+    expect(files[0]?.relativePath).toBe(CI_WORKFLOW_FIXTURE);
+    expect(files[0]?.content).toBe(yamlBody);
+  });
+
+  it("surfaces GitHub API errors", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response(null, { status: 500, statusText: "broken" }))),
+    );
+    await expect(createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main")).rejects.toThrow(
+      /GitHub API/u,
+    );
+  });
+});
+
+describe("runRefreshFleetAdoptionCli", () => {
+  afterEach(() => {
+    delete process.env.FLEET_ADOPTION_GITHUB_TOKEN;
+    delete process.env.GITHUB_TOKEN;
+  });
+
+  it("fails when no GitHub token is configured", async () => {
+    const code = await runRefreshFleetAdoptionCli([], import.meta.url);
+    expect(code).toBe(1);
   });
 });

@@ -16,8 +16,8 @@ describe("check-consuming-org-reusables-doc", () => {
 
     const drift = [
       "from this template (org reusable pin **`# v0.1.10`**).",
-      "https://github.com/osloer-industries/.github/blob/v0.1.10/.github/workflows/auto-merge.yml",
-      "b7de8bdeeaf4d7646d37b4d1b0ee51e4d72640eb # v0.1.10",
+      "See https://github.com/osloer-industries/.github/blob/v0.1.10/.github/workflows/auto-merge.yml",
+      "uses: osloer-industries/.github/.github/workflows/ci.yml@b7de8bdeeaf4d7646d37b4d1b0ee51e4d72640eb # v0.1.10",
     ].join("\n");
     const findings = findConsumingOrgReusablesDocDrift(drift);
     expect(findings.length).toBeGreaterThanOrEqual(2);
