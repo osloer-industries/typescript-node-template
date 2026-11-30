@@ -9,7 +9,7 @@ coverage enforcement, and GitHub security automation.
 - Exact versions, `.npmrc` with `save-exact=true` and `engine-strict=true`, and committed `package-lock.json`
 - Oxlint with type-aware TypeScript rules, typechecking, build, Vitest unit tests, and V8 coverage
 - 80% minimum coverage for branches, functions, lines, and statements in `src/` and testable `scripts/`
-  helpers (CLI entry `scripts/setup.mjs` is exercised by CI smoke jobs)
+  helpers (CLI entry `scripts/setup.ts` is exercised by CI smoke jobs)
 - Pull request and `main` CI with `npm run check`, `npm audit --omit=dev`, and a four-scenario setup smoke matrix
 - Org-pinned workflow security (actionlint + zizmor), CodeQL, SonarCloud CI scan with coverage upload, and
   zero-open-issues gate; aggregate **`ci-passed`** required check; Dependabot and pull request dependency review

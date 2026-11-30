@@ -15,12 +15,6 @@
     "scripts/list-untyped-js-on-disk.mjs",
     "scripts/mcp-stdio-smoke.mjs",
     "scripts/mcp-stdio-smoke.test.mjs",
-    "scripts/setup-lib.d.mts",
-    "scripts/setup-lib.mjs",
-    "scripts/setup-lib.run.test.mjs",
-    "scripts/setup-lib.test.mjs",
-    "scripts/setup.mjs",
-    "scripts/setup.test.mjs",
     "scripts/test-mcp.test.mjs",
     "scripts/vitest-global-setup.mjs",
     "stryker.config.mjs"

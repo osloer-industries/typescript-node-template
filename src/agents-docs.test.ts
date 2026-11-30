@@ -151,7 +151,7 @@ describe("agent documentation contract", () => {
 
   it("describes layout and setup scenarios in architecture.md", () => {
     expect(architectureMd).toMatch(/`src\//);
-    expect(architectureMd).toMatch(/scripts\/setup-lib\.mjs/);
+    expect(architectureMd).toMatch(/scripts\/setup-lib\.ts/);
     expect(architectureMd).toMatch(/\.test\.ts/);
     for (const scenario of ["plugin", "mcp", "npm-package", "cli"]) {
       expect(architectureMd).toContain(scenario);
