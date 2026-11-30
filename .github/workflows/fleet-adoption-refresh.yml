@@ -1,0 +1,70 @@
+# Regenerates docs/fleet-adoption.md pin tables from fleet workflow files; opens a PR (never pushes to main).
+name: Fleet adoption refresh
+
+on:
+  schedule:
+    - cron: "30 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fleet-adoption-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh fleet adoption pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Mint read-only fleet scan token
+        id: fleet-token
+        uses: ./.github/actions/mint-osloer-fleet-read-token
+        with:
+          app-id: ${{ vars.OSLOER_RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Refresh generated fleet adoption blocks
+        env:
+          FLEET_ADOPTION_GITHUB_TOKEN: ${{ steps.fleet-token.outputs.token }}
+        run: node scripts/refresh-fleet-adoption.ts
+
+      - name: Open pull request when pin tables changed
+        env:
+          GH_TOKEN: ${{ steps.fleet-token.outputs.token }}
+        run: |
+          BRANCH="chore/fleet-adoption-pin-snapshot"
+          if git diff --quiet -- docs/fleet-adoption.md; then
+            echo "docs/fleet-adoption.md already matches fleet workflow pins."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add docs/fleet-adoption.md
+          git commit -m "chore: refresh fleet adoption org reusable pin tables"
+          git push --force-with-lease origin "HEAD:$BRANCH"
+          EXISTING="$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "$BRANCH" --json number --jq '.[0].number')"
+          if [ -z "$EXISTING" ] || [ "$EXISTING" = "null" ]; then
+            gh pr create --repo "${GITHUB_REPOSITORY}" \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: refresh fleet adoption org reusable pin tables" \
+              --body "Automated refresh of generated blocks in \`docs/fleet-adoption.md\` (pin snapshot and org reusable matrix). Requires @osloer-industries/platform review (guardrail file)."
+          else
+            echo "Updated existing PR #${EXISTING}."
+          fi
