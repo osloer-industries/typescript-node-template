@@ -9,6 +9,7 @@ import {
 
 /** Thin caller workflows every repo scaffolded from the template should ship. */
 const CALLER_WORKFLOW_PATHS = TEMPLATE_CALLER_WORKFLOWS;
+const FLEET_ADOPTION_REFRESH_WORKFLOW = ".github/workflows/fleet-adoption-refresh.yml";
 
 describe("template harness contracts", () => {
   it("keeps github-actions Dependabot cooldown to supported keys only", () => {
@@ -39,6 +40,17 @@ describe("template GitHub workflow callers", () => {
       expect(pin.sha).toBe(uniform.sha);
       expect(pin.tag).toBe(uniform.tag);
     }
+  });
+
+  it("never force-pushes in the fleet adoption refresh workflow", () => {
+    const workflow = readFileSync(
+      new URL(`../${FLEET_ADOPTION_REFRESH_WORKFLOW}`, import.meta.url),
+      "utf8",
+    );
+    expect(workflow).not.toMatch(/--force(?:-with-lease)?\b/u);
+    expect(workflow).not.toContain("GH_TOKEN: ${{ github.token }}");
+    expect(workflow).toContain("permission-pull-requests: write");
+    expect(workflow).toContain("GITHUB_PUSH_TOKEN");
   });
 
   it("pins org auto-merge reusable with squash and release/Dependabot flags", () => {

@@ -18,9 +18,6 @@ jobs:
     name: Refresh fleet adoption pins
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,28 +43,47 @@ jobs:
           FLEET_ADOPTION_GITHUB_TOKEN: ${{ steps.fleet-token.outputs.token }}
         run: node scripts/refresh-fleet-adoption.ts
 
+      - name: Mint App token for push and pull request
+        id: publish-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.OSLOER_RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: osloer-industries
+          repositories: typescript-node-template
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Open pull request when pin tables changed
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.publish-token.outputs.token }}
+          GITHUB_PUSH_TOKEN: ${{ steps.publish-token.outputs.token }}
         run: |
-          BRANCH="chore/fleet-adoption-pin-snapshot"
+          set -euo pipefail
+          BRANCH="chore/fleet-adoption-pins-$(date -u +%Y-%m-%d)"
           if git diff --quiet -- docs/fleet-adoption.md; then
             echo "docs/fleet-adoption.md already matches fleet workflow pins."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
+          git checkout -b "$BRANCH"
           git add docs/fleet-adoption.md
           git commit -m "chore: refresh fleet adoption org reusable pin tables"
-          git push --force-with-lease origin "HEAD:$BRANCH"
-          EXISTING="$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "$BRANCH" --json number --jq '.[0].number')"
-          if [ -z "$EXISTING" ] || [ "$EXISTING" = "null" ]; then
-            gh pr create --repo "${GITHUB_REPOSITORY}" \
-              --base main \
-              --head "$BRANCH" \
-              --title "chore: refresh fleet adoption org reusable pin tables" \
-              --body "Automated refresh of generated blocks in \`docs/fleet-adoption.md\` (pin snapshot and org reusable matrix). Requires @osloer-industries/platform review (guardrail file)."
-          else
-            echo "Updated existing PR #${EXISTING}."
-          fi
+          git remote set-url origin "https://x-access-token:${GITHUB_PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin "$BRANCH"
+          NEW_PR="$(gh pr create --repo "${GITHUB_REPOSITORY}" \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore: refresh fleet adoption org reusable pin tables" \
+            --body "Automated refresh of generated blocks in \`docs/fleet-adoption.md\` (pin snapshot and org reusable matrix). Requires @osloer-industries/platform review (guardrail file)." \
+            --json number --jq .number)"
+          echo "Opened pull request #${NEW_PR} from ${BRANCH}."
+          while IFS= read -r stale_pr; do
+            if [ -n "${stale_pr}" ]; then
+              gh pr close "${stale_pr}" --repo "${GITHUB_REPOSITORY}" \
+                --comment "Superseded by #${NEW_PR} (weekly fleet adoption pin refresh; no force-push updates)."
+            fi
+          done < <(gh pr list --repo "${GITHUB_REPOSITORY}" --state open \
+            --json number,headRefName \
+            --jq ".[] | select(.headRefName | startswith(\"chore/fleet-adoption-pins-\")) | select(.headRefName != \"${BRANCH}\") | .number")
