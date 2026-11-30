@@ -95,7 +95,7 @@ export type WorkflowContentFetcher = (
 
 function decodeGitHubContent(encoded: unknown): string {
   if (typeof encoded !== "string") {
-    throw new Error("GitHub contents response missing base64 content.");
+    throw new TypeError("GitHub contents response missing base64 content.");
   }
   return Buffer.from(encoded, "base64").toString("utf8");
 }
