@@ -180,6 +180,41 @@ describe("createGitHubWorkflowFetcher", () => {
     expect(files[0]?.content).toBe(yamlBody);
   });
 
+  it("throws when GitHub file content is not base64 text", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: unknown) => {
+        if (typeof url !== "string") {
+          return Promise.reject(new Error("unexpected fetch input"));
+        }
+        if (url.includes(WORKFLOW_LISTING_SUFFIX)) {
+          return Promise.resolve(
+            new Response(JSON.stringify([{ type: "file", path: CI_WORKFLOW_FIXTURE }]), { status: 200 }),
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({ content: 42 }), { status: 200 }));
+      }),
+    );
+    await expect(createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main")).rejects.toThrow(TypeError);
+  });
+
+  it("ignores workflow listings that are not arrays", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: unknown) => {
+        if (typeof url !== "string") {
+          return Promise.reject(new Error("unexpected fetch input"));
+        }
+        if (url.includes(WORKFLOW_LISTING_SUFFIX)) {
+          return Promise.resolve(new Response(JSON.stringify({ broken: true }), { status: 200 }));
+        }
+        return Promise.resolve(new Response("missing", { status: 404 }));
+      }),
+    );
+    const files = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
+    expect(files).toEqual([]);
+  });
+
   it("surfaces GitHub API errors", async () => {
     vi.stubGlobal(
       "fetch",
@@ -193,6 +228,7 @@ describe("createGitHubWorkflowFetcher", () => {
 
 describe("runRefreshFleetAdoptionCli", () => {
   afterEach(() => {
+    vi.unstubAllGlobals();
     delete process.env.FLEET_ADOPTION_GITHUB_TOKEN;
     delete process.env.GITHUB_TOKEN;
   });
@@ -200,5 +236,25 @@ describe("runRefreshFleetAdoptionCli", () => {
   it("fails when no GitHub token is configured", async () => {
     const code = await runRefreshFleetAdoptionCli([], import.meta.url);
     expect(code).toBe(1);
+  });
+
+  it("reports stale generated blocks in check mode", async () => {
+    process.env.GITHUB_TOKEN = "test-token";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: unknown) => {
+        if (typeof url !== "string") {
+          return Promise.reject(new Error("unexpected fetch input"));
+        }
+        if (url.includes(WORKFLOW_LISTING_SUFFIX)) {
+          return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+        }
+        return Promise.resolve(new Response("missing", { status: 404 }));
+      }),
+    );
+    const refreshModuleUrl = new URL("./refresh-fleet-adoption.ts", import.meta.url).href;
+    const code = await runRefreshFleetAdoptionCli(["--check"], refreshModuleUrl);
+    expect(code).toBe(1);
+    vi.unstubAllGlobals();
   });
 });
