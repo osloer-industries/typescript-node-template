@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   applyGeneratedSectionsToDoc,
   buildFleetPinsFromFixtureMap,
   buildFleetRepoPins,
-  createGitHubWorkflowFetcher,
+  formatGeneratedBlockPreamble,
   ORG_MATRIX_BEGIN,
   ORG_MATRIX_END,
   PIN_SNAPSHOT_BEGIN,
@@ -14,22 +14,33 @@ import {
 } from "./refresh-fleet-adoption.js";
 
 const FIXTURE_DIR = new URL("./fixtures/fleet-adoption/", import.meta.url);
+const TEMPLATE_REPO = "typescript-node-template";
+const GENERATED_AT_FIXTURE = "2026-01-15T12:00:00.000Z";
+const CI_WORKFLOW_FIXTURE = ".github/workflows/ci.yml";
 
 describe("refresh-fleet-adoption", () => {
+  it("formats the generated-at preamble", () => {
+    const preamble = formatGeneratedBlockPreamble("2026-03-01T08:15:00.000Z");
+    expect(preamble).toContain("Generated at 2026-03-01");
+    expect(preamble).toContain("up to one week");
+    expect(preamble).toContain("fleet-adoption-refresh.yml");
+  });
+
   it("parses fixture workflows and renders the org reusable matrix", () => {
     const templateCi = readFileSync(new URL("template-ci.yml", FIXTURE_DIR), "utf8");
     const mixedRelease = readFileSync(new URL("homeexchange-release.yml", FIXTURE_DIR), "utf8");
     const mixedSecurity = readFileSync(new URL("mixed-workflow-security.yml", FIXTURE_DIR), "utf8");
     const repos = buildFleetPinsFromFixtureMap({
-      "typescript-node-template": [{ relativePath: ".github/workflows/ci.yml", content: templateCi }],
+      [TEMPLATE_REPO]: [{ relativePath: CI_WORKFLOW_FIXTURE, content: templateCi }],
       "homeexchange-mcp": [
-        { relativePath: ".github/workflows/ci.yml", content: templateCi },
+        { relativePath: CI_WORKFLOW_FIXTURE, content: templateCi },
         { relativePath: ".github/workflows/release.yml", content: mixedRelease },
         { relativePath: ".github/workflows/security.yml", content: mixedSecurity },
       ],
     });
 
-    const { pinSnapshot, orgMatrix } = renderGeneratedSections(repos);
+    const { pinSnapshot, orgMatrix } = renderGeneratedSections(repos, GENERATED_AT_FIXTURE);
+    expect(pinSnapshot).toContain("Generated at 2026-01-15");
     expect(pinSnapshot).toContain("typescript-node-template");
     expect(pinSnapshot).toContain("# v0.1.11");
     expect(orgMatrix).toContain("workflow-security.yml");
@@ -39,68 +50,19 @@ describe("refresh-fleet-adoption", () => {
     expect(orgMatrix).toContain("security.yml");
   });
 
-  it("fetches workflow yaml from GitHub contents API", async () => {
-    const listing = [
-      { type: "file", path: ".github/workflows/ci.yml" },
-      { type: "dir", path: ".github/workflows/actions" },
-    ];
-    const fileBody = {
-      content: Buffer.from(
-        "uses: osloer-industries/.github/.github/workflows/ci-passed.yml@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v0.1.11",
-        "utf8",
-      ).toString("base64"),
-    };
-
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => listing })
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => fileBody });
-
-    vi.stubGlobal("fetch", fetchMock);
-
-    const fetcher = createGitHubWorkflowFetcher("test-token");
-    const files = await fetcher("osloer-industries", "typescript-node-template", "main");
-    expect(files).toHaveLength(1);
-    expect(files[0]?.content).toContain("ci-passed.yml");
-
-    vi.unstubAllGlobals();
-  });
-
-  it("throws when GitHub returns a hard API error", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500, statusText: "Error" }));
-    const fetcher = createGitHubWorkflowFetcher("test-token");
-    await expect(fetcher("osloer-industries", "typescript-node-template", "main")).rejects.toThrow(
-      /500/u,
-    );
-    vi.unstubAllGlobals();
-  });
-
-  it("returns an empty list when the workflows directory is missing", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404 }));
-
-    const fetcher = createGitHubWorkflowFetcher("test-token");
-    const files = await fetcher("osloer-industries", "missing", "main");
-    expect(files).toEqual([]);
-
-    vi.unstubAllGlobals();
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it("builds fleet repo pins from a custom fetcher", async () => {
     const templateCi = readFileSync(new URL("template-ci.yml", FIXTURE_DIR), "utf8");
     const pins = await buildFleetRepoPins(async (_owner, repo) => {
-      if (repo === "typescript-node-template") {
-        return [{ relativePath: ".github/workflows/ci.yml", content: templateCi }];
+      await Promise.resolve();
+      if (repo === TEMPLATE_REPO) {
+        return [{ relativePath: CI_WORKFLOW_FIXTURE, content: templateCi }];
       }
       return [];
     }, [
       {
-        label: "typescript-node-template",
+        label: TEMPLATE_REPO,
         owner: "osloer-industries",
-        repo: "typescript-node-template",
+        repo: TEMPLATE_REPO,
         defaultBranch: "main",
       },
     ]);

@@ -8,10 +8,9 @@ template pins: generated snapshot below and [`.github/workflows/ci.yml`](../.git
 
 ## Reusable pin snapshot
 
-Pins are fetched from each repository’s default-branch workflow files. Regenerate with
-`node scripts/refresh-fleet-adoption.ts` (weekly automation opens a PR when this drifts).
-
 <!-- fleet-adoption:pin-snapshot:begin -->
+
+*Generated at 2026-11-30. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
 
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
@@ -86,6 +85,8 @@ Workflow-derived `# vX.Y.Z` tags per org reusable file. Adoption status and cave
 matrix below.
 
 <!-- fleet-adoption:org-reusable-matrix:begin -->
+
+*Generated at 2026-11-30. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
 
 | Org reusable | typescript-node-template | lunch-money | lunch-money-de-invest-sync | vakt | homeexchange-mcp | coast-fire-visualizer | markdown-link-check | osloer-industries/.github | expat-finance-hub |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -172,9 +173,7 @@ When you add or change a template feature or an org reusable in this repository:
 
 CI enforces step 1 on pull requests: workflow or composite-action edits require
 `docs/fleet-adoption.md` in the same diff (`scripts/check-fleet-adoption-doc.ts`).
-Generated pin snapshot and org reusable matrix blocks must match
-`node scripts/refresh-fleet-adoption.ts --check` (weekly automation runs the writer).
-
-Regenerate generated blocks locally: `node scripts/refresh-fleet-adoption.ts` (requires
-`FLEET_ADOPTION_GITHUB_TOKEN` or `GITHUB_TOKEN` with org repo read).
+Weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) regenerates the pin
+snapshot and org reusable matrix blocks from the GitHub API (never on ordinary PR CI). Regenerate locally with
+`node scripts/refresh-fleet-adoption.ts` when needed (`FLEET_ADOPTION_GITHUB_TOKEN` or `GITHUB_TOKEN` with org read).
 Blank row/column scaffold: `node scripts/print-fleet-adoption-matrix.ts`.

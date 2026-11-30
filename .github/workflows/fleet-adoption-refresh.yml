@@ -33,10 +33,13 @@ jobs:
 
       - name: Mint read-only fleet scan token
         id: fleet-token
-        uses: ./.github/actions/mint-osloer-fleet-read-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ vars.OSLOER_RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: osloer-industries
+          repositories: typescript-node-template,lunch-money,lunch-money-de-invest-sync,vakt,homeexchange-mcp,coast-fire-visualizer,markdown-link-check,.github,expat-finance-hub
+          permission-contents: read
 
       - name: Refresh generated fleet adoption blocks
         env:
@@ -45,7 +48,7 @@ jobs:
 
       - name: Open pull request when pin tables changed
         env:
-          GH_TOKEN: ${{ steps.fleet-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           BRANCH="chore/fleet-adoption-pin-snapshot"
           if git diff --quiet -- docs/fleet-adoption.md; then

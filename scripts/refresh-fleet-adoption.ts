@@ -172,9 +172,11 @@ export function createGitHubWorkflowFetcher(token: string): WorkflowContentFetch
   };
 }
 
+export type FleetRepositoryEntry = (typeof FLEET_REPOSITORIES)[number];
+
 export function buildFleetRepoPins(
   fetcher: WorkflowContentFetcher,
-  repoEntries: typeof FLEET_REPOSITORIES = FLEET_REPOSITORIES,
+  repoEntries: ReadonlyArray<FleetRepositoryEntry> = FLEET_REPOSITORIES,
 ): Promise<FleetRepoPins[]> {
   return Promise.all(
     repoEntries.map(async (entry) => {
@@ -247,14 +249,29 @@ export function replaceMarkedBlock(doc: string, begin: string, end: string, body
   return `${before}\n\n${body.trim()}\n\n${after}`;
 }
 
-export function renderGeneratedSections(repos: ReadonlyArray<FleetRepoPins>): {
+export function formatGeneratedBlockPreamble(generatedAtIso: string): string {
+  const generatedDate = generatedAtIso.slice(0, 10);
+  return (
+    `*Generated at ${generatedDate}. Fleet pins in this block may lag other repositories by up to one week; ` +
+    "only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow " +
+    "updates it from the GitHub API.*"
+  );
+}
+
+export function renderGeneratedSections(
+  repos: ReadonlyArray<FleetRepoPins>,
+  generatedAtIso = new Date().toISOString(),
+): {
   pinSnapshot: string;
   orgMatrix: string;
 } {
+  const preamble = formatGeneratedBlockPreamble(generatedAtIso);
   const summaries = repos.map((repo) => summarizeRepositoryPins(repo.label, repo.pins));
+  const pinTable = renderPinSnapshotTable(summaries);
+  const matrix = renderOrgReusableMatrix(repos);
   return {
-    pinSnapshot: renderPinSnapshotTable(summaries),
-    orgMatrix: renderOrgReusableMatrix(repos),
+    pinSnapshot: `${preamble}\n\n${pinTable}`,
+    orgMatrix: `${preamble}\n\n${matrix}`,
   };
 }
 

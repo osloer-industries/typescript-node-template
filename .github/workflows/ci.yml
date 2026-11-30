@@ -87,12 +87,6 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version-file: .nvmrc }
-      - name: Mint read-only fleet scan token
-        id: fleet-token
-        uses: ./.github/actions/mint-osloer-fleet-read-token
-        with:
-          app-id: ${{ vars.OSLOER_RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
       - name: Require fleet-adoption.md when workflows change
         if: github.event_name == 'pull_request'
         env:
@@ -100,10 +94,6 @@ jobs:
         run: node scripts/check-fleet-adoption-doc.ts
       - name: Verify consuming-org-reusables doc has no pin drift
         run: node scripts/check-consuming-org-reusables-doc.ts
-      - name: Verify fleet-adoption generated blocks
-        env:
-          FLEET_ADOPTION_GITHUB_TOKEN: ${{ steps.fleet-token.outputs.token }}
-        run: node scripts/refresh-fleet-adoption.ts --check
 
   ci-passed:
     name: ci-passed
