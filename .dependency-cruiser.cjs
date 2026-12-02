@@ -1,4 +1,4 @@
-// Module graph gate — TypeScript 7 uses parser: "swc" (see ADR 0009, docs/architecture.md).
+// Module graph gate — default TypeScript parser on TypeScript >=7.1 (see ADR 0009, docs/architecture.md).
 module.exports = {
   forbidden: [
     {
@@ -43,7 +43,8 @@ module.exports = {
     },
   ],
   options: {
-    parser: "swc",
+    // Keep type-only imports (`import type`) in the graph so boundary rules see them.
+    tsPreCompilationDeps: true,
     exclude: { path: "^(src|scripts|packages)/.*\\.d\\.m?ts$" },
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: {
