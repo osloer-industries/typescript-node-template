@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  buildSonarjsTypeScriptFlatRules,
+  buildSonarjsFlatRules,
   recommendedSeverityToError,
   sonarCloudShiftLeftRules,
 } from "./sonarjs-rules.mjs";
@@ -24,16 +24,16 @@ describe("recommendedSeverityToError", () => {
   });
 });
 
-describe("buildSonarjsTypeScriptFlatRules", () => {
+describe("buildSonarjsFlatRules", () => {
   it("includes SonarCloud shift-left rules", () => {
-    const rules = buildSonarjsTypeScriptFlatRules();
+    const rules = buildSonarjsFlatRules();
     for (const name of Object.keys(sonarCloudShiftLeftRules)) {
       expect(rules[name]).toBe("error");
     }
   });
 
   it("never emits warn severities", () => {
-    const rules = buildSonarjsTypeScriptFlatRules();
+    const rules = buildSonarjsFlatRules();
     const levels = Object.values(rules).map((severity) =>
       Array.isArray(severity) ? severity[0] : severity,
     );

@@ -327,18 +327,6 @@ team already gates on in SonarCloud.
 
 **Why they lost:** SonarJS TS rules expect typed AST; untyped parsing misses many rules.
 
-### `packages/eslint-sonarjs` — `@typescript-eslint/eslint-plugin`
-
-<!-- devDependency: packages/eslint-sonarjs/@typescript-eslint/eslint-plugin -->
-
-**Why chosen:** Enforces SonarCloud rule **S7503** locally via `@typescript-eslint/require-await` in
-`packages/eslint-sonarjs/eslint.config.mjs` (paired with Oxlint `typescript/require-await`).
-
-**Alternatives considered:** SonarCloud-only async checks; untyped heuristics.
-
-**Why they lost:** Waiting for SonarCloud misses the agent workflow that already passed `npm run check`; the
-typed ESLint rule catches unneeded `async` before push.
-
 ### `packages/eslint-sonarjs` — `typescript`
 
 <!-- devDependency: packages/eslint-sonarjs/typescript -->
