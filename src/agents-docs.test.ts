@@ -175,6 +175,6 @@ describe("agent documentation contract", () => {
     if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid .jscpd.json");
     const threshold = Reflect.get(parsed, "threshold");
     expect(typeof threshold).toBe("number");
-    expect(agentsMd).toContain(".jscpd.json");
+    expect(section).not.toContain(`**${String(threshold)}%`);
   });
 });
