@@ -11,8 +11,8 @@ const TEMPLATE_CALLER_WORKFLOWS = [
   ".github/workflows/auto-merge.yml",
 ] as const;
 
-const ORG_REUSABLES_SHA = "d8f690b3ee555b72426099f4755e0da2f74d745f";
-const ORG_REUSABLES_TAG = "v0.1.11";
+const ORG_REUSABLES_SHA = "8fc4cbb025b3f92b6da790d2ac5231824b60641f";
+const ORG_REUSABLES_TAG = "v0.1.13";
 
 const AUTO_MERGE_REUSABLE_PIN =
   `osloer-industries/.github/.github/workflows/auto-merge.yml@${ORG_REUSABLES_SHA} # ${ORG_REUSABLES_TAG}`;

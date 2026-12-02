@@ -3,11 +3,10 @@
 Deterministic map of [org reusable workflows](https://github.com/osloer-industries/.github/blob/main/docs/consuming-workflows.md)
 and template harness features across consuming repositories.
 
-**Verification date:** 2026-11-27 (template org reusables `# v0.1.11`).
+**Verification date:** 2026-12-02 (template org reusables `# v0.1.13`).
 
-`v0.1.11` fixes org `auto-merge.yml` (`gh pr review -R`); unblocks Dependabot auto-merge on
-[#178](https://github.com/osloer-industries/typescript-node-template/pull/178) and
-[#163](https://github.com/osloer-industries/typescript-node-template/pull/163).
+`v0.1.13` adds merge-queue (`merge_group`) caller contract and `ci-passed` tolerance for skipped
+`sonar-analyze` on queue commits.
 
 ## Reusable pin snapshot
 
@@ -17,7 +16,7 @@ explicit pin PR to the [latest org tag](https://github.com/osloer-industries/.gi
 
 | Repository | Org `.github` pin (comment) | Notes |
 | --- | --- | --- |
-| typescript-node-template | `d8f690b3ee555b72426099f4755e0da2f74d745f` (`# v0.1.11`) | Template reference; thin callers under `.github/workflows/` (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml) → org `auto-merge.yml`, not a separate `auto-merge-caller.yml`) |
+| typescript-node-template | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) | Template reference; `ci.yml` `merge_group`; thin callers under `.github/workflows/` (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml) → org `auto-merge.yml`, not a separate `auto-merge-caller.yml`) |
 | lunch-money | `d35742865fee88749fa3efb6cf657b012598584e` (`# v0.1.9`) | Bun repo; `ci-paths-scope` + org stack on `main` |
 | lunch-money-de-invest-sync | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Consolidated `ci.yml` on `main` |
 | vakt | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Consolidated `ci.yml` on `main` |
@@ -25,7 +24,7 @@ explicit pin PR to the [latest org tag](https://github.com/osloer-industries/.gi
 | expat-finance-hub | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Consolidated `ci.yml` on `main` |
 | coast-fire-visualizer | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Org `ci.yml` on `main` |
 | markdown-link-check | *none* | Legacy Actions; default branch `master` |
-| osloer-industries/.github | `d8f690b3ee555b72426099f4755e0da2f74d745f` (`# v0.1.11`) | Publisher; latest tag at template pin snapshot |
+| osloer-industries/.github | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) | Publisher; latest tag at template pin snapshot |
 
 Cell legend: **adopted** · **partial** · **migrating** · **not adopted** · **n/a**. Each cell is
 `state` — caveat — tracking (`not adopted, no tracking issue` only when the repo has issues disabled).
@@ -115,7 +114,7 @@ Callers on pins **before `v0.1.3`** should keep zero-open **out** of `ci-passed`
 
 | Repository | Current wiring | Action item |
 | --- | --- | --- |
-| typescript-node-template | Org stack in `ci.yml` at template pin; `precommit` quality; thin caller `auto-merge.yml` ([#159](https://github.com/osloer-industries/typescript-node-template/pull/159)) | Adopted ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#173](https://github.com/osloer-industries/typescript-node-template/pull/173)) |
+| typescript-node-template | Org stack in `ci.yml` at template pin; `merge_group` on CI; `precommit` quality; thin caller `auto-merge.yml` ([#159](https://github.com/osloer-industries/typescript-node-template/pull/159)) | Adopted ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#173](https://github.com/osloer-industries/typescript-node-template/pull/173)) |
 | lunch-money | Org `ci-passed` at fleet pin; `ci-paths-scope`; zero-open in `needs` + `sonar-zero-issues-job`; no org Sonar scan job | Bump via Dependabot `osloer-reusables` to latest org tag; optional `sonarqube-cloud-node.yml` — [#24](https://github.com/osloer-industries/lunch-money/issues/24) |
 | lunch-money-de-invest-sync | Org stack at fleet pin; partial Sonar / zero-open wiring | **Adopt now:** org Sonar + zero-open in `ci-passed`; bump via `osloer-reusables` — [#104](https://github.com/osloer-industries/lunch-money-de-invest-sync/issues/104) |
 | expat-finance-hub | Consolidated `ci.yml`; zero-open in org `ci-passed` | Bump via Dependabot `osloer-reusables` — [#33](https://github.com/osloer-industries/expat-finance-hub/issues/33) |
