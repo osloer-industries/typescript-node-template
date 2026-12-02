@@ -23,6 +23,7 @@ const toolingAdrMd = readFileSync(
   new URL("../docs/adr/0009-tooling-and-quality-gate-stack.md", import.meta.url),
   "utf8",
 );
+const jscpdConfigRaw = readFileSync(new URL("../.jscpd.json", import.meta.url), "utf8");
 
 const INVALID_PACKAGE_JSON = "Invalid package.json";
 const AGENTS_CHECK_SCRIPT = "agents:check";
@@ -58,6 +59,7 @@ describe("agent documentation contract", () => {
     expect(agentsMd).toMatch(/## Repository map/i);
     expect(agentsMd).toMatch(/## Verification/i);
     expect(agentsMd).toMatch(/## Change recipes/i);
+    expect(agentsMd).toMatch(/## Avoid repetition/i);
     expect(agentsMd).toMatch(/## Do not edit without reason/i);
     expect(agentsMd).toMatch(/## Enforced escape-hatch rules/i);
   });
@@ -156,5 +158,23 @@ describe("agent documentation contract", () => {
     for (const scenario of ["plugin", "mcp", "npm-package", "cli"]) {
       expect(architectureMd).toContain(scenario);
     }
+  });
+
+  it("links Avoid repetition guidance to .jscpd.json without hardcoding the jscpd threshold", () => {
+    expect(agentsMd).toMatch(/## Avoid repetition/i);
+    const afterHeading = agentsMd.split("## Avoid repetition")[1];
+    if (afterHeading === undefined) {
+      throw new Error("missing ## Avoid repetition section");
+    }
+    const section = afterHeading.split("\n## ")[0] ?? "";
+    expect(section).toMatch(/`npm run lint:dup`/);
+    expect(section).toContain(".jscpd.json");
+    expect(section).not.toMatch(/jscpd enforces \*\*\d+%/u);
+
+    const parsed: unknown = JSON.parse(jscpdConfigRaw);
+    if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid .jscpd.json");
+    const threshold = Reflect.get(parsed, "threshold");
+    expect(typeof threshold).toBe("number");
+    expect(section).not.toContain(`**${String(threshold)}%`);
   });
 });

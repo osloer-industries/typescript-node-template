@@ -69,7 +69,6 @@
     "@osloer-industries/markdown-link-check": "github:osloer-industries/markdown-link-check#v4.0.0-osloer.1",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
-    "@swc/core": "1.16.22",
     "@types/node": "24.19.2",
     "@vitest/coverage-v8": "5.1.1",
     "dependency-cruiser": "18.8.0",
@@ -80,7 +79,7 @@
     "markdownlint-cli2": "0.24.2",
     "oxlint": "1.94.0",
     "oxlint-tsgolint": "7.0.2008",
-    "typescript": "7.0.2",
+    "typescript": "7.1.0-beta",
     "vitest": "5.1.1"
   }
 }

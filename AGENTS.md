@@ -63,7 +63,7 @@ These rules apply to every agent (Cursor, Grok Bot, any other) working in this r
 | `docs/npm-overrides.md` | When and how to use npm `overrides` for transitive audit fixes. |
 | `docs/sonar-quality-gate.md` | SonarCloud patterns and local SonarJS ESLint enforcement ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
 | `knip.config.ts` | Unused files, exports, and dependencies ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
-| `.dependency-cruiser.cjs` | Module graph rules for `npm run lint:deps` (swc parser on TS 7; [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
+| `.dependency-cruiser.cjs` | Module graph rules for `npm run lint:deps` (TypeScript parser on TS 7.1; [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
 | `scripts/agents-check.ts` | Validates paths and `npm run` scripts cited in agent guidance (`npm run agents:check`). |
 | `.oxlintrc.json` | Oxlint rules ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
 | `packages/eslint-sonarjs/` | SonarJS `recommended` rules via ESLint (TypeScript 6 parser; root uses TS 7) ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
@@ -189,6 +189,16 @@ Pull requests that change `.github/workflows/**` or `.github/actions/**` without
 | New setup scenario | `scripts/setup-lib.ts`, README, SETUP docs | `scripts/setup.test.ts` unit + integration |
 | npm via child_process | `scripts/run-npm.ts` only | Do not add new `execFileSync("npm", …)` call sites |
 
+## Avoid repetition
+
+- Reuse [osloer-industries/.github](https://github.com/osloer-industries/.github) reusable workflows and shared
+  `scripts/` helpers instead of copying or inlining the same CI or setup logic.
+- Extract a helper the first time the same logic appears twice; do not wait for a third copy.
+- Prefer table-driven Vitest cases or [fast-check](https://github.com/dubzzz/fast-check) property tests over
+  copy-pasted example blocks.
+- Run `npm run lint:dup` locally; duplication is gated by jscpd per `.jscpd.json` and by SonarCloud
+  duplicated-lines-on-new-code on the pull request (see [docs/sonar-quality-gate.md](docs/sonar-quality-gate.md)).
+
 ## Do not edit without reason
 
 - `package-lock.json` — only with intentional dependency changes via `npm ci` / exact install policy.
@@ -310,9 +320,9 @@ Browser automation dependencies (for example Playwright) must follow
   `main` is Release Please's release input.
 - Do not edit generated Release Please versions or changelogs outside its
   release pull request unless correcting release metadata deliberately.
-- Pre-1.0 versioning uses `bump-minor-pre-major` in `release-please-config.json`; cut `1.0.0` only via
-  `Release-As: 1.0.0`. New repos from the template should reset `.release-please-manifest.json` to `0.0.0`
-  (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+- Pre-1.0 versioning uses `bump-minor-pre-major` and `initial-version` `0.1.0` in `release-please-config.json`;
+  cut `1.0.0` only via `Release-As: 1.0.0`. New repos from the template should reset
+  `.release-please-manifest.json` to `0.0.0` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - Never bypass required reviews, checks, or organization rules.
 
 For system design and scenario behavior, read [docs/architecture.md](docs/architecture.md).

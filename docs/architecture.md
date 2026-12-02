@@ -38,8 +38,9 @@ running integration tests in `scripts/setup.test.ts`.
 - Avoid import cycles (Oxlint plus dependency-cruiser `no-circular`).
 - Production code under `src/` must not import `devDependencies` (`src-not-to-dev-dep`); unresolvable
   imports and orphans are flagged on the whole graph (`not-to-unresolvable`, `no-orphans`).
-- dependency-cruiser uses the **swc** parser because TypeScript 7 is not supported by the default
-  `tsc` parser yet ([#118](https://github.com/osloer-industries/typescript-node-template/issues/118)).
+- dependency-cruiser uses its default TypeScript parser, which needs TypeScript **>=7.1** (the root pins
+  `7.1.0-beta`), with `tsPreCompilationDeps: true` so type-only imports count as edges
+  ([#188](https://github.com/osloer-industries/typescript-node-template/issues/188)).
 
 Future layer boundaries (for example core versus adapters in #49) should use the same pattern:
 scoped `no-restricted-imports` overrides in `.oxlintrc.json` with a `patterns` group and a message
