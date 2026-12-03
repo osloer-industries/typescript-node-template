@@ -95,6 +95,8 @@ jobs:
         env:
           FLEET_ADOPTION_BASE_REF: ${{ github.event.pull_request.base.sha }}
         run: node scripts/check-fleet-adoption-doc.ts
+      - name: Verify consuming-org-reusables doc has no pin drift
+        run: node scripts/check-consuming-org-reusables-doc.ts
 
   ci-passed:
     name: ci-passed

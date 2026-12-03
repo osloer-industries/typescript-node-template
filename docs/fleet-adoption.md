@@ -3,28 +3,42 @@
 Deterministic map of [org reusable workflows](https://github.com/osloer-industries/.github/blob/main/docs/consuming-workflows.md)
 and template harness features across consuming repositories.
 
-**Verification date:** 2026-12-02 (template org reusables `# v0.1.13`).
-
-`v0.1.13` adds merge-queue (`merge_group`) caller contract and `ci-passed` tolerance for skipped
-`sonar-analyze` on queue commits.
+**Verification date:** 2026-12-03 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
+`v0.1.13` merge-queue `merge_group` / skipped `sonar-analyze` on queue commits).
 
 ## Reusable pin snapshot
 
-Pins below are what each repository's **default branch** carried at verification time. **Target:** one SHA on every
-`osloer-industries/.github` `uses:` line per repo; bump via Dependabot **`osloer-reusables`** (patch/minor) or an
-explicit pin PR to the [latest org tag](https://github.com/osloer-industries/.github/releases).
+<!-- fleet-adoption:pin-snapshot:begin -->
 
-| Repository | Org `.github` pin (comment) | Notes |
-| --- | --- | --- |
-| typescript-node-template | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) | Template reference; `ci.yml` `merge_group`; thin callers under `.github/workflows/` (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml) → org `auto-merge.yml`, not a separate `auto-merge-caller.yml`) |
-| lunch-money | `d35742865fee88749fa3efb6cf657b012598584e` (`# v0.1.9`) | Bun repo; `ci-paths-scope` + org stack on `main` |
-| lunch-money-de-invest-sync | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Consolidated `ci.yml` on `main` |
-| vakt | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Consolidated `ci.yml` on `main` |
-| homeexchange-mcp | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Org stack on `main` |
-| expat-finance-hub | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Consolidated `ci.yml` on `main` |
-| coast-fire-visualizer | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Org `ci.yml` on `main` |
-| markdown-link-check | *none* | Legacy Actions; default branch `master` |
-| osloer-industries/.github | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) | Publisher; latest tag at template pin snapshot |
+*Generated at 2026-12-03. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
+
+| Repository | Org `.github` pin (comment) |
+| --- | --- |
+| typescript-node-template | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
+| lunch-money | *none* |
+| lunch-money-de-invest-sync | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
+| vakt | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
+| homeexchange-mcp | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
+| coast-fire-visualizer | *none* |
+| markdown-link-check | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
+| osloer-industries/.github | `a8a5a86a440228a743f0d2be6c683643e5ace478` (`# v0.1.8`) |
+| expat-finance-hub | *none* |
+
+<!-- fleet-adoption:pin-snapshot:end -->
+
+### Per-repo notes (hand-maintained)
+
+| Repository | Notes |
+| --- | --- |
+| typescript-node-template | Template reference; `ci.yml` `merge_group`; thin callers (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml)); org CI stack ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#187](https://github.com/osloer-industries/typescript-node-template/pull/187)); journey install via `ci-npm-workspace.ts` ([#172](https://github.com/osloer-industries/typescript-node-template/pull/172)) |
+| lunch-money | Bun repo; `ci-paths-scope` + org stack on `main` |
+| lunch-money-de-invest-sync | Consolidated `ci.yml` on `main` |
+| vakt | Consolidated `ci.yml` on `main` |
+| homeexchange-mcp | Org stack on `main`; mixed pins until unified ([#111](https://github.com/osloer-industries/homeexchange-mcp/issues/111)) |
+| expat-finance-hub | Consolidated `ci.yml` on `main` |
+| coast-fire-visualizer | Next.js app; org `ci.yml` on `main` |
+| markdown-link-check | Legacy Actions; default branch `master` |
+| osloer-industries/.github | Publisher; latest tag at template pin snapshot |
 
 Cell legend: **adopted** · **partial** · **migrating** · **not adopted** · **n/a**. Each cell is
 `state` — caveat — tracking (`not adopted, no tracking issue` only when the repo has issues disabled).
@@ -64,6 +78,32 @@ Dependabot `osloer-reusables` + Bun ecosystem.
 Other fleet reusables: `workflow-security.yml`, `codeql-javascript-typescript.yml`, `ci-passed.yml` (Sonar skip
 tolerance on **`v0.1.3`**+), `semantic-pull-request.yml`, `dependency-review.yml`, `release-please.yml`, `auto-merge.yml`,
 `sonarcloud-zero-issues.yml`.
+
+## Org reusable pin matrix (generated)
+
+Workflow-derived `# vX.Y.Z` tags per org reusable file. Adoption status and caveats stay in the hand-maintained
+matrix below.
+
+<!-- fleet-adoption:org-reusable-matrix:begin -->
+
+*Generated at 2026-12-03. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
+
+| Org reusable | typescript-node-template | lunch-money | lunch-money-de-invest-sync | vakt | homeexchange-mcp | coast-fire-visualizer | markdown-link-check | osloer-industries/.github | expat-finance-hub |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| workflow-security.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| codeql-javascript-typescript.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| node-npm-quality.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| mutation-changed.yml | `# v0.1.13` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
+| node-setup-smoke.yml | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
+| sonarqube-cloud-node.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
+| sonarcloud-zero-issues.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| ci-passed.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
+| semantic-pull-request.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.8` | *none* |
+| dependency-review.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| release-please.yml | `# v0.1.13` | *none* | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* |
+| auto-merge.yml | `# v0.1.13` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
+
+<!-- fleet-adoption:org-reusable-matrix:end -->
 
 ## Adoption matrix
 
@@ -126,11 +166,14 @@ Callers on pins **before `v0.1.3`** should keep zero-open **out** of `ci-passed`
 
 When you add or change a template feature or an org reusable in this repository:
 
-1. Update the matching row in this file (state, pin, caveat, links).
+1. Update the hand-maintained adoption matrix in this file (state, caveat, links). Pin tags live in the
+   generated blocks and in each repo’s workflow files.
 2. Open or reference a PR/issue in **each** consuming repository that should adopt the change.
 3. Record those links in the table column for that repo.
 
 CI enforces step 1 on pull requests: workflow or composite-action edits require
 `docs/fleet-adoption.md` in the same diff (`scripts/check-fleet-adoption-doc.ts`).
-
-Regenerate a blank matrix for manual passes: `node scripts/print-fleet-adoption-matrix.ts`.
+Weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) regenerates the pin
+snapshot and org reusable matrix blocks from the GitHub API (never on ordinary PR CI). Regenerate locally with
+`node scripts/refresh-fleet-adoption.ts` when needed (`FLEET_ADOPTION_GITHUB_TOKEN` or `GITHUB_TOKEN` with org read).
+Blank row/column scaffold: `node scripts/print-fleet-adoption-matrix.ts`.
