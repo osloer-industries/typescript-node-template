@@ -49,6 +49,11 @@ Constraints:
    head SHA. The ruleset requires `harness-gate` **pinned to the app's integration ID**, so a job of
    the same name in a PR's own workflow cannot satisfy it. osloer-reviewer gets `checks: write`, never
    `administration`.
+   Because `main` uses a merge queue (since 3 Dec 2026) and `pull_request_target` does not run on
+   `merge_group`, the workflow also triggers on `merge_group` and posts `harness-gate` on the
+   merge-group commit only when every PR in the group already has a successful app-posted
+   `harness-gate` run on its head SHA. Without that, the queue would wait for a check that never
+   reports.
 4. **Two required checks per repo:** `ci-passed` (GitHub Actions; quality) and `harness-gate`
    (osloer-reviewer; who may change the harness). This replaces the org guidance "require only
    `ci-passed`".
