@@ -11,8 +11,8 @@ const TEMPLATE_CALLER_WORKFLOWS = [
   ".github/workflows/auto-merge.yml",
 ] as const;
 
-const ORG_REUSABLES_SHA = "d8f690b3ee555b72426099f4755e0da2f74d745f";
-const ORG_REUSABLES_TAG = "v0.1.11";
+const ORG_REUSABLES_SHA = "8fc4cbb025b3f92b6da790d2ac5231824b60641f";
+const ORG_REUSABLES_TAG = "v0.1.13";
 
 const AUTO_MERGE_REUSABLE_PIN =
   `osloer-industries/.github/.github/workflows/auto-merge.yml@${ORG_REUSABLES_SHA} # ${ORG_REUSABLES_TAG}`;
@@ -59,5 +59,21 @@ describe("template GitHub workflow callers", () => {
     expect(autoMergeYaml).toMatch(/allow-release-prs:\s*true/u);
     expect(autoMergeYaml).toMatch(/RELEASE_APP_PRIVATE_KEY/u);
     expect(autoMergeYaml).toMatch(/OSLOER_RELEASE_APP_ID/u);
+  });
+
+  it("keeps merge-queue caller contract on ci.yml", () => {
+    const ciYaml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+    expect(ciYaml).toContain("merge_group:");
+    expect(ciYaml).toContain("types: [checks_requested]");
+
+    const sonarAnalyzeIndex = ciYaml.indexOf("sonar-analyze:");
+    expect(sonarAnalyzeIndex).toBeGreaterThan(-1);
+    const sonarAnalyzeSection = ciYaml.slice(sonarAnalyzeIndex, sonarAnalyzeIndex + 180);
+    expect(sonarAnalyzeSection).toContain("if: github.event_name != 'merge_group'");
+
+    const sonarZeroIndex = ciYaml.indexOf("sonar-zero-open-issues:");
+    expect(sonarZeroIndex).toBeGreaterThan(-1);
+    const sonarZeroSection = ciYaml.slice(sonarZeroIndex, sonarZeroIndex + 180);
+    expect(sonarZeroSection).toContain("if: github.event_name == 'pull_request'");
   });
 });
