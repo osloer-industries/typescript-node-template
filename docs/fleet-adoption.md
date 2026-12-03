@@ -17,7 +17,7 @@ explicit pin PR to the [latest org tag](https://github.com/osloer-industries/.gi
 
 | Repository | Org `.github` pin (comment) | Notes |
 | --- | --- | --- |
-| typescript-node-template | `d8f690b3ee555b72426099f4755e0da2f74d745f` (`# v0.1.11`) | Template reference; thin callers under `.github/workflows/` (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml) → org `auto-merge.yml`, not a separate `auto-merge-caller.yml`) |
+| typescript-node-template | `d8f690b3ee555b72426099f4755e0da2f74d745f` (`# v0.1.11`) | Actions minutes stack ([#170](https://github.com/osloer-industries/typescript-node-template/issues/170)): `ci-paths-scope.yml`, composite `ci-passed-gate`, scoped PR CodeQL; thin callers including [`auto-merge.yml`](../.github/workflows/auto-merge.yml) |
 | lunch-money | `d35742865fee88749fa3efb6cf657b012598584e` (`# v0.1.9`) | Bun repo; `ci-paths-scope` + org stack on `main` |
 | lunch-money-de-invest-sync | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Consolidated `ci.yml` on `main` |
 | vakt | `a6ee91211fd9ba096ec141bacdb67985a82b6767` (`# v0.1.7`) | Consolidated `ci.yml` on `main` |
