@@ -27,9 +27,9 @@ export const ALLOWLISTED_PATHS = [
 
 /** Scenario-generated npm scripts missing from root package.json until setup runs. */
 export const ALLOWLISTED_NPM_SCRIPTS = [
-  // Added by the mcp profile in scripts/setup-lib.mjs.
+  // Added by the mcp profile in scripts/setup-lib.ts.
   "test:mcp",
-  // Added by publishable setup scenarios in scripts/setup-lib.mjs.
+  // Added by publishable setup scenarios in scripts/setup-lib.ts.
   "prepublishOnly",
 ] as const;
 

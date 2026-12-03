@@ -283,7 +283,7 @@ describe("gate self-tests (dependency-cruiser graph)", () => {
   it("rejects type-only imports from scripts/", () => {
     const { roots, cleanup } = writeTempDepcruiseProbe({
       "type-leak.ts":
-        'import type * as SetupLib from "../../scripts/setup-lib.mjs";\nexport type Ref = SetupLib;\n',
+        'import type * as SetupLib from "../../scripts/setup-lib.ts";\nexport type Ref = SetupLib;\n',
     });
     try {
       expect.assertions(2);

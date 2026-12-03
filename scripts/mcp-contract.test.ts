@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { copyTemplateFixture } from "./copy-template-fixture.ts";
-import { applySetup, resolveSetupOptions } from "./setup-lib.mjs";
+import { applySetup, resolveSetupOptions } from "./setup-lib.ts";
 import { runNpm } from "./run-npm.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));

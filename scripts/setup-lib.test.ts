@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertNodeEngine, packageName, parseArgs, shouldVerifyAfterSetup } from "./setup-lib.mjs";
+import { assertNodeEngine, packageName, parseArgs, shouldVerifyAfterSetup } from "./setup-lib.ts";
 
 describe("parseArgs", () => {
   it("parses flags and paired options", () => {

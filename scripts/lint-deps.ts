@@ -2,7 +2,6 @@ import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import swcCore from "@swc/core";
 import { cruise } from "dependency-cruiser";
 import type { ICruiseOptions, IConfiguration } from "dependency-cruiser";
 
@@ -41,12 +40,6 @@ function loadDepcruiseConfiguration(): IConfiguration {
     throw new Error("dependency-cruiser config must export forbidden rules.");
   }
   return loaded;
-}
-
-function assertSwcParserBackend(): void {
-  if (typeof swcCore.transform !== "function") {
-    throw new TypeError("@swc/core is unavailable; dependency-cruiser swc parser cannot run.");
-  }
 }
 
 function buildCruiseOptions(configuration: IConfiguration, outputType: "json" | "err"): ICruiseOptions {
@@ -93,7 +86,6 @@ async function runDepcruiseJson(cruiseRoots: readonly string[]): Promise<{
   stdout: string;
   stderr: string;
 }> {
-  assertSwcParserBackend();
   const configuration = loadDepcruiseConfiguration();
   const reporter = await cruise([...cruiseRoots], buildCruiseOptions(configuration, "json"));
   return {
@@ -104,7 +96,6 @@ async function runDepcruiseJson(cruiseRoots: readonly string[]): Promise<{
 }
 
 async function runDepcruiseErr(cruiseRoots: readonly string[]): Promise<number> {
-  assertSwcParserBackend();
   const configuration = loadDepcruiseConfiguration();
   const reporter = await cruise([...cruiseRoots], buildCruiseOptions(configuration, "err"));
   if (typeof reporter.output === "string") {
