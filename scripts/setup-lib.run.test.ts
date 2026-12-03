@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { copyTemplateFixture } from "./copy-template-fixture.ts";
 import * as runNpmModule from "./run-npm.ts";
-import { applySetup, profiles, runSetupCli } from "./setup-lib.mjs";
+import { applySetup, profiles, runSetupCli } from "./setup-lib.ts";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 

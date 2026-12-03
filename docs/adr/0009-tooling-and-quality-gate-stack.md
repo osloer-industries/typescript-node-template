@@ -63,6 +63,11 @@ Split compiler version for SonarJS is documented in
 [docs/sonar-quality-gate.md](../sonar-quality-gate.md) and
 the nested `typescript` devDependency in `packages/eslint-sonarjs`.
 
+**TypeScript 7.1 beta pin:** root pins **`7.1.0-beta`** exactly ([#188](https://github.com/osloer-industries/typescript-node-template/issues/188)).
+7.1 restores a programmatic API (`typescript/sync`, `typescript/ast`) that dependency-cruiser's default parser uses.
+The exact pin keeps nightlies out; move to `7.1.0` stable when it ships. The 7.1 API is not the classic
+`typescript` API, so `packages/eslint-sonarjs` stays on TypeScript 6 until typescript-eslint supports TypeScript 7.
+
 ### `@fast-check/vitest`
 
 <!-- devDependency: @fast-check/vitest -->
@@ -165,22 +170,12 @@ production imports of `devDependencies`, `src/` → `scripts/` boundaries, and o
 **Why they lost:** Per-file rules do not see multi-file cycles or graph-level orphans; dependency-cruiser is the
 authority for architecture edges (aligned with [issue #49](https://github.com/osloer-industries/typescript-node-template/issues/49)).
 
-**TypeScript 7:** The default dependency-cruiser TypeScript parser refuses TS 7; the config sets `parser: "swc"` with
-`@swc/core` until TS 7.1’s compiler API is stable enough to re-test the built-in parser.
-
-### `@swc/core`
-
-<!-- devDependency: @swc/core -->
-
-**Why chosen:** SWC parser backend for dependency-cruiser on **TypeScript 7** (`options.parser: "swc"` in
-`.dependency-cruiser.cjs`). Ships platform binaries via optionalDependencies; CI uses the same `npm ci`
-install as local check.
-
-**Alternatives considered:** Downgrade root `typescript` to 6.x for dependency-cruiser’s `tsc` parser;
-`tsPreCompilationDeps` on TS 7 (fails without a stable compiler API).
-
-**Why they lost:** Template standardizes on TS 7 for consumers; SWC is the verified workaround documented in
-[#118](https://github.com/osloer-industries/typescript-node-template/issues/118).
+**TypeScript 7:** dependency-cruiser 18.8+ supports TypeScript **>=7.1** through the 7.1 API (7.0.x is
+unsupported), so the config uses the default TypeScript parser with `tsPreCompilationDeps: true` so type-only
+imports stay in the graph (gate canary: "rejects type-only imports from scripts/"). On TypeScript 7.0 the template
+used `parser: "swc"` with `@swc/core` ([#118](https://github.com/osloer-industries/typescript-node-template/issues/118));
+that workaround and the `@swc/core` devDependency were removed with the 7.1 beta pin
+([#188](https://github.com/osloer-industries/typescript-node-template/issues/188)).
 
 ### `jscpd`
 

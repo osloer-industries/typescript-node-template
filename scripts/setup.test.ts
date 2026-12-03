@@ -15,7 +15,7 @@ import {
   pickHarnessDevDependencies,
   profiles,
   resolveSetupOptions,
-} from "./setup-lib.mjs";
+} from "./setup-lib.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const packageJsonFileName = "package.json";
@@ -151,7 +151,7 @@ describe("pickHarnessDevDependencies", () => {
   it("lists the shared harness keys", () => {
     expect(harnessDevDependencyKeys).toContain("knip");
     expect(harnessDevDependencyKeys).toContain("dependency-cruiser");
-    expect(harnessDevDependencyKeys).toContain("@swc/core");
+    expect(harnessDevDependencyKeys).not.toContain("@swc/core");
     expect(harnessDevDependencyKeys).not.toContain(fastCheckPackageName);
   });
 });
