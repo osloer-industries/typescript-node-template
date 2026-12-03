@@ -14,7 +14,7 @@ describe("copyTemplateFixture", () => {
       copyTemplateFixture(repoRoot, tempDir);
       expect(readFileSync(join(tempDir, "vitest.config.ts"), "utf8")).toContain("thresholds");
       expect(readFileSync(join(tempDir, "package.json"), "utf8")).toContain("typescript-node-template");
-      expect(statSync(join(tempDir, "scripts/setup-lib.mjs")).isFile()).toBe(true);
+      expect(statSync(join(tempDir, "scripts/setup-lib.ts")).isFile()).toBe(true);
       expect(statSync(join(tempDir, "src/index.ts")).isFile()).toBe(true);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });

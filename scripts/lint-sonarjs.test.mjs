@@ -65,10 +65,10 @@ describe("runLintSonarjs", () => {
       stderr: "",
       signal: null,
     });
-    const result = runLintSonarjs(["scripts/setup.mjs"], { execPath: "/node" });
+    const result = runLintSonarjs(["scripts/setup.ts"], { execPath: "/node" });
     expect(spawnSync).toHaveBeenCalledWith(
       "/node",
-      ["run.mjs", "scripts/setup.mjs"],
+      ["run.mjs", "scripts/setup.ts"],
       expect.objectContaining({ stdio: "inherit" }),
     );
     expect(result.status).toBe(0);

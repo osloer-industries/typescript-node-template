@@ -7,11 +7,41 @@ import { runNpm } from "./run-npm.ts";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 
-/** @typedef {"plugin" | "mcp" | "npm-package" | "cli"} SetupScenario */
+export type SetupScenario = "plugin" | "mcp" | "npm-package" | "cli";
+
+export interface SetupProfile {
+  description: string;
+  source: string;
+  test: string;
+  publishable?: boolean;
+  bin?: boolean;
+  dependencies?: Record<string, string>;
+}
+
+export interface SetupReader {
+  question(prompt: string): Promise<string>;
+}
 
 const setupLibDir = dirname(fileURLToPath(import.meta.url));
 const templateRootDir = resolve(setupLibDir, "..");
 const packageJsonFileName = "package.json";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function stringRecordFromUnknown(value: unknown): Record<string, string> {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const out: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (typeof entry === "string") {
+      out[key] = entry;
+    }
+  }
+  return out;
+}
 
 /** Dev dependencies every generated project keeps (see `pickHarnessDevDependencies`). */
 export const harnessDevDependencyKeys = [
@@ -34,32 +64,25 @@ const mcpHarnessDevDependencyKeys = ["fast-check"];
 /** Vitest bridge used only by template `src/`; harness scripts keep `fast-check` for MCP contract tests. */
 const templateMcpOnlyDevDependencyKeys = ["@fast-check/vitest"];
 
-/**
- * MCP-only dev dependencies kept on the template harness but omitted after in-repo
- * setup for non-mcp scenarios (setup-smoke runs applySetup in the template root).
- *
- * @param {Record<string, unknown>} pkg
- */
-export function pruneMcpOnlyHarnessDevDependencies(pkg) {
-  if (typeof pkg.devDependencies !== "object" || pkg.devDependencies === null) {
+export function pruneMcpOnlyHarnessDevDependencies(pkg: Record<string, unknown>): void {
+  const devDependencies = pkg.devDependencies;
+  if (!isRecord(devDependencies)) {
     return;
   }
   for (const key of templateMcpOnlyDevDependencyKeys) {
-    delete pkg.devDependencies[key];
+    Reflect.deleteProperty(devDependencies, key);
   }
 }
 
-/**
- * @param {SetupScenario} scenario
- * @param {Record<string, string>} templateDevDependencies
- */
-export function pickHarnessDevDependencies(scenario, templateDevDependencies) {
+export function pickHarnessDevDependencies(
+  scenario: SetupScenario,
+  templateDevDependencies: Record<string, string>,
+): Record<string, string> {
   const keys = [...harnessDevDependencyKeys];
   if (scenario === "mcp") {
     keys.push(...mcpHarnessDevDependencyKeys);
   }
-  /** @type {Record<string, string>} */
-  const picked = {};
+  const picked: Record<string, string> = {};
   for (const key of keys) {
     const version = templateDevDependencies[key];
     if (typeof version === "string") {
@@ -69,28 +92,26 @@ export function pickHarnessDevDependencies(scenario, templateDevDependencies) {
   return picked;
 }
 
-function readTemplateDevDependencyCatalog() {
-  const templatePkg = JSON.parse(readFileSync(join(setupLibDir, "..", packageJsonFileName), "utf8"));
+function readTemplateDevDependencyCatalog(): {
+  devDependencies: Record<string, string>;
+  overrides: Record<string, string> | undefined;
+} {
+  const templatePkg: unknown = JSON.parse(
+    readFileSync(join(setupLibDir, "..", packageJsonFileName), "utf8"),
+  );
+  if (!isRecord(templatePkg)) {
+    throw new Error("Invalid template package.json");
+  }
   const devDependencies = {
-    ...(typeof templatePkg.devDependencies === "object" && templatePkg.devDependencies !== null
-      ? templatePkg.devDependencies
-      : {}),
-    ...(typeof templatePkg.dependencies === "object" && templatePkg.dependencies !== null
-      ? templatePkg.dependencies
-      : {}),
+    ...stringRecordFromUnknown(templatePkg.devDependencies),
+    ...stringRecordFromUnknown(templatePkg.dependencies),
   };
-  const overrides =
-    typeof templatePkg.overrides === "object" && templatePkg.overrides !== null
-      ? templatePkg.overrides
-      : undefined;
+  const overridesField = templatePkg.overrides;
+  const overrides = isRecord(overridesField) ? stringRecordFromUnknown(overridesField) : undefined;
   return { devDependencies, overrides };
 }
 
-/**
- * @param {Record<string, unknown>} pkg
- * @param {SetupScenario} scenario
- */
-export function applyHarnessDevDependencies(pkg, scenario) {
+export function applyHarnessDevDependencies(pkg: Record<string, unknown>, scenario: SetupScenario): void {
   const catalog = readTemplateDevDependencyCatalog();
   pkg.devDependencies = pickHarnessDevDependencies(scenario, catalog.devDependencies);
   if (catalog.overrides) {
@@ -100,23 +121,25 @@ export function applyHarnessDevDependencies(pkg, scenario) {
 
 const jsAllowlistRelativePath = "quality/js-allowlist.json";
 
-/**
- * @param {string} baseDir
- * @param {readonly string[]} relativePaths
- */
-export function appendJsAllowlistPaths(baseDir, relativePaths) {
+export function appendJsAllowlistPaths(baseDir: string, relativePaths: readonly string[]): void {
   const allowlistPath = join(baseDir, jsAllowlistRelativePath);
-  let parsed;
+  let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(allowlistPath, "utf8"));
   } catch {
     return;
   }
-  if (typeof parsed !== "object" || parsed === null || !Array.isArray(parsed.paths)) {
+  const pathsField =
+    typeof parsed === "object" && parsed !== null && "paths" in parsed
+      ? Reflect.get(parsed, "paths")
+      : undefined;
+  if (!Array.isArray(pathsField)) {
     return;
   }
   const merged = new Set(
-    parsed.paths.filter((entry) => typeof entry === "string").map((entry) => entry.replaceAll("\\", "/")),
+    pathsField
+      .filter((entry): entry is string => typeof entry === "string")
+      .map((entry) => entry.replaceAll("\\", "/")),
   );
   for (const entry of relativePaths) {
     merged.add(entry.replaceAll("\\", "/"));
@@ -134,10 +157,7 @@ export const generatedTestMcpScript = `import { runGeneratedTestMcpCli } from ".
 await runGeneratedTestMcpCli(import.meta.url, process.argv[1], import.meta.dirname);
 `;
 
-/**
- * @param {string} baseDir
- */
-export function writeMcpSmokeScripts(baseDir) {
+export function writeMcpSmokeScripts(baseDir: string): void {
   const scriptsDir = join(baseDir, "scripts");
   mkdirSync(scriptsDir, { recursive: true });
   const smokeSource = join(setupLibDir, "mcp-stdio-smoke.mjs");
@@ -344,14 +364,19 @@ describe("runEntry", () => {
   });
 });
 `
-  }
-};
+  },
+} satisfies Record<SetupScenario, SetupProfile>;
 
-/**
- * @param {readonly string[]} args
- */
-export function parseArgs(args) {
-  const values = {};
+function isSetupScenario(value: string): value is SetupScenario {
+  return Object.hasOwn(profiles, value);
+}
+
+export type ParsedSetupFlagValue = string | boolean | undefined;
+
+export type ParsedSetupArgs = Record<string, ParsedSetupFlagValue>;
+
+export function parseArgs(args: readonly string[]): ParsedSetupArgs {
+  const values: ParsedSetupArgs = {};
   for (let i = 0; i < args.length; i += 1) {
     const argument = args[i];
     if (argument === "--yes") values.yes = true;
@@ -367,26 +392,22 @@ export function parseArgs(args) {
   return values;
 }
 
-/**
- * @param {string} value
- */
-export function packageName(value) {
+export function packageName(value: string): string {
   if (!/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(value)) throw new Error(`Invalid npm package name: ${value}`);
   return value;
 }
 
-/** @param {{ noVerify?: boolean, verify?: boolean, yes?: boolean }} parsed */
-export function shouldVerifyAfterSetup(parsed) {
+export function shouldVerifyAfterSetup(parsed: {
+  noVerify?: boolean;
+  verify?: boolean;
+  yes?: boolean;
+}): boolean {
   if (parsed.noVerify) return false;
   if (parsed.verify) return true;
   return Boolean(parsed.yes);
 }
 
-/**
- * @param {string} nodeVersion
- * @param {string | undefined} engines
- */
-export function assertNodeEngine(nodeVersion, engines) {
+export function assertNodeEngine(nodeVersion: string, engines: string | undefined): void {
   if (!engines) return;
   const major = Number(nodeVersion.split(".")[0]);
   const minMatch = />=\s*(\d+)/.exec(engines);
@@ -406,28 +427,28 @@ export function assertNodeEngine(nodeVersion, engines) {
   }
 }
 
-/**
- * @param {string | undefined} scenario
- */
-export function assertKnownScenario(scenario) {
-  if (typeof scenario !== "string" || !(scenario in profiles)) {
+export function assertKnownScenario(scenario: string | undefined): SetupScenario {
+  if (typeof scenario !== "string" || !isSetupScenario(scenario)) {
     throw new Error(`Unknown scenario: ${typeof scenario === "string" ? scenario : ""}`);
   }
   return scenario;
 }
 
-/**
- * @param {unknown} value
- */
-function optionalString(value) {
+function optionalString(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-/**
- * @param {Record<string, string | boolean | undefined>} parsed
- * @param {{ question: (prompt: string) => Promise<string> } | undefined} reader
- */
-export async function resolveSetupOptions(parsed, reader) {
+export interface ResolvedSetupSelection {
+  scenario: SetupScenario;
+  name: string;
+  description: string;
+  profile: SetupProfile;
+}
+
+export async function resolveSetupOptions(
+  parsed: ParsedSetupArgs,
+  reader: SetupReader | undefined,
+): Promise<ResolvedSetupSelection> {
   const scenario = assertKnownScenario(
     optionalString(parsed.scenario) ?? await reader?.question(`Scenario (${Object.keys(profiles).join(", ")}): `)
   );
@@ -438,12 +459,11 @@ export async function resolveSetupOptions(parsed, reader) {
   return { scenario, name, description: answer || profile.description, profile };
 }
 
-/**
- * @param {Record<string, unknown>} pkg
- * @param {SetupScenario} scenario
- * @param {string} baseDir
- */
-export function configureHarnessDevDependencies(pkg, scenario, baseDir) {
+export function configureHarnessDevDependencies(
+  pkg: Record<string, unknown>,
+  scenario: SetupScenario,
+  baseDir: string,
+): void {
   if (resolve(baseDir) !== templateRootDir) {
     applyHarnessDevDependencies(pkg, scenario);
     return;
@@ -451,8 +471,7 @@ export function configureHarnessDevDependencies(pkg, scenario, baseDir) {
   pruneMcpOnlyHarnessDevDependencies(pkg);
 }
 
-/** @param {Record<string, unknown>} pkg */
-function dropDevDependenciesDuplicatingProduction(pkg) {
+function dropDevDependenciesDuplicatingProduction(pkg: Record<string, unknown>): void {
   if (
     typeof pkg.dependencies !== "object" ||
     pkg.dependencies === null ||
@@ -461,17 +480,17 @@ function dropDevDependenciesDuplicatingProduction(pkg) {
   ) {
     return;
   }
-  for (const name of Object.keys(pkg.dependencies)) {
-    delete pkg.devDependencies[name];
+  const devDependencies = pkg.devDependencies;
+  const dependencies = pkg.dependencies;
+  if (!isRecord(devDependencies) || !isRecord(dependencies)) {
+    return;
+  }
+  for (const name of Object.keys(dependencies)) {
+    Reflect.deleteProperty(devDependencies, name);
   }
 }
 
-/**
- * Drops harness-only agent guidance lines that do not apply after consumer setup.
- *
- * @param {string} baseDir
- */
-export function pruneConsumerAgentsGuidance(baseDir) {
+export function pruneConsumerAgentsGuidance(baseDir: string): void {
   const agentsPath = join(baseDir, "AGENTS.md");
   const text = readFileSync(agentsPath, "utf8");
   const pruned = text
@@ -481,33 +500,42 @@ export function pruneConsumerAgentsGuidance(baseDir) {
   writeFileSync(agentsPath, pruned.endsWith("\n") ? pruned : `${pruned}\n`);
 }
 
-/**
- * @param {{ scenario: SetupScenario, name: string, description: string, profile: (typeof profiles)[SetupScenario] }} selected
- * @param {{ runInstall?: boolean, baseDir?: string }} [options]
- */
-export function applySetup(selected, options = {}) {
+export function applySetup(
+  selected: ResolvedSetupSelection,
+  options: { runInstall?: boolean; baseDir?: string } = {},
+): void {
   const baseDir = options.baseDir ?? ".";
-  const pkg = JSON.parse(readFileSync(join(baseDir, packageJsonFileName), "utf8"));
+  const pkg: Record<string, unknown> = JSON.parse(readFileSync(join(baseDir, packageJsonFileName), "utf8"));
   configureHarnessDevDependencies(pkg, selected.scenario, baseDir);
+  let scripts: Record<string, string>;
+  if (isRecord(pkg.scripts)) {
+    scripts = stringRecordFromUnknown(pkg.scripts);
+  } else {
+    scripts = {};
+  }
+  pkg.scripts = scripts;
   if (resolve(baseDir) !== templateRootDir) {
-    delete pkg.scripts["test:mutation"];
+    delete scripts["test:mutation"];
     pruneConsumerAgentsGuidance(baseDir);
   }
   pkg.name = selected.name;
   pkg.description = selected.description;
   pkg.private = !selected.profile.publishable;
   pkg.keywords = ["typescript", "nodejs", selected.scenario];
-  if (selected.profile.publishable) pkg.scripts.prepublishOnly = "npm run check";
-  else delete pkg.scripts.prepublishOnly;
-  if (selected.profile.bin) pkg.bin = { [selected.name.replace(/^@[^/]+\//, "")]: "./dist/index.js" };
-  else delete pkg.bin;
+  if (selected.profile.publishable) scripts.prepublishOnly = "npm run check";
+  else delete scripts.prepublishOnly;
+  if (selected.profile.bin) {
+    pkg.bin = { [selected.name.replace(/^@[^/]+\//, "")]: "./dist/index.js" };
+  } else {
+    delete pkg.bin;
+  }
   if (selected.profile.dependencies) pkg.dependencies = selected.profile.dependencies;
   else delete pkg.dependencies;
   dropDevDependenciesDuplicatingProduction(pkg);
   if (selected.scenario === "mcp") {
-    pkg.scripts["test:mcp"] = "npm run build && node scripts/test-mcp.mjs";
+    scripts["test:mcp"] = "npm run build && node scripts/test-mcp.mjs";
   } else {
-    delete pkg.scripts["test:mcp"];
+    delete scripts["test:mcp"];
   }
   writeFileSync(join(baseDir, packageJsonFileName), `${JSON.stringify(pkg, null, 2)}\n`);
   writeFileSync(join(baseDir, "src/index.ts"), selected.profile.source);
@@ -524,13 +552,17 @@ export function applySetup(selected, options = {}) {
   }
 }
 
-/**
- * @param {readonly string[]} argv
- */
-export async function runSetupCli(argv) {
+export async function runSetupCli(argv: readonly string[]): Promise<void> {
   const parsed = parseArgs(argv);
-  const pkg = JSON.parse(readFileSync(packageJsonFileName, "utf8"));
-  assertNodeEngine(process.versions.node, pkg.engines?.node);
+  const pkg: unknown = JSON.parse(readFileSync(packageJsonFileName, "utf8"));
+  let engines: string | undefined;
+  if (isRecord(pkg)) {
+    const enginesField = pkg.engines;
+    if (isRecord(enginesField) && typeof enginesField.node === "string") {
+      engines = enginesField.node;
+    }
+  }
+  assertNodeEngine(process.versions.node, engines);
   const reader = parsed.yes ? undefined : createInterface({ input: stdin, output: stdout });
   try {
     const selected = await resolveSetupOptions(parsed, reader);

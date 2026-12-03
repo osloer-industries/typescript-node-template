@@ -51,8 +51,8 @@ These rules apply to every agent (Cursor, Grok Bot, any other) working in this r
 | Path | Purpose |
 | --- | --- |
 | `src/` | Application or library source and colocated Vitest files. |
-| `scripts/setup.mjs` | CLI entry for `npm run setup`. |
-| `scripts/setup-lib.mjs` | Setup profiles and testable helpers. |
+| `scripts/setup.ts` | CLI entry for `npm run setup`. |
+| `scripts/setup-lib.ts` | Setup profiles and testable helpers. |
 | `scripts/setup.test.ts` | Setup unit and integration tests. |
 | `docs/architecture.md` | Module boundaries, scenarios, and dependency rules. |
 | `docs/adr/` | Architecture Decision Records (significant harness and layout choices). |
@@ -184,9 +184,9 @@ Pull requests that change `.github/workflows/**` or `.github/actions/**` without
 | Change | Touch | Tests |
 | --- | --- | --- |
 | New exported function or type | `src/index.ts`, README if public | `src/index.test.ts` success, failure, boundary |
-| New MCP tool | MCP profile in `scripts/setup-lib.mjs`, generated handler | Profile tests + integration scenario `mcp` + `npm run test:mcp` |
-| New CLI flag or argv rule | CLI profile in `scripts/setup-lib.mjs` | Profile tests + integration scenario `cli` |
-| New setup scenario | `scripts/setup-lib.mjs`, README, SETUP docs | `scripts/setup.test.ts` unit + integration |
+| New MCP tool | MCP profile in `scripts/setup-lib.ts`, generated handler | Profile tests + integration scenario `mcp` + `npm run test:mcp` |
+| New CLI flag or argv rule | CLI profile in `scripts/setup-lib.ts` | Profile tests + integration scenario `cli` |
+| New setup scenario | `scripts/setup-lib.ts`, README, SETUP docs | `scripts/setup.test.ts` unit + integration |
 | npm via child_process | `scripts/run-npm.ts` only | Do not add new `execFileSync("npm", …)` call sites |
 
 ## Avoid repetition
