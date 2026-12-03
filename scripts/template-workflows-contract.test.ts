@@ -60,4 +60,15 @@ describe("template GitHub workflow callers", () => {
     expect(autoMergeYaml).toMatch(/RELEASE_APP_PRIVATE_KEY/u);
     expect(autoMergeYaml).toMatch(/OSLOER_RELEASE_APP_ID/u);
   });
+
+  it("keeps merge-queue caller contract on ci.yml", () => {
+    const ciYaml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+    expect(ciYaml).toMatch(/merge_group:\s*\n\s*types:\s*\[checks_requested\]/u);
+    expect(ciYaml).toMatch(
+      /sonar-analyze:\s*\n\s*if:\s*github\.event_name\s*!=\s*'merge_group'/u,
+    );
+    expect(ciYaml).toMatch(
+      /sonar-zero-open-issues:\s*\n\s*if:\s*github\.event_name\s*==\s*'pull_request'/u,
+    );
+  });
 });
