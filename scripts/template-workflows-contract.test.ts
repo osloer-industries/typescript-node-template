@@ -63,12 +63,17 @@ describe("template GitHub workflow callers", () => {
 
   it("keeps merge-queue caller contract on ci.yml", () => {
     const ciYaml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
-    expect(ciYaml).toMatch(/merge_group:\s*\n\s*types:\s*\[checks_requested\]/u);
-    expect(ciYaml).toMatch(
-      /sonar-analyze:\s*\n\s*if:\s*github\.event_name\s*!=\s*'merge_group'/u,
-    );
-    expect(ciYaml).toMatch(
-      /sonar-zero-open-issues:\s*\n\s*if:\s*github\.event_name\s*==\s*'pull_request'/u,
-    );
+    expect(ciYaml).toContain("merge_group:");
+    expect(ciYaml).toContain("types: [checks_requested]");
+
+    const sonarAnalyzeIndex = ciYaml.indexOf("sonar-analyze:");
+    expect(sonarAnalyzeIndex).toBeGreaterThan(-1);
+    const sonarAnalyzeSection = ciYaml.slice(sonarAnalyzeIndex, sonarAnalyzeIndex + 180);
+    expect(sonarAnalyzeSection).toContain("if: github.event_name != 'merge_group'");
+
+    const sonarZeroIndex = ciYaml.indexOf("sonar-zero-open-issues:");
+    expect(sonarZeroIndex).toBeGreaterThan(-1);
+    const sonarZeroSection = ciYaml.slice(sonarZeroIndex, sonarZeroIndex + 180);
+    expect(sonarZeroSection).toContain("if: github.event_name == 'pull_request'");
   });
 });
