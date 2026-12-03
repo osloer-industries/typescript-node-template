@@ -20,6 +20,7 @@ export default defineConfig({
         "src/**/*.ts",
         "scripts/**/*.mjs",
         "scripts/**/*.ts",
+        "packages/eslint-sonarjs/eslint.config.mjs",
         "packages/eslint-sonarjs/run.mjs",
         "packages/eslint-sonarjs/list-enabled-rules.mjs",
         "packages/eslint-sonarjs/sonarjs-rules.mjs",

@@ -106,9 +106,9 @@ unit tests
 (`test:fast` excludes `*.integration.test.ts` setup installs). CI and pre-merge verification still
 use the full ladder below.
 
-**`npm run precommit`** (Lefthook after `npm run prepare`, and CI **Quality**) runs Oxlint, the
-suppression baseline, SonarJS ESLint (including `no-await-in-loop` / S9382 and
-`@typescript-eslint/require-await` / S7503), jscpd on `src/`, `scripts/`, `packages/`, docs, and
+**`npm run precommit`** (Lefthook after `npm run prepare`, and CI **Quality**) runs Oxlint (including
+type-aware `typescript/require-await` / S7503), the suppression baseline, SonarJS ESLint (including
+`no-await-in-loop` / S9382), jscpd on `src/`, `scripts/`, `packages/`, docs, and
 workflows (3% threshold), typecheck, and the full Vitest suite.
 Run **`npm run precommit` before every push**. Never commit with `git commit --no-verify`, and
 never set `HUSKY=0`, `LEFTHOOK=0`, or `SKIP` to bypass hooks. Never suppress Sonar-style rules
