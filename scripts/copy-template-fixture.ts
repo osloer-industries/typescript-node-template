@@ -24,7 +24,7 @@ const rootFiles = [
   ".markdownlint-cli2.jsonc",
   ".markdownlintignore",
   ".markdown-link-check.json",
-  ".dependency-cruiser.cjs",
+  ".dependency-cruiser.ts",
   ".jscpd.json",
   "knip.config.ts",
   "lefthook.yml",
