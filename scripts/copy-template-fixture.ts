@@ -64,9 +64,8 @@ const pathGroups: readonly (readonly string[])[] = [
   rootFiles,
   agentsCheckSupportFiles,
   [
-    "scripts/setup.mjs",
-    "scripts/setup-lib.mjs",
-    "scripts/setup-lib.d.mts",
+    "scripts/setup.ts",
+    "scripts/setup-lib.ts",
     "scripts/run-npm.ts",
     "scripts/ci-npm-workspace.ts",
     "scripts/run-sonar-coverage.ts",

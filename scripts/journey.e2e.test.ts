@@ -9,7 +9,7 @@ import { npmExecutablePath } from "./run-npm.ts";
 import { gitCommitPaths, gitExecutableForTests, initGitRepo } from "./test-git-fixture.js";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const setupEntry = join(repoRoot, "scripts/setup.mjs");
+const setupEntry = join(repoRoot, "scripts/setup.ts");
 const journeyGitExecutable = gitExecutableForTests("JOURNEY_E2E_GIT_PATH");
 
 const npmEnv = {

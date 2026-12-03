@@ -15,7 +15,7 @@ import {
   pickHarnessDevDependencies,
   profiles,
   resolveSetupOptions,
-} from "./setup-lib.mjs";
+} from "./setup-lib.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const packageJsonFileName = "package.json";
