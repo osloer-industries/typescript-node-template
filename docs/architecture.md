@@ -11,8 +11,8 @@ This template stays small: one library entrypoint, one setup CLI, and shared qua
 | --- | --- |
 | `src/index.ts` | Application or library entry after setup (default template greeting until `npm run setup`). |
 | `src/index.test.ts` | Unit tests colocated with the entry module. |
-| `scripts/setup.mjs` | Thin CLI wrapper for project scaffolding. |
-| `scripts/setup-lib.mjs` | Setup profiles, argument parsing, and file writes (testable core). |
+| `scripts/setup.ts` | Thin CLI wrapper for project scaffolding. |
+| `scripts/setup-lib.ts` | Setup profiles, argument parsing, and file writes (testable core). |
 | `scripts/setup.test.ts` | Unit and integration tests for setup. |
 | `.github/workflows/` | CI, security, release, and title validation; org-shared jobs call [consuming-org-reusables.md](consuming-org-reusables.md). |
 
@@ -26,7 +26,7 @@ This template stays small: one library entrypoint, one setup CLI, and shared qua
 - **npm-package** — publishable library with validated string inputs.
 - **cli** — bin package with validated argv handling.
 
-Profiles live in `scripts/setup-lib.mjs`. Changing a profile requires updating its generated tests and
+Profiles live in `scripts/setup-lib.ts`. Changing a profile requires updating its generated tests and
 running integration tests in `scripts/setup.test.ts`.
 
 ## Dependency direction
@@ -34,12 +34,13 @@ running integration tests in `scripts/setup.test.ts`.
 - `src/` must not import from `scripts/` (enforced by Oxlint `no-restricted-imports` on `src/**`,
   banning `**/scripts/**`, and by **dependency-cruiser** rule `src-not-scripts` in
   [`.dependency-cruiser.cjs`](../.dependency-cruiser.cjs) via `npm run lint:deps`).
-- `scripts/setup.mjs` imports only `scripts/setup-lib.mjs`.
+- `scripts/setup.ts` imports only `scripts/setup-lib.ts`.
 - Avoid import cycles (Oxlint plus dependency-cruiser `no-circular`).
 - Production code under `src/` must not import `devDependencies` (`src-not-to-dev-dep`); unresolvable
   imports and orphans are flagged on the whole graph (`not-to-unresolvable`, `no-orphans`).
-- dependency-cruiser uses the **swc** parser because TypeScript 7 is not supported by the default
-  `tsc` parser yet ([#118](https://github.com/osloer-industries/typescript-node-template/issues/118)).
+- dependency-cruiser uses its default TypeScript parser, which needs TypeScript **>=7.1** (the root pins
+  `7.1.0-beta`), with `tsPreCompilationDeps: true` so type-only imports count as edges
+  ([#188](https://github.com/osloer-industries/typescript-node-template/issues/188)).
 
 Future layer boundaries (for example core versus adapters in #49) should use the same pattern:
 scoped `no-restricted-imports` overrides in `.oxlintrc.json` with a `patterns` group and a message

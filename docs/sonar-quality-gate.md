@@ -105,7 +105,7 @@ When adding or changing:
 | --- | --- |
 | Child processes | Use `runNpm` or an absolute tool path; never bare `"npm"` / `"node"` from PATH for security-sensitive setup |
 | CI install steps | Add `--ignore-scripts` unless lifecycle scripts are required |
-| Setup CLI | Reuse `setup-lib.mjs` + existing verify flags; run post-setup checks via `runNpm` |
+| Setup CLI | Reuse `setup-lib.ts` + existing verify flags; run post-setup checks via `runNpm` |
 | New dependencies | `npm install --save-exact`, commit lockfile, `npm audit --omit=dev` |
 
 ## Sonar configuration
