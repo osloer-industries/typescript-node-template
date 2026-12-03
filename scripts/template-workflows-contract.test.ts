@@ -71,4 +71,20 @@ describe("template GitHub workflow callers", () => {
     expect(autoMergeYaml).toMatch(/RELEASE_APP_PRIVATE_KEY/u);
     expect(autoMergeYaml).toMatch(/OSLOER_RELEASE_APP_ID/u);
   });
+
+  it("keeps merge-queue caller contract on ci.yml", () => {
+    const ciYaml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+    expect(ciYaml).toContain("merge_group:");
+    expect(ciYaml).toContain("types: [checks_requested]");
+
+    const sonarAnalyzeIndex = ciYaml.indexOf("sonar-analyze:");
+    expect(sonarAnalyzeIndex).toBeGreaterThan(-1);
+    const sonarAnalyzeSection = ciYaml.slice(sonarAnalyzeIndex, sonarAnalyzeIndex + 180);
+    expect(sonarAnalyzeSection).toContain("if: github.event_name != 'merge_group'");
+
+    const sonarZeroIndex = ciYaml.indexOf("sonar-zero-open-issues:");
+    expect(sonarZeroIndex).toBeGreaterThan(-1);
+    const sonarZeroSection = ciYaml.slice(sonarZeroIndex, sonarZeroIndex + 180);
+    expect(sonarZeroSection).toContain("if: github.event_name == 'pull_request'");
+  });
 });
