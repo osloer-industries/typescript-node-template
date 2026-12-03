@@ -17,9 +17,9 @@ Node 24 native type stripping (no `--experimental-strip-types` in scripts).
 
 - Implement **repo scripts and CI helpers in TypeScript** (under `scripts/**/*.ts`), executed with
   **Node 24** using native type stripping (`node scripts/foo.ts`).
-- Keep existing **`.mjs`** entrypoints where they are the stable CLI surface (`setup.mjs`,
-  `lint-sonarjs.mjs`); new testable logic prefers TypeScript modules imported or
-  spawned from those entrypoints.
+- Keep remaining **allowlisted `.mjs`** entrypoints only where an upstream tool still requires them
+  (for example `lint-sonarjs.mjs`); primary CLI surfaces such as `setup.ts` run as type-checked
+  TypeScript on Node 24.
 - Do **not** introduce **Python** (or other runtimes) for template-local automation.
 
 ## Consequences

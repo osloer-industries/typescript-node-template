@@ -9,7 +9,7 @@ coverage enforcement, and GitHub security automation.
 - Exact versions, `.npmrc` with `save-exact=true` and `engine-strict=true`, and committed `package-lock.json`
 - Oxlint with type-aware TypeScript rules, typechecking, build, Vitest unit tests, and V8 coverage
 - 80% minimum coverage for branches, functions, lines, and statements in `src/` and testable `scripts/`
-  helpers (CLI entry `scripts/setup.mjs` is exercised by CI smoke jobs)
+  helpers (CLI entry `scripts/setup.ts` is exercised by CI smoke jobs)
 - Pull request and `main` CI with `npm run check`, `npm audit --omit=dev`, and a four-scenario setup smoke matrix
 - Org-pinned workflow security (actionlint + zizmor), CodeQL, SonarCloud CI scan with coverage upload, and
   zero-open-issues gate; aggregate **`ci-passed`** required check; Dependabot and pull request dependency review
@@ -116,8 +116,9 @@ request updates `CHANGELOG.md` and package versions, creates a `vX.Y.Z` tag, and
    request when the proposed version and changelog are ready.
 
 While the version is below `1.0.0`, breaking changes bump the minor version (`0.x`) rather than advancing to
-`1.0.0`; cut `1.0.0` deliberately with a `Release-As: 1.0.0` commit footer. After creating a repo from this
-template, set `.release-please-manifest.json` to `"0.0.0"` so the first release is `0.1.0`. See
+`1.0.0`; cut `1.0.0` deliberately with a `Release-As: 1.0.0` commit footer. `initial-version` in
+`release-please-config.json` is `0.1.0`, so after creating a repo from this template, set
+`.release-please-manifest.json` to `"0.0.0"` and the first Release Please release is `0.1.0`. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 The organization-level token is intentional. Pull requests created with the built-in `GITHUB_TOKEN` do not

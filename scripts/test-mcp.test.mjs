@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { generatedTestMcpScript, writeMcpSmokeScripts } from "./setup-lib.mjs";
+import { generatedTestMcpScript, writeMcpSmokeScripts } from "./setup-lib.ts";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 
