@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,6 @@ const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const oxlintConfig = join(repoRoot, ".oxlintrc.json");
 const oxlintExecutable = join(repoRoot, "node_modules", ".bin", "oxlint");
 const sonarjsConfig = join(repoRoot, "packages/eslint-sonarjs/eslint.config.mjs");
-const depcruiseConfig = join(repoRoot, ".dependency-cruiser.cjs");
 const depcruiseExecutable = join(repoRoot, "node_modules", ".bin", "depcruise");
 
 type CommandResult = {
@@ -96,7 +95,7 @@ function writeTempSrcOxlintSource(source: string, fileName: string): { filePath:
 }
 
 function runDepcruiseOnRoots(roots: readonly string[]): CommandResult {
-  return execCommand(depcruiseExecutable, ["--config", depcruiseConfig, "--output-type", "err", ...roots], repoRoot);
+  return execCommand(depcruiseExecutable, ["--output-type", "err", ...roots], repoRoot);
 }
 
 function assertDepcruiseReportsRule(result: CommandResult, ruleName: string): void {
@@ -284,6 +283,11 @@ describe("gate self-tests (architecture boundaries)", () => {
 });
 
 describe("gate self-tests (dependency-cruiser graph)", () => {
+  it("auto-discovers the TypeScript config at the repo root", () => {
+    expect(existsSync(join(repoRoot, ".dependency-cruiser.ts"))).toBe(true);
+    expect(existsSync(join(repoRoot, ".dependency-cruiser.cjs"))).toBe(false);
+  });
+
   it("rejects src imports from scripts/", () => {
     const { roots, cleanup } = writeTempDepcruiseProbe({
       "leak.ts": 'import "../../scripts/run-npm.ts";\nexport const x = 1;\n',

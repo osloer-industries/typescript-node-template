@@ -163,7 +163,7 @@ custom Jest/Mocha adapter.
 **Why chosen:** Whole-module graph gate (`npm run lint:deps`) for cycles, unresolvable imports,
 production imports of `devDependencies`, `src/` → `scripts/` boundaries, and orphans
 ([issue #118](https://github.com/osloer-industries/typescript-node-template/issues/118)). Rules live in
-`.dependency-cruiser.cjs`; Oxlint `no-restricted-imports` mirrors `src-not-scripts` for in-editor feedback only.
+`.dependency-cruiser.ts`; Oxlint `no-restricted-imports` mirrors `src-not-scripts` for in-editor feedback only.
 
 **Alternatives considered:** Oxlint import rules only; ESLint `import/no-cycle` and `import/no-extraneous-dependencies`.
 
@@ -212,7 +212,7 @@ unused locals do not trace the full dependency graph. Knip matches the pattern a
 **False positives:** Prefer deleting dead code or dropping unused dependencies. `knip.config.ts` may
 list genuine entry points (CLI scripts, fixture templates, module declaration files). Justify any
 `ignore*` config in this ADR before adding it. The **dependency-cruiser** Knip plugin (enabled in
-`knip.config.ts`) treats `.dependency-cruiser.cjs` and the `depcruise` binary as entry points.
+`knip.config.ts`) treats `.dependency-cruiser.ts` and the `depcruise` binary as entry points.
 
 ### `markdownlint-cli2`
 
