@@ -66,7 +66,7 @@ These rules apply to every agent (Cursor, Grok Bot, any other) working in this r
 | `docs/npm-overrides.md` | When and how to use npm `overrides` for transitive audit fixes. |
 | `docs/sonar-quality-gate.md` | SonarCloud patterns and local SonarJS ESLint enforcement ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
 | `knip.config.ts` | Unused files, exports, and dependencies ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
-| `.dependency-cruiser.cjs` | Module graph rules for `npm run lint:deps` (TypeScript parser on TS 7.1; [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
+| `.dependency-cruiser.ts` | Module graph rules for `npm run lint:deps` (TypeScript parser on TS 7.1; [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
 | `scripts/agents-check.ts` | Validates paths and `npm run` scripts cited in agent guidance (`npm run agents:check`). |
 | `.oxlintrc.json` | Oxlint rules ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
 | `packages/eslint-sonarjs/` | SonarJS `recommended` rules via ESLint (TypeScript 6 parser; root uses TS 7) ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
