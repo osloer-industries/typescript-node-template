@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  merge_group:
+    types: [checks_requested]
   schedule:
     - cron: "17 3 * * 1"
 permissions:
@@ -11,12 +13,13 @@ permissions:
   actions: read
   pull-requests: read
 concurrency:
-  # Per PR head SHA so a prior run waiting on harness-approval does not block newer commits (ADR 0012).
+  # Per PR head SHA so a run waiting on harness-approval does not block newer commits (ADR 0012).
+  # merge_group and push runs fall back to github.ref (unique per queue entry).
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.ref }}
   cancel-in-progress: true
 jobs:
   workflow-security:
-    uses: osloer-industries/.github/.github/workflows/workflow-security.yml@d8f690b3ee555b72426099f4755e0da2f74d745f # v0.1.11
+    uses: osloer-industries/.github/.github/workflows/workflow-security.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
     permissions:
       contents: read
       actions: read
@@ -25,22 +28,30 @@ jobs:
     name: Guardrail detect
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     outputs:
-      guardrail_changed: ${{ steps.guardrail.outputs.guardrail_changed || steps.guardrail-skip.outputs.guardrail_changed }}
+      guardrail_changed: ${{ steps.guardrail.outputs.guardrail_changed || steps.guardrail-waive.outputs.guardrail_changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, fetch-depth: 0 }
-      - id: guardrail-skip
-        if: github.event_name != 'pull_request'
-        run: |
-          echo "guardrail_changed=false" >> "$GITHUB_OUTPUT"
-          echo "No guardrail path changes detected."
       - id: guardrail
         if: github.event_name == 'pull_request'
         env:
           GUARDRAIL_BASE_REF: ${{ github.event.pull_request.base.sha }}
           GUARDRAIL_HEAD_REF: HEAD
         run: node scripts/check-guardrail-changes.ts
+      # merge_group: every queued PR already passed harness-approval on its own head SHA, because
+      # required checks must pass before a PR can enter the queue. Asking again here would stall the
+      # queue on a second deployment review (ADR 0012, "Merge queue"). push and schedule run on
+      # main, which only changes through the queue.
+      - id: guardrail-waive
+        if: github.event_name != 'pull_request'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          echo "guardrail_changed=false" >> "$GITHUB_OUTPUT"
+          echo "Harness approval is enforced on pull_request runs only (event: ${EVENT_NAME})."
 
   harness-approval:
     name: harness-approval
@@ -50,28 +61,30 @@ jobs:
     timeout-minutes: 4320
     environment: >-
       ${{ needs.guardrail-detect.outputs.guardrail_changed == 'true'
-      && 'harness-approval' }}
+      && 'harness-approval' || '' }}
     permissions: {}
     steps:
       - name: Waive harness approval when guardrails unchanged
         if: needs.guardrail-detect.outputs.guardrail_changed != 'true'
-        run: echo "No harness path changes; approval not required."
+        run: echo "No harness path changes on this run; approval not required."
       - name: Record approved commit
         if: needs.guardrail-detect.outputs.guardrail_changed == 'true'
-        run: echo "Harness guardrail approval recorded for commit ${{ github.sha }}"
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "Harness guardrail approval recorded for PR head ${HEAD_SHA}"
 
   quality:
-    uses: osloer-industries/.github/.github/workflows/node-npm-quality.yml@d8f690b3ee555b72426099f4755e0da2f74d745f # v0.1.11
+    uses: osloer-industries/.github/.github/workflows/node-npm-quality.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
     with:
       check-npm-script: precommit
       fetch-depth: 0
       npm-prefixes-json: '["packages/eslint-sonarjs"]'
 
   mutation:
-    uses: osloer-industries/.github/.github/workflows/mutation-changed.yml@d8f690b3ee555b72426099f4755e0da2f74d745f # v0.1.11
+    uses: osloer-industries/.github/.github/workflows/mutation-changed.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
 
   setup-smoke:
-    uses: osloer-industries/.github/.github/workflows/node-setup-smoke.yml@d8f690b3ee555b72426099f4755e0da2f74d745f # v0.1.11
+    uses: osloer-industries/.github/.github/workflows/node-setup-smoke.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
     with:
       timeout-minutes: 15
 
@@ -90,14 +103,15 @@ jobs:
       - run: npm run test:e2e
 
   codeql:
-    uses: osloer-industries/.github/.github/workflows/codeql-javascript-typescript.yml@d8f690b3ee555b72426099f4755e0da2f74d745f # v0.1.11
+    uses: osloer-industries/.github/.github/workflows/codeql-javascript-typescript.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
     permissions:
       contents: read
       actions: read
       security-events: write
 
   sonar-analyze:
-    uses: osloer-industries/.github/.github/workflows/sonarqube-cloud-node.yml@d8f690b3ee555b72426099f4755e0da2f74d745f # v0.1.11
+    if: github.event_name != 'merge_group'
+    uses: osloer-industries/.github/.github/workflows/sonarqube-cloud-node.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
     with:
       coverage-npm-script: coverage:sonar
       timeout-minutes: 20
@@ -107,7 +121,7 @@ jobs:
   sonar-zero-open-issues:
     if: github.event_name == 'pull_request'
     needs: sonar-analyze
-    uses: osloer-industries/.github/.github/workflows/sonarcloud-zero-issues.yml@d8f690b3ee555b72426099f4755e0da2f74d745f # v0.1.11
+    uses: osloer-industries/.github/.github/workflows/sonarcloud-zero-issues.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
     with:
       project-key: osloer-industries_typescript-node-template
       ce-task-id: ${{ needs.sonar-analyze.outputs.ce-task-id }}
@@ -131,6 +145,8 @@ jobs:
         env:
           FLEET_ADOPTION_BASE_REF: ${{ github.event.pull_request.base.sha }}
         run: node scripts/check-fleet-adoption-doc.ts
+      - name: Verify consuming-org-reusables doc has no pin drift
+        run: node scripts/check-consuming-org-reusables-doc.ts
 
   ci-passed:
     name: ci-passed
@@ -147,6 +163,6 @@ jobs:
       - sonar-zero-open-issues
       - fleet-adoption-doc
     if: always()
-    uses: osloer-industries/.github/.github/workflows/ci-passed.yml@d8f690b3ee555b72426099f4755e0da2f74d745f # v0.1.11
+    uses: osloer-industries/.github/.github/workflows/ci-passed.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
     with:
       needs-json: ${{ toJSON(needs) }}

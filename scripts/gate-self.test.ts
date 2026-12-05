@@ -237,6 +237,22 @@ describe("gate self-tests (oxlint escape hatches)", () => {
   });
 });
 
+describe("gate self-tests (oxlint type-aware rules)", () => {
+  // S7503: the only check for async functions without `await` (the SonarJS ESLint lane no longer duplicates it).
+  it("rejects async functions without await", () => {
+    const { filePath, cleanup } = writeTempSrcOxlintSource(
+      "export async function noAwait(): Promise<number> {\n  return 1;\n}\n",
+      "require-await.ts",
+    );
+    try {
+      expect.assertions(2);
+      assertLintReportsRule(runOxlintOnFile(filePath), "typescript/require-await");
+    } finally {
+      cleanup();
+    }
+  });
+});
+
 describe("gate self-tests (allowed type constructs)", () => {
   it("allows as const and satisfies under the blanket assertion ban", () => {
     const { filePath, cleanup } = writeTempOxlintSource(

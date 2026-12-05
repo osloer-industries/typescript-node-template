@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import sonarjsConfig from "./eslint.config.mjs";
 import {
-  buildSonarjsTypeScriptFlatRules,
+  buildSonarjsFlatRules,
   recommendedSeverityToError,
   sonarCloudShiftLeftRules,
 } from "./sonarjs-rules.mjs";
@@ -24,19 +25,30 @@ describe("recommendedSeverityToError", () => {
   });
 });
 
-describe("buildSonarjsTypeScriptFlatRules", () => {
+describe("buildSonarjsFlatRules", () => {
   it("includes SonarCloud shift-left rules", () => {
-    const rules = buildSonarjsTypeScriptFlatRules();
+    const rules = buildSonarjsFlatRules();
     for (const name of Object.keys(sonarCloudShiftLeftRules)) {
       expect(rules[name]).toBe("error");
     }
   });
 
   it("never emits warn severities", () => {
-    const rules = buildSonarjsTypeScriptFlatRules();
+    const rules = buildSonarjsFlatRules();
     const levels = Object.values(rules).map((severity) =>
       Array.isArray(severity) ? severity[0] : severity,
     );
     expect(levels.every((level) => level === "error")).toBe(true);
+  });
+});
+
+describe("eslint.config.mjs", () => {
+  it("applies buildSonarjsFlatRules to TS and JS blocks", () => {
+    const expectedRules = buildSonarjsFlatRules();
+    const tsBlock = sonarjsConfig.find((block) => block.name === "sonarjs/shift-left-ts");
+    const jsBlock = sonarjsConfig.find((block) => block.name === "sonarjs/shift-left-js");
+    expect(tsBlock?.rules).toEqual(expectedRules);
+    expect(jsBlock?.rules).toEqual(expectedRules);
+    expect(tsBlock?.rules?.["no-await-in-loop"]).toBe("error");
   });
 });

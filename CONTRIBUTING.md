@@ -40,7 +40,9 @@ require maintainer review before merge. On pull requests, CI **`guardrail-detect
 When harness paths change, the **`harness-approval`** job waits on the GitHub Environment of the same
 name until `@tn819` approves the deployment (**Review deployments** on the PR checks, then **Approve** —
 also available in GitHub mobile). The aggregate **`ci-passed`** check fails until that job succeeds; a new
-push needs a fresh approval. See [ADR 0012](docs/adr/0012-blocking-guardrail-change-check.md).
+push needs a fresh approval. Once `ci-passed` is green, add the PR to the merge queue; it does not need
+updating or re-approving first, and the queue run does not ask for approval again. See
+[ADR 0012](docs/adr/0012-blocking-guardrail-change-check.md).
 
 **Dependabot** pull requests that update GitHub Actions under `.github/` should receive maintainer
 **approval** (you are not the author).

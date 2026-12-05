@@ -33,6 +33,13 @@ Related: [issue #60](https://github.com/osloer-industries/typescript-node-templa
 - The aggregate org **`ci-passed.yml`** job **`needs`** every CI job, including **`harness-approval`** and
   **`guardrail-detect`**. **Rejected**, **cancelled**, or **failed** deployment reviews block merge; skipped
   **`harness-approval`** is not used (org gate fails closed on skipped upstream jobs).
+- **Merge queue.** Approval is enforced on `pull_request` runs only. On `merge_group` (and on `push` /
+  `schedule`, which only see `main`), `guardrail-detect` outputs `guardrail_changed=false` and
+  `harness-approval` succeeds without an environment. This is safe because a PR can only be added to the
+  queue after its required checks pass, and `ci-passed` on the PR head includes the approval for that
+  exact SHA; asking again for the merge-group commit would stall the queue on a second review. With the
+  queue, an approved PR no longer needs "Update branch" (and a fresh approval) before merging: the
+  queue tests it against the latest `main`.
 - **Dependabot** Action SHA bumps under `.github/**` still require maintainer **deployment approval**
   (the bot is not the environment reviewer).
 - Protected paths match the hardening list: `AGENTS.md`, `.oxlintrc.json`, `vitest.config.ts`,

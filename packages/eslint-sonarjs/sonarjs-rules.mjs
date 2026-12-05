@@ -14,11 +14,6 @@ export const sonarCloudShiftLeftRules = {
   "sonarjs/nested-control-flow": "error",
 };
 
-/** Type-aware rules (TypeScript sources only). @type {Readonly<Record<string, RuleEntry>>} */
-const sonarCloudShiftLeftTypeScriptRules = {
-  "@typescript-eslint/require-await": "error",
-};
-
 /** @param {unknown} severity */
 export function recommendedSeverityToError(severity) {
   if (severity === undefined || severity === "off" || severity === 0) {
@@ -43,7 +38,8 @@ export function recommendedSeverityToError(severity) {
 
 /**
  * Build the flat-config rule map: every `recommended` rule that is enabled runs as `error`,
- * plus explicit SonarCloud parity rules (S9382, S7503, S1192, S134, …).
+ * plus explicit SonarCloud parity rules (S9382, S1192, S134, …). S7503 (`require-await`) is enforced by
+ * Oxlint's type-aware `typescript/require-await` in the root `.oxlintrc.json`.
  */
 /**
  * @param {Readonly<Record<string, RuleEntry>>} extra
@@ -67,13 +63,6 @@ function buildRulesFromRecommended(extra) {
   return rules;
 }
 
-export function buildSonarjsTypeScriptFlatRules() {
-  return buildRulesFromRecommended({
-    ...sonarCloudShiftLeftRules,
-    ...sonarCloudShiftLeftTypeScriptRules,
-  });
-}
-
-export function buildSonarjsJavaScriptFlatRules() {
+export function buildSonarjsFlatRules() {
   return buildRulesFromRecommended(sonarCloudShiftLeftRules);
 }
