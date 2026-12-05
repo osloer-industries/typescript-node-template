@@ -60,7 +60,7 @@ describe("isGuardrailPath", () => {
     expect(isGuardrailPath("AGENTS.md")).toBe(true);
     expect(isGuardrailPath(".gitignore")).toBe(true);
     expect(isGuardrailPath("CODEOWNERS")).toBe(true);
-    expect(isGuardrailPath(".dependency-cruiser.cjs")).toBe(true);
+    expect(isGuardrailPath(".dependency-cruiser.ts")).toBe(true);
     expect(isGuardrailPath("lefthook.yml")).toBe(true);
     expect(isGuardrailPath("vitest.config.ts")).toBe(true);
     expect(isGuardrailPath("tsconfig.json")).toBe(true);
