@@ -102,6 +102,14 @@ Constraints:
    `harness-approval` environment, whose environment secret holds the ruleset-admin credential
    (separate from both osloer-reviewer and `osloer-harness-gate`). A nightly scheduled job reports drift
    between live settings and the files. Neither uses a dangerous trigger.
+10. **No privileged app key is ever readable by a `pull_request` run.** GitHub withholds secrets only
+    from fork PRs; a same-repo branch's `pull_request` run can read every repository and organization
+    secret. So app keys live either outside GitHub (`osloer-harness-gate`) or in an environment whose
+    deployment branches are `main` only (osloer-reviewer, ruleset admin). Branch rules match the run's
+    `GITHUB_REF`, and `pull_request` runs use `refs/pull/<n>/merge`, so they cannot enter it. Today
+    osloer-reviewer's key is a repository secret used by `auto-merge.yml` on `pull_request`, and its
+    approval satisfies the review rule, so a same-repo PR can approve itself; #204 moves the key to a
+    `main`-only environment and auto-merge to a scheduled run.
 
 ## Org setup (Thomas; before fleet rollout)
 
@@ -189,5 +197,7 @@ the exposure window, and treat merges that relied on them as needing manual revi
 [#197](https://github.com/osloer-industries/typescript-node-template/issues/197) (gate app),
 [#199](https://github.com/osloer-industries/typescript-node-template/issues/199) (rulesets as code),
 [#198](https://github.com/osloer-industries/typescript-node-template/issues/198) (environment expression
-fix, landed in #103). Tracker:
+fix, landed in #103),
+[#204](https://github.com/osloer-industries/typescript-node-template/issues/204) (osloer-reviewer key off
+`pull_request` runs). Tracker:
 [#60](https://github.com/osloer-industries/typescript-node-template/issues/60).
