@@ -110,6 +110,13 @@ Constraints:
     osloer-reviewer's key is a repository secret used by `auto-merge.yml` on `pull_request`, and its
     approval satisfies the review rule, so a same-repo PR can approve itself; #204 moves the key to a
     `main`-only environment and auto-merge to a scheduled run.
+11. **Who may satisfy the review rule depends on risk.** `main` requires one approval. For
+    low- and medium-risk PRs, an approval from an AI reviewer is enough: `greptile-apps[bot]` (a
+    hosted third-party app, so its key is not in our secrets) or osloer-reviewer (once #204 takes its
+    key off PR runs). High risk means touching a protected harness path; those PRs also need Thomas's
+    `harness-approval`, enforced by `harness-gate`, which no AI approval can satisfy. Because approvals
+    then carry more weight, the ruleset dismisses stale approvals on push
+    (`dismiss_stale_reviews_on_push: true`), so an approval always covers the latest commit.
 
 ## Org setup (Thomas; before fleet rollout)
 
