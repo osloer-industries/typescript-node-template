@@ -64,7 +64,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@fast-check/vitest": "0.6.0",
+    "@fast-check/vitest": "0.6.1",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@osloer-industries/markdown-link-check": "github:osloer-industries/markdown-link-check#v4.0.0-osloer.1",
     "@stryker-mutator/core": "10.1.1",
