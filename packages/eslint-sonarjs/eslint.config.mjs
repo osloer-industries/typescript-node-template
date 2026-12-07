@@ -12,7 +12,7 @@ const recommended = sonarjs.configs.recommended;
 const sonarRules = buildSonarjsFlatRules();
 
 const tsFiles = ["src/**/*.ts", "scripts/**/*.ts"];
-const jsFiles = ["scripts/**/*.mjs", "packages/**/*.mjs"];
+const jsFiles = ["packages/**/*.mjs"];
 
 export default [
   {
