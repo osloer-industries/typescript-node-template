@@ -285,12 +285,12 @@ describe("applySetup metadata", () => {
       );
       const scripts = readPackageField(packageJsonPathIn(tempDir), "scripts");
       if (typeof scripts !== "object" || scripts === null) throw new Error("Invalid scripts");
-      expect(Reflect.get(scripts, "test:mcp")).toMatch(/scripts\/test-mcp\.mjs/);
-      expect(readFileSync(join(tempDir, "scripts/test-mcp.mjs"), "utf8")).toContain(
+      expect(Reflect.get(scripts, "test:mcp")).toMatch(/scripts\/test-mcp\.ts/);
+      expect(readFileSync(join(tempDir, "scripts/test-mcp.ts"), "utf8")).toContain(
         "runGeneratedTestMcpCli"
       );
-      expect(readFileSync(join(tempDir, "scripts/mcp-stdio-smoke.mjs"), "utf8")).toContain("runMcpStdioSmoke");
-      expect(readFileSync(join(tempDir, "scripts/test-mcp.test.mjs"), "utf8")).toContain("runGeneratedTestMcpCli");
+      expect(readFileSync(join(tempDir, "scripts/mcp-stdio-smoke.ts"), "utf8")).toContain("runMcpStdioSmoke");
+      expect(readFileSync(join(tempDir, "scripts/test-mcp.test.ts"), "utf8")).toContain("runGeneratedTestMcpCli");
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

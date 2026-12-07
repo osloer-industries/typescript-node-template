@@ -12,20 +12,16 @@ import {
   runProjectMcpSmokeEntry,
   toolNamesFromListResult,
   toolsListMatches,
-} from "./mcp-stdio-smoke.mjs";
+  type McpStdioSmokeOptions,
+} from "./mcp-stdio-smoke.ts";
 
-/** @returns {{ scriptsDir: string, entry: string, metaUrl: string }} */
-function fakeProjectScriptsEntry() {
+function fakeProjectScriptsEntry(): { scriptsDir: string; entry: string; metaUrl: string } {
   const scriptsDir = join(tmpdir(), "mcp-smoke-project", "scripts");
-  const entry = join(scriptsDir, "test-mcp.mjs");
+  const entry = join(scriptsDir, "test-mcp.ts");
   return { scriptsDir, entry, metaUrl: new URL(entry, "file:").href };
 }
 
-/**
- * @param {string} serverPath
- * @param {string} onLineBody JavaScript statements using `message` (parsed JSON-RPC).
- */
-function writeMockStdioMcpServer(serverPath, onLineBody) {
+function writeMockStdioMcpServer(serverPath: string, onLineBody: string): void {
   writeFileSync(
     serverPath,
     `import { createInterface } from "node:readline";
@@ -38,12 +34,11 @@ ${onLineBody}
   );
 }
 
-/**
- * @param {string} tempPrefix
- * @param {string} onLineBody
- * @param {(serverPath: string) => Promise<void>} run
- */
-async function withMockStdioMcpServer(tempPrefix, onLineBody, run) {
+async function withMockStdioMcpServer(
+  tempPrefix: string,
+  onLineBody: string,
+  run: (serverPath: string) => Promise<void>,
+): Promise<void> {
   const tempDir = mkdtempSync(join(tmpdir(), tempPrefix));
   const serverPath = join(tempDir, "mock-mcp-server.mjs");
   writeMockStdioMcpServer(serverPath, onLineBody);
@@ -103,14 +98,14 @@ describe("isScriptEntry", () => {
 
 describe("runGeneratedTestMcpCli", () => {
   it("runs the project smoke entry when executed directly", async () => {
-    const runSmoke = vi.fn().mockResolvedValue(0);
+    const runSmoke = vi.fn<(options: McpStdioSmokeOptions) => Promise<number>>().mockResolvedValue(0);
     const { scriptsDir, entry, metaUrl } = fakeProjectScriptsEntry();
     await runGeneratedTestMcpCli(metaUrl, entry, scriptsDir, { runSmoke });
     expect(runSmoke).toHaveBeenCalledOnce();
   });
 
   it("does nothing when imported as a module", async () => {
-    const runSmoke = vi.fn().mockResolvedValue(0);
+    const runSmoke = vi.fn<(options: McpStdioSmokeOptions) => Promise<number>>().mockResolvedValue(0);
     const { scriptsDir } = fakeProjectScriptsEntry();
     await runGeneratedTestMcpCli("file:///a.mjs", join(tmpdir(), "b.mjs"), scriptsDir, { runSmoke });
     expect(runSmoke).not.toHaveBeenCalled();
@@ -120,7 +115,7 @@ describe("runGeneratedTestMcpCli", () => {
 describe("runProjectMcpSmokeEntry", () => {
   it("logs success when the smoke test passes", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
-    const runSmoke = vi.fn().mockResolvedValue(0);
+    const runSmoke = vi.fn<(options: McpStdioSmokeOptions) => Promise<number>>().mockResolvedValue(0);
     const { scriptsDir } = fakeProjectScriptsEntry();
     const exitCode = await runProjectMcpSmokeEntry(scriptsDir, { runSmoke });
     expect(exitCode).toBe(0);
@@ -132,7 +127,7 @@ describe("runProjectMcpSmokeEntry", () => {
 
   it("sets process.exitCode when the smoke test fails", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
-    const runSmoke = vi.fn().mockResolvedValue(1);
+    const runSmoke = vi.fn<(options: McpStdioSmokeOptions) => Promise<number>>().mockResolvedValue(1);
     const priorExitCode = process.exitCode;
     const { scriptsDir } = fakeProjectScriptsEntry();
     const exitCode = await runProjectMcpSmokeEntry(scriptsDir, { runSmoke });
@@ -144,7 +139,9 @@ describe("runProjectMcpSmokeEntry", () => {
   });
 
   it("maps thrown smoke errors to exit code 1", async () => {
-    const runSmoke = vi.fn().mockRejectedValue(new Error("Missing MCP server entrypoint"));
+    const runSmoke = vi
+      .fn<(options: McpStdioSmokeOptions) => Promise<number>>()
+      .mockRejectedValue(new Error("Missing MCP server entrypoint"));
     const priorExitCode = process.exitCode;
     const { scriptsDir } = fakeProjectScriptsEntry();
     const exitCode = await runProjectMcpSmokeEntry(scriptsDir, { runSmoke });
