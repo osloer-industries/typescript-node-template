@@ -104,12 +104,13 @@ Never commit the token.
 Release Please opens and maintains a release pull request from Conventional Commits. Merging that pull
 request updates `CHANGELOG.md` and package versions, creates a `vX.Y.Z` tag, and publishes a GitHub release.
 
-1. Configure the **osloer-reviewer** GitHub App for this repository: organization or repository secret
-   **`RELEASE_APP_PRIVATE_KEY`** (PEM) and repository variable **`OSLOER_RELEASE_APP_ID`** = **`5745328`** (see
-   [docs/consuming-org-reusables.md](docs/consuming-org-reusables.md)). Add the same secret as a **Dependabot
-   secret** so auto-merge runs on `dependabot/*` branches. Release Please and auto-merge share this app identity.
-2. In the organization secret's repository access policy, select each repository created from this template
-   that uses Release Please. Do not expose the secret to unrelated repositories.
+1. Configure the **osloer-reviewer** GitHub App for this repository: GitHub Environment **`osloer-reviewer`**
+   (deployment branches **`main`** only) with secret **`RELEASE_APP_PRIVATE_KEY`** (PEM) and repository variable
+   **`OSLOER_RELEASE_APP_ID`** = **`5745328`** (see
+   [docs/consuming-org-reusables.md](docs/consuming-org-reusables.md)). Do **not** store the PEM in repository,
+   organization, or Dependabot secrets. Release Please and scheduled auto-merge share this app identity.
+2. Grant the osloer-reviewer app access to this repository. Auto-merge sweeps open pull requests on a schedule from
+   the default branch via the GitHub API (no Dependabot-specific secret).
 3. Confirm GitHub Actions may create pull requests under **Settings > Actions > General**. Organization
    policy may manage this setting.
 4. Use Conventional Commit prefixes such as `feat:`, `fix:`, and `chore:`. Merge the Release Please pull

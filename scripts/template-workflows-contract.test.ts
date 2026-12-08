@@ -68,6 +68,8 @@ describe("template GitHub workflow callers", () => {
     expect(autoMergeYaml).toMatch(/merge-method:\s*squash/u);
     expect(autoMergeYaml).toMatch(/allow-dependabot:\s*true/u);
     expect(autoMergeYaml).toMatch(/allow-release-prs:\s*true/u);
+    expect(autoMergeYaml).toMatch(/allow-human-prs:\s*false/u);
+    expect(autoMergeYaml).toMatch(/reviewer-environment:\s*osloer-reviewer/u);
     expect(autoMergeYaml).toMatch(/RELEASE_APP_PRIVATE_KEY/u);
     expect(autoMergeYaml).toMatch(/OSLOER_RELEASE_APP_ID/u);
   });

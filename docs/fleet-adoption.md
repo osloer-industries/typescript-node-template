@@ -4,7 +4,9 @@ Deterministic map of [org reusable workflows](https://github.com/osloer-industri
 and template harness features across consuming repositories.
 
 **Verification date:** 2026-12-08 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
-`# v0.1.15` pin targets [osloer-industries/.github#83](https://github.com/osloer-industries/.github/pull/83) — **Workflow security** stays red until Release Please publishes tag `v0.1.15` at the pinned SHA; see [typescript-node-template#209](https://github.com/osloer-industries/typescript-node-template/pull/209)).
+`# v0.1.15` pin targets [osloer-industries/.github#83](https://github.com/osloer-industries/.github/pull/83)).
+**Workflow security** stays red until Release Please publishes tag `v0.1.15` at the pinned SHA; see
+[typescript-node-template#209](https://github.com/osloer-industries/typescript-node-template/pull/209).
 
 ## Reusable pin snapshot
 
@@ -14,7 +16,7 @@ and template harness features across consuming repositories.
 
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
-| typescript-node-template | `ab93c60b3fc1cdf2aeb62005a785d2fa829e3794` (`# v0.1.15`) |
+| typescript-node-template | `6c0ba89c5ec84737bf4af5c67c8785ac450ce714` (`# v0.1.15`) |
 | lunch-money | *none* |
 | lunch-money-de-invest-sync | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | vakt | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
