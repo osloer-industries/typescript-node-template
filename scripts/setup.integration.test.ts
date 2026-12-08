@@ -5,14 +5,17 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { copyTemplateFixture } from "./copy-template-fixture.ts";
+import { isRecord } from "./is-record.ts";
 import { applySetup, profiles, resolveSetupOptions } from "./setup-lib.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 function readPackageName(packageJsonPath: string): string {
   const parsed: unknown = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-  if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid package.json");
-  const name = Reflect.get(parsed, "name");
+  if (!isRecord(parsed)) {
+    throw new Error("Invalid package.json");
+  }
+  const name = parsed.name;
   if (typeof name !== "string") throw new Error("Invalid package name");
   return name;
 }

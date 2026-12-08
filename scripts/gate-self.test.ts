@@ -236,6 +236,43 @@ describe("gate self-tests (oxlint escape hatches)", () => {
   });
 });
 
+describe("gate self-tests (boundary and error conventions)", () => {
+  it.each([
+    [
+      "unsafe JSON.parse assignment",
+      "export function readCfg(s: string): number {\n  const c = JSON.parse(s);\n  return c.port;\n}\n",
+      "unsafe-json.ts",
+      "typescript/no-unsafe-assignment",
+    ],
+    [
+      "unsafe fetch json member access",
+      "export async function readName(r: Response): Promise<string> {\n  const b = await r.json();\n  return b.name;\n}\n",
+      "unsafe-fetch.ts",
+      "typescript/no-unsafe-member-access",
+    ],
+    [
+      "non-exhaustive switch",
+      'type Kind = { kind: "a" } | { kind: "b" };\nexport function pick(k: Kind): string {\n  switch (k.kind) {\n    case "a":\n      return "a";\n  }\n  return "b";\n}\n',
+      "switch-gap.ts",
+      "typescript/switch-exhaustiveness-check",
+    ],
+    [
+      "throw primitive",
+      'export function boom(): void {\n  throw "boom";\n}\n',
+      "throw-primitive.ts",
+      "typescript/only-throw-error",
+    ],
+  ] as const)("rejects %s", (_label, source, fileName, ruleId) => {
+    const { filePath, cleanup } = writeTempOxlintSource(source, fileName);
+    try {
+      expect.assertions(2);
+      assertLintReportsRule(runOxlintOnFile(filePath), ruleId);
+    } finally {
+      cleanup();
+    }
+  });
+});
+
 describe("gate self-tests (oxlint type-aware rules)", () => {
   // S7503: the only check for async functions without `await` (the SonarJS ESLint lane no longer duplicates it).
   it("rejects async functions without await", () => {
@@ -260,7 +297,8 @@ describe("gate self-tests (allowed type constructs)", () => {
     );
     try {
       const result = runOxlintOnFile(filePath);
-      expect({ status: result.status, output: result.output }).toEqual({ status: 0, output: expect.any(String) });
+      expect(result.status).toBe(0);
+      expect(typeof result.output).toBe("string");
     } finally {
       cleanup();
     }

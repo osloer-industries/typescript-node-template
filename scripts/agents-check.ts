@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { NODE_CMD_PATTERN, NPM_RUN_PATTERN } from "./agents-check-patterns.mjs";
+import { isRecord } from "./is-record.ts";
 
 /** Root and harness docs always scanned for cited paths and npm scripts. */
 export const FIXED_GUIDANCE_FILES = [
@@ -428,10 +429,10 @@ export function pathExistsInRepo(
 export function loadPackageScriptNames(rootDir: string): Set<string> {
   const packagePath = join(rootDir, "package.json");
   const parsed: unknown = JSON.parse(readFileSync(packagePath, "utf8"));
-  if (typeof parsed !== "object" || parsed === null) {
+  if (!isRecord(parsed)) {
     throw new Error("Invalid package.json");
   }
-  const scripts = Reflect.get(parsed, "scripts");
+  const scripts = parsed.scripts;
   if (typeof scripts !== "object" || scripts === null) {
     throw new Error("Missing package.json scripts");
   }

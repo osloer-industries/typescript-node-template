@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import { execErrorAppendStreams } from "./exec-error-text.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const AGENTS_CHECK_SCRIPT = "scripts/agents-check.ts";
@@ -55,19 +56,10 @@ const CLEAN_FIXTURE_SRC = [
 ].join("\n");
 
 function readExecFailureOutput(error: unknown): string {
-  if (error === null || typeof error !== "object") {
+  if (!(error instanceof Error)) {
     return "";
   }
-  let combined = "";
-  const stdout = Reflect.get(error, "stdout");
-  const stderr = Reflect.get(error, "stderr");
-  if (typeof stdout === "string") {
-    combined += stdout;
-  }
-  if (typeof stderr === "string") {
-    combined += stderr;
-  }
-  return combined;
+  return execErrorAppendStreams(error, "");
 }
 
 async function loadModule() {
@@ -91,7 +83,7 @@ function writeAgentsCheckFixture(destination: string, variant: keyof typeof FIXT
 function copyAgentsCheckScript(destinationRoot: string): void {
   const scriptsDir = join(destinationRoot, "scripts");
   mkdirSync(scriptsDir, { recursive: true });
-  for (const fileName of ["agents-check.ts", "agents-check-patterns.mjs"]) {
+  for (const fileName of ["agents-check.ts", "agents-check-patterns.mjs", "is-record.ts"]) {
     cpSync(join(repoRoot, "scripts", fileName), join(scriptsDir, fileName));
   }
 }
