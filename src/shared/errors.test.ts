@@ -24,10 +24,41 @@ describe("AppError", () => {
       details: { ok: true },
     });
   });
+
+  it("defaults details to an empty frozen record", () => {
+    const error = new SampleExpectedError("boom");
+    expect(error.details).toEqual({});
+    expect(Object.isFrozen(error.details)).toBe(true);
+  });
+
+  it("chains adapter causes and omits cause when unset", () => {
+    const inner = new Error("inner");
+    const withCause = new SampleExpectedError("wrapped", { cause: inner });
+    expect(withCause.cause).toBe(inner);
+
+    const withoutCause = new SampleExpectedError("plain");
+    expect(withoutCause.cause).toBeUndefined();
+  });
 });
 
+type DemoKind = "a" | "b";
+type Demo = { kind: DemoKind };
+
+function demoLabel(value: Demo): string {
+  switch (value.kind) {
+    case "a":
+      return "a";
+    case "b":
+      return "b";
+    default:
+      return assertNever(value.kind);
+  }
+}
+
 describe("assertNever", () => {
-  it("is exported for exhaustive default branches", () => {
-    expect(assertNever).toBeTypeOf("function");
+  it("throws when a corrupt runtime kind reaches the default branch", () => {
+    const value: Demo = { kind: "a" };
+    Reflect.set(value, "kind", "orphan");
+    expect(() => demoLabel(value)).toThrow(/Unhandled variant: "orphan"/);
   });
 });

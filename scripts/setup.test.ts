@@ -20,6 +20,7 @@ import { isRecord } from "./is-record.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const packageJsonFileName = "package.json";
+const invalidPackageJsonMessage = "Invalid package.json";
 const invalidDevDependenciesMessage = "Invalid devDependencies";
 const invalidDependenciesMessage = "Invalid dependencies";
 const invalidScriptsMessage = "Invalid scripts";
@@ -41,7 +42,7 @@ function packageJsonPathIn(dir: string): string {
 
 function readPackageField(packageJsonPath: string, field: string): unknown {
   const parsed: unknown = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-  if (!isRecord(parsed)) throw new Error("Invalid package.json");
+  if (!isRecord(parsed)) throw new Error(invalidPackageJsonMessage);
   return parsed[field];
 }
 
@@ -169,6 +170,26 @@ describe("pickHarnessDevDependencies", () => {
 });
 
 describe("applySetup metadata", () => {
+  it("throws when package.json is not a JSON object", () => {
+    const tempDir = mkdtempSync(join(tmpdir(), "setup-invalid-pkg-"));
+    try {
+      writeFileSync(join(tempDir, packageJsonFileName), "null\n", "utf8");
+      expect(() =>
+        applySetup(
+          {
+            scenario: "plugin",
+            name: demoPluginName,
+            description: "Demo",
+            profile: profiles.plugin,
+          },
+          { runInstall: false, baseDir: tempDir },
+        ),
+      ).toThrow(new RegExp(invalidPackageJsonMessage));
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("prunes harness-only mutation guidance from AGENTS.md for consumer setup", () => {
     const tempDir = mkdtempSync(join(tmpdir(), "setup-agents-prune-"));
     try {
@@ -213,7 +234,7 @@ describe("applySetup metadata", () => {
       expect(devDependencies["fast-check"]).toBeUndefined();
       expect(devDependencies["@fast-check/vitest"]).toBeUndefined();
       const scripts = expectRecord(
-        readPackageField(join(tempDir, "package.json"), "scripts"),
+        readPackageField(join(tempDir, packageJsonFileName), "scripts"),
         invalidScriptsMessage,
       );
       expect(scripts["test:mutation"]).toBeUndefined();
