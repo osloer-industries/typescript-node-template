@@ -29,17 +29,19 @@ commits to pin.
 7. Enable **Allow auto-merge** on the repository (**Settings > General > Pull Requests**) and restrict
    merge methods to **squash** only so Dependabot and Release Please squash commits match Conventional Commit
    prefixes (`chore(deps):`, `ci(deps):`) enforced by the PR title workflow.
-8. Configure org **auto-merge** credentials: repository (or organization) secret **`RELEASE_APP_PRIVATE_KEY`**
-   (PEM for the osloer-reviewer GitHub App) and repository variable **`OSLOER_RELEASE_APP_ID`** = **`5745328`**.
-   Mirror **`RELEASE_APP_PRIVATE_KEY`** into **Dependabot secrets** so workflows on `dependabot/*` branches can
-   mint the installation token. Copy [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml)
-   from this template (org reusable pin matches [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
+8. Configure org **auto-merge** credentials: GitHub Environment **`osloer-reviewer`** (deployment branches **`main`**
+   only) with secret **`RELEASE_APP_PRIVATE_KEY`** (PEM for the osloer-reviewer GitHub App), plus repository variable
+   **`OSLOER_RELEASE_APP_ID`** = **`5745328`**. Do **not** store the PEM in repository, organization, or Dependabot
+   secrets (ADR 0013 / [#204](https://github.com/osloer-industries/typescript-node-template/issues/204)). Copy
+   [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml) from this template (schedule sweeps every
+   10 minutes; org reusable pin matches [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
 
 ### Auto-merge behavior (org reusable)
 
 The org [`auto-merge.yml`](https://github.com/osloer-industries/.github/blob/main/.github/workflows/auto-merge.yml)
-approves and enables **`gh pr merge --auto`** (merge completes only after required checks pass). It does **not**
-use `pull_request_target` and does not check out pull request code.
+approves and enables **`gh pr merge --auto`** (merge completes only after required checks pass) on a **10-minute
+`schedule`** (plus **`workflow_dispatch`**). It does **not** run on `pull_request`, does **not** use
+`pull_request_target`, and does not check out pull request code.
 
 | Source | Auto-merges when | Never auto-merges |
 | --- | --- | --- |
