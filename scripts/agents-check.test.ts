@@ -281,6 +281,20 @@ describe("discoverGuidanceFiles", () => {
       rmSync(tempDir, { recursive: true, force: true });
     }
   });
+
+  it("skips nested AGENTS.md under org reusable checkouts", async () => {
+    const { discoverGuidanceFiles } = await loadModule();
+    const tempDir = mkdtempSync(join(tmpdir(), "agents-check-skip-reusables-"));
+    try {
+      mkdirSync(join(tempDir, "reusables"), { recursive: true });
+      writeFileSync(join(tempDir, "reusables/AGENTS.md"), "# org reusable\n", "utf8");
+      writeFileSync(join(tempDir, PACKAGE_JSON_RELATIVE), MINIMAL_PACKAGE_JSON, "utf8");
+      const files = discoverGuidanceFiles(tempDir);
+      expect(files).not.toContain("reusables/AGENTS.md");
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("expandDotdirGuidanceGlob", () => {
