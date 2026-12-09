@@ -3,7 +3,7 @@
  * which @stryker-mutator/core calls when rewriting tsconfig paths in its sandbox; point
  * `tsconfigFile` at a missing file so the preprocessor skips that step (no path rewrites needed).
  * See https://github.com/stryker-mutator/stryker-js/issues/6110
- * Vitest uses `vitest.stryker.config.ts` so only `src/**/*.test.ts` runs (no harness/integration).
+ * Vitest uses vitest.stryker.config.ts so only src unit tests run (no harness or integration).
  */
 export default {
   packageManager: "npm",
