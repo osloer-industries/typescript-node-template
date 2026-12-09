@@ -1,17 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { isRecord } from "./shared/is-record.js";
 
 const jscpdConfigRaw = readFileSync(new URL("../.jscpd.json", import.meta.url), "utf8");
 const lefthookYml = readFileSync(new URL("../lefthook.yml", import.meta.url), "utf8");
 
-function isJsonRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 describe(".jscpd.json contract", () => {
   it("scopes jscpd to source, tests, docs, and workflows with Sonar-aligned threshold", () => {
     const parsed: unknown = JSON.parse(jscpdConfigRaw);
-    if (!isJsonRecord(parsed)) throw new Error("Invalid .jscpd.json");
+    if (!isRecord(parsed)) throw new Error("Invalid .jscpd.json");
     const format = parsed.format;
     expect(format).toEqual(["typescript", "javascript", "markdown", "yaml", "bash"]);
     const path = parsed.path;

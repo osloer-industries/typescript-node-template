@@ -156,7 +156,14 @@ const scenariosWithSharedConventions: ReadonlySet<SetupScenario> = new Set(["mcp
 export function writeSharedConventionFiles(baseDir: string): void {
   const sharedDir = join(baseDir, "src", "shared");
   mkdirSync(sharedDir, { recursive: true });
-  for (const fileName of ["errors.ts", "result.ts", "errors.test.ts", "result.test.ts"] as const) {
+  for (const fileName of [
+    "errors.ts",
+    "is-record.ts",
+    "result.ts",
+    "errors.test.ts",
+    "is-record.test.ts",
+    "result.test.ts",
+  ] as const) {
     const sourcePath = join(templateRootDir, "src", "shared", fileName);
     writeFileSync(join(sharedDir, fileName), readFileSync(sourcePath, "utf8"), "utf8");
   }

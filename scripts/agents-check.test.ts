@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import { copyIsRecordFixture } from "./copy-is-record-fixture.ts";
 import { execErrorAppendStreams } from "./exec-error-text.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -83,9 +84,10 @@ function writeAgentsCheckFixture(destination: string, variant: keyof typeof FIXT
 function copyAgentsCheckScript(destinationRoot: string): void {
   const scriptsDir = join(destinationRoot, "scripts");
   mkdirSync(scriptsDir, { recursive: true });
-  for (const fileName of ["agents-check.ts", "agents-check-patterns.mjs", "is-record.ts"]) {
+  for (const fileName of ["agents-check.ts", "agents-check-patterns.mjs"]) {
     cpSync(join(repoRoot, "scripts", fileName), join(scriptsDir, fileName));
   }
+  copyIsRecordFixture(repoRoot, destinationRoot);
 }
 
 describe("isPlaceholderToken", () => {

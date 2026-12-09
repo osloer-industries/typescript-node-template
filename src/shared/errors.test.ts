@@ -42,23 +42,19 @@ describe("AppError", () => {
 });
 
 type DemoKind = "a" | "b";
-type Demo = { kind: DemoKind };
-
-function demoLabel(value: Demo): string {
-  switch (value.kind) {
-    case "a":
-      return "a";
-    case "b":
-      return "b";
-    default:
-      return assertNever(value.kind);
-  }
-}
 
 describe("assertNever", () => {
-  it("throws when a corrupt runtime kind reaches the default branch", () => {
-    const value: Demo = { kind: "a" };
-    Reflect.set(value, "kind", "orphan");
-    expect(() => demoLabel(value)).toThrow(/Unhandled variant: "orphan"/);
+  it("throws when called with an unexpected runtime value", () => {
+    const holder: { kind: DemoKind } = { kind: "a" };
+    Reflect.set(holder, "kind", "orphan");
+    expect(() => {
+      switch (holder.kind) {
+        case "a":
+        case "b":
+          return holder.kind;
+        default:
+          return assertNever(holder.kind);
+      }
+    }).toThrow(/Unhandled variant: "orphan"/);
   });
 });

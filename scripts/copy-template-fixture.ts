@@ -82,6 +82,7 @@ const pathGroups: readonly (readonly string[])[] = [
     "scripts/agents-check.ts",
     "scripts/agents-check-patterns.mjs",
     "scripts/is-record.ts",
+    "scripts/copy-is-record-fixture.ts",
     "scripts/exec-error-text.ts",
     "scripts/check-guardrail-changes.ts",
     "scripts/git-list-changed-paths.ts",
@@ -92,8 +93,10 @@ const pathGroups: readonly (readonly string[])[] = [
     "src/index.ts",
     "src/index.test.ts",
     "src/shared/errors.ts",
+    "src/shared/is-record.ts",
     "src/shared/result.ts",
     "src/shared/errors.test.ts",
+    "src/shared/is-record.test.ts",
     "src/shared/result.test.ts",
   ],
   [

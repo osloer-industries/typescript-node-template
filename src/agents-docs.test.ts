@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { isRecord } from "./shared/is-record.js";
 
 const adrDirUrl = new URL("../docs/adr/", import.meta.url);
 const adrDir = fileURLToPath(adrDirUrl);
@@ -28,23 +29,19 @@ const jscpdConfigRaw = readFileSync(new URL("../.jscpd.json", import.meta.url), 
 const INVALID_PACKAGE_JSON = "Invalid package.json";
 const AGENTS_CHECK_SCRIPT = "agents:check";
 
-function isJsonRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 function parsePackageJsonScripts(packageJsonText: string): Record<string, unknown> {
   const parsed: unknown = JSON.parse(packageJsonText);
-  if (!isJsonRecord(parsed)) throw new Error(INVALID_PACKAGE_JSON);
+  if (!isRecord(parsed)) throw new Error(INVALID_PACKAGE_JSON);
   const scripts = parsed.scripts;
-  if (!isJsonRecord(scripts)) throw new Error("Missing scripts");
+  if (!isRecord(scripts)) throw new Error("Missing scripts");
   return scripts;
 }
 
 function readDevDependencyNames(packageJsonText: string): string[] {
   const parsed: unknown = JSON.parse(packageJsonText);
-  if (!isJsonRecord(parsed)) throw new Error(INVALID_PACKAGE_JSON);
+  if (!isRecord(parsed)) throw new Error(INVALID_PACKAGE_JSON);
   const devDependencies = parsed.devDependencies;
-  if (!isJsonRecord(devDependencies)) {
+  if (!isRecord(devDependencies)) {
     throw new Error("Missing devDependencies");
   }
   return Object.keys(devDependencies).toSorted((a, b) => a.localeCompare(b));
@@ -176,7 +173,7 @@ describe("agent documentation contract", () => {
     expect(section).not.toMatch(/jscpd enforces \*\*\d+%/u);
 
     const parsed: unknown = JSON.parse(jscpdConfigRaw);
-    if (!isJsonRecord(parsed)) throw new Error("Invalid .jscpd.json");
+    if (!isRecord(parsed)) throw new Error("Invalid .jscpd.json");
     const threshold = parsed.threshold;
     expect(typeof threshold).toBe("number");
     expect(section).not.toContain(`**${String(threshold)}%`);

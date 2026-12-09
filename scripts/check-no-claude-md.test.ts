@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import { copyIsRecordFixture } from "./copy-is-record-fixture.ts";
 import { execErrorAppendStreams } from "./exec-error-text.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -54,9 +55,8 @@ function createNoClaudeFixture(prefix: string): string {
 function mkdirScriptsAndCopyCheck(tempDir: string): void {
   mkdirSync(join(tempDir, "scripts"), { recursive: true });
   cpSync(checkNoClaudeMdRepoPath, join(tempDir, checkNoClaudeMdRelativePath));
-  for (const fileName of ["exec-error-text.ts", "is-record.ts"]) {
-    cpSync(join(repoRoot, "scripts", fileName), join(tempDir, "scripts", fileName));
-  }
+  cpSync(join(repoRoot, "scripts", "exec-error-text.ts"), join(tempDir, "scripts", "exec-error-text.ts"));
+  copyIsRecordFixture(repoRoot, tempDir);
 }
 
 describe("findForbiddenTrackedInstructionFiles", () => {

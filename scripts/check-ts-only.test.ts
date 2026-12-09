@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { execErrorAppendStreams } from "./exec-error-text.ts";
+import { copyIsRecordFixture } from "./copy-is-record-fixture.ts";
 import { isRecord } from "./is-record.ts";
 import { gitCommitPaths, gitExecutableForTests, initGitRepo } from "./test-git-fixture.js";
 
@@ -51,11 +52,11 @@ function copyGateScripts(tempDir: string): void {
     checkTsOnlyRelativePath,
     shrinkOnlyRelativePath,
     "scripts/list-untyped-js-on-disk.mjs",
-    "scripts/is-record.ts",
     "scripts/exec-error-text.ts",
   ]) {
     cpSync(join(repoRoot, relative), join(tempDir, relative));
   }
+  copyIsRecordFixture(repoRoot, tempDir);
 }
 
 function initGateFixture(
