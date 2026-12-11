@@ -163,9 +163,27 @@ describe("runFleetAdoptionPublishPr", () => {
 });
 
 describe("runFleetAdoptionPublishPrCli", () => {
-  it("requires repository and token environment variables", () => {
-    expect(() =>
-      runFleetAdoptionPublishPrCli(new URL("./fleet-adoption-publish-pr.ts", import.meta.url).href),
-    ).toThrow(/GITHUB_REPOSITORY/u);
+  const moduleHref = new URL("./fleet-adoption-publish-pr.ts", import.meta.url).href;
+
+  it("requires GITHUB_REPOSITORY", () => {
+    vi.stubEnv("GITHUB_REPOSITORY", "");
+    vi.stubEnv("GITHUB_PUSH_TOKEN", "");
+    vi.stubEnv("GH_TOKEN", "");
+    try {
+      expect(() => runFleetAdoptionPublishPrCli(moduleHref)).toThrow(/GITHUB_REPOSITORY/u);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("requires GITHUB_PUSH_TOKEN or GH_TOKEN when repository is set", () => {
+    vi.stubEnv("GITHUB_REPOSITORY", SAMPLE_REPOSITORY);
+    vi.stubEnv("GITHUB_PUSH_TOKEN", "");
+    vi.stubEnv("GH_TOKEN", "");
+    try {
+      expect(() => runFleetAdoptionPublishPrCli(moduleHref)).toThrow(/GITHUB_PUSH_TOKEN|GH_TOKEN/u);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
