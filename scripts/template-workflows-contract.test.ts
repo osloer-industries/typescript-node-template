@@ -10,6 +10,7 @@ import {
 /** Thin caller workflows every repo scaffolded from the template should ship. */
 const CALLER_WORKFLOW_PATHS = TEMPLATE_CALLER_WORKFLOWS;
 const FLEET_ADOPTION_REFRESH_WORKFLOW = ".github/workflows/fleet-adoption-refresh.yml";
+const CI_WORKFLOW_URL = new URL("../.github/workflows/ci.yml", import.meta.url);
 
 describe("template harness contracts", () => {
   it("keeps github-actions Dependabot cooldown to supported keys only", () => {
@@ -40,6 +41,14 @@ describe("template GitHub workflow callers", () => {
       expect(pin.sha).toBe(uniform.sha);
       expect(pin.tag).toBe(uniform.tag);
     }
+  });
+
+  it("includes harness guardrail jobs and ci-passed aggregate in CI", () => {
+    const ciYaml = readFileSync(CI_WORKFLOW_URL, "utf8");
+    expect(ciYaml).toContain("\n  guardrail-detect:\n");
+    expect(ciYaml).toContain("\n  harness-approval:\n");
+    expect(ciYaml).toContain("\n  ci-passed:\n");
+    expect(ciYaml).toMatch(/needs-json:\s*\$\{\{\s*toJSON\(needs\)\s*\}\}/u);
   });
 
   it("never force-pushes in the fleet adoption refresh workflow", () => {
@@ -75,7 +84,7 @@ describe("template GitHub workflow callers", () => {
   });
 
   it("keeps merge-queue caller contract on ci.yml", () => {
-    const ciYaml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+    const ciYaml = readFileSync(CI_WORKFLOW_URL, "utf8");
     expect(ciYaml).toContain("merge_group:");
     expect(ciYaml).toContain("types: [checks_requested]");
 
@@ -89,4 +98,26 @@ describe("template GitHub workflow callers", () => {
     const sonarZeroSection = ciYaml.slice(sonarZeroIndex, sonarZeroIndex + 180);
     expect(sonarZeroSection).toContain("if: github.event_name == 'pull_request'");
   });
+  it("enforces harness approval on pull requests only, so the merge queue never stalls", () => {
+    const ciYaml = readFileSync(CI_WORKFLOW_URL, "utf8");
+    const detect = jobSection(ciYaml, "guardrail-detect");
+    expect(detect).toContain("id: guardrail\n        if: github.event_name == 'pull_request'");
+    expect(detect).toContain("id: guardrail-waive\n        if: github.event_name != 'pull_request'");
+
+    const approval = jobSection(ciYaml, "harness-approval");
+    expect(approval).toContain("if: always() && needs.guardrail-detect.result == 'success'");
+    expect(approval).toContain("&& 'harness-approval' || '' }}");
+    expect(approval).not.toContain("merge_group");
+
+    const gate = jobSection(ciYaml, "ci-passed");
+    expect(gate).toContain("- guardrail-detect");
+    expect(gate).toContain("- harness-approval");
+  });
 });
+
+function jobSection(workflowYaml: string, jobId: string): string {
+  const start = workflowYaml.indexOf(`\n  ${jobId}:\n`);
+  expect(start, `job ${jobId} missing`).toBeGreaterThan(-1);
+  const next = workflowYaml.slice(start + 1).search(/\n {2}[a-z][a-z0-9-]*:\n/);
+  return next === -1 ? workflowYaml.slice(start) : workflowYaml.slice(start, start + 1 + next);
+}
