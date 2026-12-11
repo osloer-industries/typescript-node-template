@@ -20,6 +20,7 @@
 /scripts/check-fleet-adoption-doc.ts @osloer-industries/platform
 /scripts/check-consuming-org-reusables-doc.ts @osloer-industries/platform
 /scripts/refresh-fleet-adoption.ts @osloer-industries/platform
+/scripts/fleet-adoption-publish-pr.ts @osloer-industries/platform
 /scripts/org-reusable-pins.ts @osloer-industries/platform
 /docs/fleet-adoption.md @osloer-industries/platform
 /scripts/agent-hooks/ @osloer-industries/platform
