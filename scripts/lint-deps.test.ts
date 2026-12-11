@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { evaluateDepcruiseGate, runLintDepsCli } from "./lint-deps.js";
+import { depcruiseConfigFileName, evaluateDepcruiseGate, runLintDepsCli } from "./lint-deps.js";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
@@ -87,6 +88,12 @@ describe("runLintDepsCli", () => {
 });
 
 describe("runLintDepsCli integration", () => {
+  it("uses the TypeScript dependency-cruiser config at the repo root", () => {
+    expect(depcruiseConfigFileName).toBe(".dependency-cruiser.ts");
+    expect(existsSync(join(repoRoot, depcruiseConfigFileName))).toBe(true);
+    expect(existsSync(join(repoRoot, ".dependency-cruiser.cjs"))).toBe(false);
+  });
+
   it("cruises the template graph via dependency-cruiser API", async () => {
     const code = await runLintDepsCli([], {
       ensureSonarWorkspace: () => {},

@@ -34,7 +34,8 @@ The nested package is subject to
 the same gates as the rest of the template (Oxlint, `tsc`, Vitest coverage, Dependabot, and `npm audit`). It
 lints `src/`, `scripts/`, and `packages/*` using `eslint-plugin-sonarjs` **`recommended`** with every
 enabled rule at **error** severity, plus explicit SonarCloud parity rules (`no-await-in-loop` / S9382,
-`@typescript-eslint/require-await` / S7503, `sonarjs/no-duplicate-string`, and related shift-left rules).
+`sonarjs/no-duplicate-string`, and related shift-left rules). S7503 (async function without `await`) is
+enforced by Oxlint's type-aware `typescript/require-await` (`npm run lint`), not this lane.
 
 List enabled rules:
 
