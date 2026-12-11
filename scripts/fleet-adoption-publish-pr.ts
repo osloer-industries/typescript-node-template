@@ -93,7 +93,7 @@ export function parseGhPullRequestListJson(json: string): GhPullRequestHead[] {
     throw new Error("gh pr list returned invalid JSON.");
   }
   if (!Array.isArray(parsed)) {
-    throw new Error("gh pr list JSON must be an array.");
+    throw new TypeError("gh pr list JSON must be an array.");
   }
   const entries: GhPullRequestHead[] = [];
   for (const item of parsed) {
