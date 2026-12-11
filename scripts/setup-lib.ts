@@ -152,7 +152,7 @@ export function appendJsAllowlistPaths(baseDir: string, relativePaths: readonly 
   );
 }
 
-export const generatedTestMcpScript = `import { runGeneratedTestMcpCli } from "./mcp-stdio-smoke.mjs";
+export const generatedTestMcpScript = `import { runGeneratedTestMcpCli } from "./mcp-stdio-smoke.ts";
 
 await runGeneratedTestMcpCli(import.meta.url, process.argv[1], import.meta.dirname);
 `;
@@ -160,22 +160,17 @@ await runGeneratedTestMcpCli(import.meta.url, process.argv[1], import.meta.dirna
 export function writeMcpSmokeScripts(baseDir: string): void {
   const scriptsDir = join(baseDir, "scripts");
   mkdirSync(scriptsDir, { recursive: true });
-  const smokeSource = join(setupLibDir, "mcp-stdio-smoke.mjs");
-  const smokeDest = join(scriptsDir, "mcp-stdio-smoke.mjs");
+  const smokeSource = join(setupLibDir, "mcp-stdio-smoke.ts");
+  const smokeDest = join(scriptsDir, "mcp-stdio-smoke.ts");
   if (resolve(smokeSource) !== resolve(smokeDest)) {
     cpSync(smokeSource, smokeDest);
   }
-  writeFileSync(join(scriptsDir, "test-mcp.mjs"), generatedTestMcpScript);
-  const testMcpTestSource = join(setupLibDir, "test-mcp.test.mjs");
-  const testMcpTestDest = join(scriptsDir, "test-mcp.test.mjs");
+  writeFileSync(join(scriptsDir, "test-mcp.ts"), generatedTestMcpScript);
+  const testMcpTestSource = join(setupLibDir, "test-mcp.test.ts");
+  const testMcpTestDest = join(scriptsDir, "test-mcp.test.ts");
   if (resolve(testMcpTestSource) !== resolve(testMcpTestDest)) {
     cpSync(testMcpTestSource, testMcpTestDest);
   }
-  appendJsAllowlistPaths(baseDir, [
-    "scripts/mcp-stdio-smoke.mjs",
-    "scripts/test-mcp.mjs",
-    "scripts/test-mcp.test.mjs",
-  ]);
 }
 
 export const profiles = {
@@ -533,7 +528,7 @@ export function applySetup(
   else delete pkg.dependencies;
   dropDevDependenciesDuplicatingProduction(pkg);
   if (selected.scenario === "mcp") {
-    scripts["test:mcp"] = "npm run build && node scripts/test-mcp.mjs";
+    scripts["test:mcp"] = "npm run build && node scripts/test-mcp.ts";
   } else {
     delete scripts["test:mcp"];
   }

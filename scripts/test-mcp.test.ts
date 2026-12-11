@@ -7,23 +7,20 @@ import { generatedTestMcpScript, writeMcpSmokeScripts } from "./setup-lib.ts";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 
-/**
- * @returns {{ testMcpPath: string, cleanup: () => void }}
- */
-function resolveGeneratedTestMcpPath() {
-  const adjacent = join(scriptDir, "test-mcp.mjs");
+function resolveGeneratedTestMcpPath(): { testMcpPath: string; cleanup: () => void } {
+  const adjacent = join(scriptDir, "test-mcp.ts");
   if (existsSync(adjacent)) {
     return { testMcpPath: adjacent, cleanup: () => {} };
   }
   const tempDir = mkdtempSync(join(tmpdir(), "test-mcp-probe-"));
   writeMcpSmokeScripts(tempDir);
   return {
-    testMcpPath: join(tempDir, "scripts", "test-mcp.mjs"),
+    testMcpPath: join(tempDir, "scripts", "test-mcp.ts"),
     cleanup: () => rmSync(tempDir, { recursive: true, force: true }),
   };
 }
 
-describe("scripts/test-mcp.mjs", () => {
+describe("scripts/test-mcp.ts", () => {
   it("matches the setup-lib generated entry template", () => {
     expect(generatedTestMcpScript).toContain("runGeneratedTestMcpCli");
     expect(generatedTestMcpScript).not.toMatch(/\bif\s*\(/);

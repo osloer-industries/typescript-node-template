@@ -38,7 +38,7 @@ function agentsMdWithSkillsIndex(inner: string): string {
 function copyHarnessScripts(targetRoot: string): void {
   const scriptsDir = join(targetRoot, "scripts");
   mkdirSync(scriptsDir, { recursive: true });
-  for (const fileName of ["agents-check.ts", "agents-check-patterns.mjs"]) {
+  for (const fileName of ["agents-check.ts", "agents-check-patterns.ts"]) {
     cpSync(join(repoRoot, "scripts", fileName), join(scriptsDir, fileName));
   }
 }
