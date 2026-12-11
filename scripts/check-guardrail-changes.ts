@@ -15,6 +15,7 @@ export const GUARDRAIL_PATH_PREFIXES = [
   "scripts/check-fleet-adoption-doc.ts",
   "scripts/check-consuming-org-reusables-doc.ts",
   "scripts/refresh-fleet-adoption.ts",
+  "scripts/fleet-adoption-publish-pr.ts",
   "scripts/org-reusable-pins.ts",
   "docs/fleet-adoption.md",
   ".oxlintrc.json",
