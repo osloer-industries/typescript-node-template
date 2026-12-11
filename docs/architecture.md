@@ -33,7 +33,7 @@ running integration tests in `scripts/setup.test.ts`.
 
 - `src/` must not import from `scripts/` (enforced by Oxlint `no-restricted-imports` on `src/**`,
   banning `**/scripts/**`, and by **dependency-cruiser** rule `src-not-scripts` in
-  [`.dependency-cruiser.cjs`](../.dependency-cruiser.cjs) via `npm run lint:deps`).
+  [`.dependency-cruiser.ts`](../.dependency-cruiser.ts) via `npm run lint:deps`).
 - `scripts/setup.ts` imports only `scripts/setup-lib.ts`.
 - Avoid import cycles (Oxlint plus dependency-cruiser `no-circular`).
 - Production code under `src/` must not import `devDependencies` (`src-not-to-dev-dep`); unresolvable

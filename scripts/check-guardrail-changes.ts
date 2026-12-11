@@ -4,7 +4,7 @@ import { listChangedPaths as listGitChangedPaths } from "./git-list-changed-path
 
 /** Paths (file or directory prefix) treated as agent harness / guardrails. */
 export const GUARDRAIL_PATH_PREFIXES = [
-  ".dependency-cruiser.cjs",
+  ".dependency-cruiser.ts",
   ".github/",
   "AGENTS.md",
   ".gitignore",
@@ -13,6 +13,10 @@ export const GUARDRAIL_PATH_PREFIXES = [
   "scripts/check-guardrail-changes.ts",
   "scripts/agents-check.ts",
   "scripts/check-fleet-adoption-doc.ts",
+  "scripts/check-consuming-org-reusables-doc.ts",
+  "scripts/refresh-fleet-adoption.ts",
+  "scripts/fleet-adoption-publish-pr.ts",
+  "scripts/org-reusable-pins.ts",
   "docs/fleet-adoption.md",
   ".oxlintrc.json",
   "lefthook.yml",

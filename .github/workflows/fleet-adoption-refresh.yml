@@ -1,0 +1,61 @@
+# Regenerates docs/fleet-adoption.md pin tables from fleet workflow files; opens a PR (never pushes to main).
+name: Fleet adoption refresh
+
+on:
+  schedule:
+    - cron: "30 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fleet-adoption-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh fleet adoption pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Mint read-only fleet scan token
+        id: fleet-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.OSLOER_RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: osloer-industries
+          repositories: typescript-node-template,lunch-money,lunch-money-de-invest-sync,vakt,homeexchange-mcp,coast-fire-visualizer,markdown-link-check,.github,expat-finance-hub
+          permission-contents: read
+
+      - name: Refresh generated fleet adoption blocks
+        env:
+          FLEET_ADOPTION_GITHUB_TOKEN: ${{ steps.fleet-token.outputs.token }}
+        run: node scripts/refresh-fleet-adoption.ts
+
+      - name: Mint App token for push and pull request
+        id: publish-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.OSLOER_RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: osloer-industries
+          repositories: typescript-node-template
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open pull request when pin tables changed
+        env:
+          GH_TOKEN: ${{ steps.publish-token.outputs.token }}
+          GITHUB_PUSH_TOKEN: ${{ steps.publish-token.outputs.token }}
+        run: node scripts/fleet-adoption-publish-pr.ts

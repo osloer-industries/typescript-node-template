@@ -47,12 +47,13 @@ describe("isGuardrailPath", () => {
     expect(isGuardrailPath("AGENTS.md")).toBe(true);
     expect(isGuardrailPath(".gitignore")).toBe(true);
     expect(isGuardrailPath("CODEOWNERS")).toBe(true);
-    expect(isGuardrailPath(".dependency-cruiser.cjs")).toBe(true);
+    expect(isGuardrailPath(".dependency-cruiser.ts")).toBe(true);
     expect(isGuardrailPath("lefthook.yml")).toBe(true);
     expect(isGuardrailPath("packages/eslint-sonarjs/eslint.config.mjs")).toBe(true);
     expect(isGuardrailPath("scripts/check-guardrail-changes.ts")).toBe(true);
     expect(isGuardrailPath("scripts/agents-check.ts")).toBe(true);
     expect(isGuardrailPath("scripts/check-fleet-adoption-doc.ts")).toBe(true);
+    expect(isGuardrailPath("scripts/fleet-adoption-publish-pr.ts")).toBe(true);
     expect(isGuardrailPath("docs/fleet-adoption.md")).toBe(true);
     expect(isGuardrailPath("scripts/agent-hooks/block-guardrail-edits.ts")).toBe(true);
     expect(isGuardrailPath("scripts/count-suppressions.ts")).toBe(true);

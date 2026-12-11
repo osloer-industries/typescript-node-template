@@ -2,14 +2,18 @@
 
 Shared GitHub Actions behavior lives in [osloer-industries/.github](https://github.com/osloer-industries/.github).
 This template keeps **thin caller workflows** under `.github/workflows/` and pins each `uses:` ref to a full
-commit SHA. The org contract, input defaults, and copy-paste YAML live in
+commit SHA with a `# vX.Y.Z` comment (for example
+`osloer-industries/.github/.github/workflows/ci-passed.yml@<full-sha> # vX.Y.Z`).
+The org contract, input defaults, and copy-paste YAML live in
 [consuming-workflows.md](https://github.com/osloer-industries/.github/blob/main/docs/consuming-workflows.md)
-on that repository.
+on that repository. See [org reusable releases](https://github.com/osloer-industries/.github/releases) for tagged
+commits to pin.
 
 ## Adoption checklist for a new repository
 
 1. Copy the caller workflows you need from this template (or from the org doc examples).
-2. Replace `REUSABLES_SHA` with the same commit SHA on every `osloer-industries/.github/.github/workflows/…` line.
+2. Copy the org reusable pin lines from [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) so every
+   `osloer-industries/.github/.github/workflows/…` line uses the same `@<full-sha> # vX.Y.Z` comment.
 3. Keep **repo-shaped** config here: Release Please manifests, `sonar-project.properties`, setup smoke matrix
    inputs, guardrail scripts, and any domain-specific jobs (see [ADR 0005](adr/0005-placement-template-vs-org-github.md)).
 4. Enable Dependabot `github-actions` updates on `/` so `ci(deps)` pull requests bump Action SHAs **and** org
@@ -29,11 +33,11 @@ on that repository.
    (PEM for the osloer-reviewer GitHub App) and repository variable **`OSLOER_RELEASE_APP_ID`** = **`5745328`**.
    Mirror **`RELEASE_APP_PRIVATE_KEY`** into **Dependabot secrets** so workflows on `dependabot/*` branches can
    mint the installation token. Copy [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml)
-   from this template (org reusable pin **`# v0.1.11`**).
+   from this template (org reusable pin matches [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
 
 ### Auto-merge behavior (org reusable)
 
-The org [`auto-merge.yml`](https://github.com/osloer-industries/.github/blob/v0.1.11/.github/workflows/auto-merge.yml)
+The org [`auto-merge.yml`](https://github.com/osloer-industries/.github/blob/main/.github/workflows/auto-merge.yml)
 approves and enables **`gh pr merge --auto`** (merge completes only after required checks pass). It does **not**
 use `pull_request_target` and does not check out pull request code.
 
@@ -45,12 +49,12 @@ use `pull_request_target` and does not check out pull request code.
 Auto-merge waits for branch protection required checks. Register only **`ci-passed / ci-passed`** as required—not
 individual scanner jobs—so Dependabot and release PRs merge once the aggregate pipeline is green.
 
-Pin every org reusable to the same `.github` release tag commit SHA (for example
-`d8f690b3ee555b72426099f4755e0da2f74d745f # v0.1.11`); use the tag in the `#` comment, not `main`, so
-zizmor ref-version-mismatch stays green when org `main` advances. Bump via Dependabot (`osloer-reusables`
-group) or template-sync when a new `.github` tag ships. Callers do not pass `reusables-ref`; reusable
-workflows resolve their scripts from
-`job.workflow_sha` (the pinned `uses:` ref).
+Pin every org reusable to the same `.github` release tag commit SHA (`@<full-sha> # vX.Y.Z` on each `uses:` line);
+use the tag in the `#` comment, not `main`, so zizmor ref-version-mismatch stays green when org `main` advances.
+Read the current pin from [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Bump via Dependabot
+(`osloer-reusables` group) or a focused CI PR when a new
+[`.github` release](https://github.com/osloer-industries/.github/releases) ships. Callers do not pass `reusables-ref`;
+reusable workflows resolve their scripts from `job.workflow_sha` (the pinned `uses:` ref).
 
 Grant **job-level** `actions: read` on the workflow-security calling job (not at workflow level; Sonar rule
 `githubactions:S8264`).
@@ -61,17 +65,17 @@ Grant **job-level** `actions: read` on the workflow-security calling job (not at
 | --- | --- | --- |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`workflow-security` job) | `workflow-security.yml` | actionlint + zizmor; **job**-level `actions: read` on the calling job (zizmor online audits); default empty `min-severity` / `min-confidence` (strictest). |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`codeql` job) | `codeql-javascript-typescript.yml` | Public repo: default Code Scanning upload. Private repos without GHAS: set `code-scanning-upload: false` and keep `fail-on-sarif-level: error` (see org doc). |
-| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`sonar-analyze` job) | `sonarqube-cloud-node.yml` | `npm run coverage:sonar` (`run-sonar-coverage.ts` installs nested `packages/eslint-sonarjs` via `ci-npm-workspace.ts` after the reusable’s root `npm ci`, then `test:coverage`); requires `SONAR_TOKEN`. |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`sonar-analyze` job) | `sonarqube-cloud-node.yml` | Skipped on `merge_group`; `npm run coverage:sonar` (`run-sonar-coverage.ts` installs nested `packages/eslint-sonarjs` via `ci-npm-workspace.ts` after the reusable’s root `npm ci`, then `test:coverage`); requires `SONAR_TOKEN`. |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`quality` job) | `node-npm-quality.yml` | `precommit` via org package-manager ([#114](https://github.com/osloer-industries/typescript-node-template/pull/114)); `fetch-depth: 0`; `pr-pre-check-script: scripts/check-guardrail-changes.ts`; `npm-prefixes-json` for `packages/eslint-sonarjs`. |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`mutation` job) | `mutation-changed.yml` | Thin caller; script runs from org pin at `job.workflow_sha`. |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`setup-smoke` job) | `node-setup-smoke.yml` | Default four-scenario matrix. |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`journey-e2e` job) | *(in-repo)* | Black-box `npm run test:e2e` for the template setup journey ([#129](https://github.com/osloer-industries/typescript-node-template/pull/129)); replace in generated repos. |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`sonar-zero-open-issues` job) | `sonarcloud-zero-issues.yml` | Pull requests only (`if: github.event_name == 'pull_request'`); `ce-task-id` from `sonar-analyze`. |
-| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`ci-passed` job) | `ci-passed.yml` | Org aggregate gate; `needs:` every upstream job including `journey-e2e`. Sonar zero-open **skipped** tolerated only off `pull_request`. Future `harness-approval` skip rules land in org gate via [#103](https://github.com/osloer-industries/typescript-node-template/pull/103). |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (`ci-passed` job) | `ci-passed.yml` | Org aggregate gate; `needs:` every upstream job including `journey-e2e`. Sonar zero-open **skipped** tolerated only off `pull_request`; `sonar-analyze` **skipped** tolerated on `merge_group` only. Caller lists `merge_group` (`checks_requested`) for merge-queue readiness. Future `harness-approval` skip rules land in org gate via [#103](https://github.com/osloer-industries/typescript-node-template/pull/103). |
 | [`dependency-review.yml`](../.github/workflows/dependency-review.yml) | `dependency-review.yml` | Job-level `contents` / `actions` / `pull-requests` read and `security-events: write` (nested OSV reusable). |
 | [`pr-title.yml`](../.github/workflows/pr-title.yml) | `semantic-pull-request.yml` | `pull_request` caller (not org doc `pull_request_target` — workflow-security zizmor rejects `pull_request_target` in this repo); job-level `pull-requests: read`. |
 | [`release.yml`](../.github/workflows/release.yml) | `release-please.yml` | Release GitHub App secrets (see org doc). |
-| [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml) | `auto-merge.yml` (`# v0.1.11`) | `RELEASE_APP_PRIVATE_KEY`, `vars.OSLOER_RELEASE_APP_ID` (`5745328` in this org); squash merge; `allow-dependabot` + `allow-release-prs`. |
+| [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml) | `auto-merge.yml` | Pin matches `ci.yml`; `RELEASE_APP_PRIVATE_KEY`, `vars.OSLOER_RELEASE_APP_ID` (`5745328` in this org); squash merge; `allow-dependabot` + `allow-release-prs`. |
 
 Domain-only jobs remain in-repo (for example `fleet-adoption-doc`, future `harness-approval`) per
 [ADR 0005](adr/0005-placement-template-vs-org-github.md).
@@ -79,7 +83,7 @@ Domain-only jobs remain in-repo (for example `fleet-adoption-doc`, future `harne
 ## Private repository CodeQL
 
 Do not enable paid GitHub Advanced Security for CodeQL alone. Use artifact mode from the org
-[consuming-workflows.md](https://github.com/osloer-industries/.github/blob/v0.1.11/docs/consuming-workflows.md)
+[consuming-workflows.md](https://github.com/osloer-industries/.github/blob/main/docs/consuming-workflows.md)
 private-repo CodeQL section (same contract on `main`).
 
 Under `workflow_call` in a private repository, set workflow-level `permissions: contents: read` only, and grant the

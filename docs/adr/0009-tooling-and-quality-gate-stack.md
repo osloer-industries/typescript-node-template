@@ -163,7 +163,7 @@ custom Jest/Mocha adapter.
 **Why chosen:** Whole-module graph gate (`npm run lint:deps`) for cycles, unresolvable imports,
 production imports of `devDependencies`, `src/` → `scripts/` boundaries, and orphans
 ([issue #118](https://github.com/osloer-industries/typescript-node-template/issues/118)). Rules live in
-`.dependency-cruiser.cjs`; Oxlint `no-restricted-imports` mirrors `src-not-scripts` for in-editor feedback only.
+`.dependency-cruiser.ts`; Oxlint `no-restricted-imports` mirrors `src-not-scripts` for in-editor feedback only.
 
 **Alternatives considered:** Oxlint import rules only; ESLint `import/no-cycle` and `import/no-extraneous-dependencies`.
 
@@ -212,7 +212,7 @@ unused locals do not trace the full dependency graph. Knip matches the pattern a
 **False positives:** Prefer deleting dead code or dropping unused dependencies. `knip.config.ts` may
 list genuine entry points (CLI scripts, fixture templates, module declaration files). Justify any
 `ignore*` config in this ADR before adding it. The **dependency-cruiser** Knip plugin (enabled in
-`knip.config.ts`) treats `.dependency-cruiser.cjs` and the `depcruise` binary as entry points.
+`knip.config.ts`) treats `.dependency-cruiser.ts` and the `depcruise` binary as entry points.
 
 ### `markdownlint-cli2`
 
@@ -326,18 +326,6 @@ team already gates on in SonarCloud.
 **Alternatives considered:** Babel parser; untyped ESLint.
 
 **Why they lost:** SonarJS TS rules expect typed AST; untyped parsing misses many rules.
-
-### `packages/eslint-sonarjs` — `@typescript-eslint/eslint-plugin`
-
-<!-- devDependency: packages/eslint-sonarjs/@typescript-eslint/eslint-plugin -->
-
-**Why chosen:** Enforces SonarCloud rule **S7503** locally via `@typescript-eslint/require-await` in
-`packages/eslint-sonarjs/eslint.config.mjs` (paired with Oxlint `typescript/require-await`).
-
-**Alternatives considered:** SonarCloud-only async checks; untyped heuristics.
-
-**Why they lost:** Waiting for SonarCloud misses the agent workflow that already passed `npm run check`; the
-typed ESLint rule catches unneeded `async` before push.
 
 ### `packages/eslint-sonarjs` — `typescript`
 

@@ -1,7 +1,7 @@
 # Guardrail / agent harness files — replace @osloer-industries/platform with your maintainer team.
 # Branch protection can require review from these owners (see CONTRIBUTING.md).
 
-/.dependency-cruiser.cjs @osloer-industries/platform
+/.dependency-cruiser.ts @osloer-industries/platform
 /AGENTS.md @osloer-industries/platform
 /.gitignore @osloer-industries/platform
 /.agents/ @osloer-industries/platform
@@ -18,6 +18,10 @@
 /scripts/check-guardrail-changes.ts @osloer-industries/platform
 /scripts/agents-check.ts @osloer-industries/platform
 /scripts/check-fleet-adoption-doc.ts @osloer-industries/platform
+/scripts/check-consuming-org-reusables-doc.ts @osloer-industries/platform
+/scripts/refresh-fleet-adoption.ts @osloer-industries/platform
+/scripts/fleet-adoption-publish-pr.ts @osloer-industries/platform
+/scripts/org-reusable-pins.ts @osloer-industries/platform
 /docs/fleet-adoption.md @osloer-industries/platform
 /scripts/agent-hooks/ @osloer-industries/platform
 /packages/eslint-sonarjs/ @osloer-industries/platform

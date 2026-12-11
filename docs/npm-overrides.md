@@ -11,7 +11,7 @@ This template already uses minimal examples for transitive dev-tooling gaps:
 "overrides": {
   "basic-ftp": "6.2.6",
   "katex": "0.19.1",
-  "minimatch": "11.0.8",
+  "minimatch": "11.0.10",
   "qs": "6.16.1",
   "zod": "4.6.7"
 }
@@ -23,11 +23,11 @@ Active root overrides and why (see `package.json`):
 | --- | --- | --- |
 | `basic-ftp` | `6.2.6` | Transitive via `markdown-link-check` / `proxy-agent` ([GHSA-5pm8-86m8-9m6r](https://github.com/advisories/GHSA-5pm8-86m8-9m6r)). |
 | `qs` | `6.16.1` | `@stryker-mutator/core@10.1.1` pins `typed-rest-client@~2.3.0`, which resolves `qs@6.15.1`. |
-| `minimatch` | `11.0.8` | `@stryker-mutator/core@10.1.1` and other tooling depend on a vulnerable `minimatch` range ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)). |
+| `minimatch` | `11.0.10` | `@stryker-mutator/core@10.1.1` pins `minimatch@~10.2.4`; override lifts the tree above [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) and [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w). |
 | `katex` | `0.19.1` | `micromark-extension-math` via `markdownlint` ([GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7)). |
 | `zod` | `4.6.7` | Transitive via `@modelcontextprotocol/sdk` ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)). |
 
-`packages/eslint-sonarjs` also overrides `minimatch@11.0.8` in its own lockfile (ESLint / typescript-eslint tree).
+In `packages/eslint-sonarjs`, ESLint and typescript-eslint ranges resolve `minimatch@11.0.10` without a package override.
 
 ## When an override is acceptable
 
