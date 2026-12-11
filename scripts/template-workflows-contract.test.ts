@@ -51,6 +51,8 @@ describe("template GitHub workflow callers", () => {
     expect(workflow).not.toContain("GH_TOKEN: ${{ github.token }}");
     expect(workflow).toContain("permission-pull-requests: write");
     expect(workflow).toContain("GITHUB_PUSH_TOKEN");
+    expect(workflow).toContain("node scripts/fleet-adoption-publish-pr.ts");
+    expect(workflow).not.toMatch(/gh pr create[\s\S]*--json\s+number/u);
   });
 
   it("pins org auto-merge reusable with squash and release/Dependabot flags", () => {
