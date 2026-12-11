@@ -4,6 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import { execErrorAppendStreams } from "./exec-error-text.ts";
+import { copyIsRecordFixture } from "./copy-is-record-fixture.ts";
+import { isRecord } from "./is-record.ts";
 import { gitCommitPaths, gitExecutableForTests, initGitRepo } from "./test-git-fixture.js";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -32,9 +35,7 @@ function execCheckTsOnlyFromTemp(
   } catch (error) {
     let output = "";
     if (error instanceof Error) {
-      output = error.message;
-      const stderr = Reflect.get(error, "stderr");
-      if (typeof stderr === "string") output += stderr;
+      output = execErrorAppendStreams(error, error.message);
     }
     return { failed: true, output };
   }
@@ -51,9 +52,11 @@ function copyGateScripts(tempDir: string): void {
     checkTsOnlyRelativePath,
     shrinkOnlyRelativePath,
     "scripts/list-untyped-js-on-disk.mjs",
+    "scripts/exec-error-text.ts",
   ]) {
     cpSync(join(repoRoot, relative), join(tempDir, relative));
   }
+  copyIsRecordFixture(repoRoot, tempDir);
 }
 
 function initGateFixture(
@@ -172,7 +175,7 @@ describe("runCheckTsOnlyCli", () => {
       expect(output).toMatch(/Wrote JS allowlist/);
       const parsed: unknown = JSON.parse(readFileSync(join(tempDir, allowlistRelativePath), utf8));
       const allowPaths =
-        typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "paths") : undefined;
+        isRecord(parsed) ? parsed.paths : undefined;
       expect(allowPaths).toEqual([sampleMjsPath]);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
@@ -293,7 +296,7 @@ describe("check-ts-only CLI", () => {
       });
       const parsed: unknown = JSON.parse(readFileSync(join(tempDir, allowlistRelativePath), utf8));
       const allowPaths =
-        typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "paths") : undefined;
+        isRecord(parsed) ? parsed.paths : undefined;
       expect(allowPaths).toEqual([sampleMjsPath]);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });

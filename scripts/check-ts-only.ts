@@ -3,6 +3,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { listJsPathsOnDisk } from "./list-untyped-js-on-disk.mjs";
+import { execErrorAppendStreams } from "./exec-error-text.ts";
+import { isRecord } from "./is-record.ts";
 import {
   assertAllowlistWriteShrinkOnly,
   assertTrackedPathsMatchAllowlist,
@@ -23,10 +25,7 @@ function gitExecutable(): string {
 
 function errorText(error: unknown): string {
   if (!(error instanceof Error)) return "";
-  let text = error.message;
-  const stderr = Reflect.get(error, "stderr");
-  if (typeof stderr === "string") text += stderr;
-  return text;
+  return execErrorAppendStreams(error, error.message);
 }
 
 function isNotAGitRepositoryError(error: unknown): boolean {
@@ -57,11 +56,11 @@ export function resolveJsPathsForGate(rootDir: string): string[] {
 
 export function loadJsAllowlist(allowlistPath: string): JsAllowlist {
   const parsed: unknown = JSON.parse(readFileSync(allowlistPath, "utf8"));
-  if (typeof parsed !== "object" || parsed === null) {
+  if (!isRecord(parsed)) {
     throw new Error("Invalid JS allowlist JSON");
   }
-  const version = Reflect.get(parsed, "version");
-  const pathsValue = Reflect.get(parsed, "paths");
+  const version = parsed.version;
+  const pathsValue = parsed.paths;
   if (version !== 1 || !Array.isArray(pathsValue)) {
     throw new Error("Invalid JS allowlist shape");
   }

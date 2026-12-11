@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { NODE_CMD_PATTERN, NPM_RUN_PATTERN } from "./agents-check-patterns.mjs";
+import { isRecord } from "./is-record.ts";
 
 /** Root and harness docs always scanned for cited paths and npm scripts. */
 export const FIXED_GUIDANCE_FILES = [
@@ -14,7 +15,7 @@ export const FIXED_GUIDANCE_FILES = [
 /** Dot-directory guidance globs (repo-relative). */
 export const DOTDIR_GUIDANCE_GLOBS: readonly string[] = [".agents/skills/**/SKILL.md"];
 
-const NESTED_WALK_SKIP_DIRS = new Set(["node_modules", "dist", "coverage", "reusables-pm"]);
+const NESTED_WALK_SKIP_DIRS = new Set(["node_modules", "dist", "coverage", "reusables", "reusables-pm"]);
 const PLACEHOLDER_PATTERN = /[*{}[\]<>?]/u;
 
 /** Scenario-generated paths not present in a fresh template clone (issue #134). */
@@ -428,10 +429,10 @@ export function pathExistsInRepo(
 export function loadPackageScriptNames(rootDir: string): Set<string> {
   const packagePath = join(rootDir, "package.json");
   const parsed: unknown = JSON.parse(readFileSync(packagePath, "utf8"));
-  if (typeof parsed !== "object" || parsed === null) {
+  if (!isRecord(parsed)) {
     throw new Error("Invalid package.json");
   }
-  const scripts = Reflect.get(parsed, "scripts");
+  const scripts = parsed.scripts;
   if (typeof scripts !== "object" || scripts === null) {
     throw new Error("Missing package.json scripts");
   }
