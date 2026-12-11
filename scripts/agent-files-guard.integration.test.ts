@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -14,6 +14,10 @@ import {
 const templateRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const gitExecutable = gitExecutableForTests("AGENT_FILES_GIT_PATH");
 
+const GITHUB_COMMIT_SHA_PATTERN = /^[0-9a-f]{40}$/u;
+
+const GUARD_SCRIPT_MARKERS = ["AGENT_FILES_DENY_GLOBS", "runAgentFilesGuardCli"] as const;
+
 function orgReusablePinSha(): string {
   const ciYaml = readFileSync(join(templateRoot, ".github/workflows/ci.yml"), "utf8");
   const pins = collectPinsFromYamlFiles([
@@ -22,13 +26,48 @@ function orgReusablePinSha(): string {
   return assertUniformOrgReusablePin(pins).sha;
 }
 
+function assertGitHubCommitSha(sha: string): string {
+  if (!GITHUB_COMMIT_SHA_PATTERN.test(sha)) {
+    throw new Error(`Invalid org reusable pin SHA: ${sha}`);
+  }
+  return sha;
+}
+
+function assertGuardScriptSource(source: string): string {
+  for (const marker of GUARD_SCRIPT_MARKERS) {
+    if (!source.includes(marker)) {
+      throw new Error(`Fetched guard script missing expected marker: ${marker}`);
+    }
+  }
+  return source;
+}
+
 async function fetchOrgGuardScript(sha: string): Promise<string> {
-  const url = `https://raw.githubusercontent.com/osloer-industries/.github/${sha}/.github/scripts/agent-files-guard.ts`;
+  const commitSha = assertGitHubCommitSha(sha);
+  const url = `https://raw.githubusercontent.com/osloer-industries/.github/${commitSha}/.github/scripts/agent-files-guard.ts`;
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to fetch agent-files-guard.ts at ${sha}: HTTP ${response.status}`);
+    throw new Error(`Failed to fetch agent-files-guard.ts at ${commitSha}: HTTP ${response.status}`);
   }
-  return response.text();
+  return assertGuardScriptSource(await response.text());
+}
+
+interface PreparedGuardScript {
+  scriptPath: string;
+  cleanup: () => void;
+}
+
+async function preparePinnedGuardScript(): Promise<PreparedGuardScript> {
+  const sha = orgReusablePinSha();
+  const scriptDir = mkdtempSync(join(tmpdir(), "agent-guard-script-"));
+  const scriptPath = join(scriptDir, "agent-files-guard.ts");
+  writeFileSync(scriptPath, await fetchOrgGuardScript(sha), "utf8");
+  return {
+    scriptPath,
+    cleanup: () => {
+      rmSync(scriptDir, { recursive: true, force: true });
+    },
+  };
 }
 
 function createGuardFixture(prefix: string): string {
@@ -40,50 +79,52 @@ function createGuardFixture(prefix: string): string {
   return tempDir;
 }
 
+function runGuardScript(
+  scriptPath: string,
+  cwd: string,
+  env: Record<string, string | undefined>,
+): SpawnSyncReturns<string> {
+  return spawnSync(process.execPath, ["--experimental-strip-types", scriptPath], {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, ...env },
+  });
+}
+
 describe("org agent-files-guard reusable", () => {
   it("passes on the template repository tree", async () => {
-    const sha = orgReusablePinSha();
-    const scriptDir = mkdtempSync(join(tmpdir(), "agent-guard-script-"));
-    const scriptPath = join(scriptDir, "agent-files-guard.ts");
-    writeFileSync(scriptPath, await fetchOrgGuardScript(sha), "utf8");
-
-    const output = execFileSync(process.execPath, ["--experimental-strip-types", scriptPath], {
-      cwd: templateRoot,
-      encoding: "utf8",
-      env: {
-        ...process.env,
+    const prepared = await preparePinnedGuardScript();
+    try {
+      const result = runGuardScript(prepared.scriptPath, templateRoot, {
         AGENT_FILES_REPO_ROOT: templateRoot,
         AGENT_FILES_ALLOW_FILE: ".github/agent-files.allow",
-      },
-    });
-    expect(output).toMatch(/No agent\/local working files tracked/u);
-    rmSync(scriptDir, { recursive: true, force: true });
+      });
+      expect(result).toMatchObject({ status: 0 });
+      expect(result.stdout).toMatch(/No agent\/local working files tracked/u);
+    } finally {
+      prepared.cleanup();
+    }
   }, 60_000);
 
   it("flags a tracked denied path in a fixture repo", async () => {
-    const sha = orgReusablePinSha();
-    const scriptDir = mkdtempSync(join(tmpdir(), "agent-guard-script-"));
-    const scriptPath = join(scriptDir, "agent-files-guard.ts");
-    writeFileSync(scriptPath, await fetchOrgGuardScript(sha), "utf8");
-
+    const prepared = await preparePinnedGuardScript();
     const tempDir = createGuardFixture("agent-guard-denied-");
     try {
       writeFileSync(join(tempDir, "CLAUDE.md"), "local instructions\n", "utf8");
       gitCommitPaths(tempDir, "denied agent file", ["CLAUDE.md"], gitExecutable);
-      expect(() =>
-        execFileSync(process.execPath, ["--experimental-strip-types", scriptPath], {
-          cwd: tempDir,
-          encoding: "utf8",
-          env: {
-            ...process.env,
-            AGENT_FILES_REPO_ROOT: tempDir,
-            AGENT_FILES_ALLOW_FILE: ".github/agent-files.allow",
-          },
-        }),
-      ).toThrow(/Command failed/u);
+      const result = runGuardScript(prepared.scriptPath, tempDir, {
+        AGENT_FILES_REPO_ROOT: tempDir,
+        AGENT_FILES_ALLOW_FILE: ".github/agent-files.allow",
+      });
+      const combined = `${result.stdout}\n${result.stderr}`;
+      expect(result).toMatchObject({ status: 1 });
+      expect(combined).toMatch(/CLAUDE\.md/u);
+      expect(combined).toMatch(
+        /agent\/local file\(s\) tracked|Tracked agent\/local working files/u,
+      );
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
-      rmSync(scriptDir, { recursive: true, force: true });
+      prepared.cleanup();
     }
   }, 60_000);
 });

@@ -70,6 +70,7 @@ describe("template GitHub workflow callers", () => {
     expect(autoMergeYaml).toMatch(/allow-release-prs:\s*true/u);
     expect(autoMergeYaml).toMatch(/RELEASE_APP_PRIVATE_KEY/u);
     expect(autoMergeYaml).toMatch(/OSLOER_RELEASE_APP_ID/u);
+    expect(autoMergeYaml).toMatch(/checks:\s*read/u);
   });
 
   it("keeps merge-queue caller contract on ci.yml", () => {
