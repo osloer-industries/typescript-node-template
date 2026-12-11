@@ -1,4 +1,4 @@
-import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { execFileSync, spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -42,14 +42,23 @@ function assertGuardScriptSource(source: string): string {
   return source;
 }
 
-async function fetchOrgGuardScript(sha: string): Promise<string> {
+const ORG_GITHUB_REMOTE = "https://github.com/osloer-industries/.github.git";
+const ORG_GUARD_SCRIPT_PATH = ".github/scripts/agent-files-guard.ts";
+
+function materializeOrgGuardScriptAtPin(sha: string, scriptDir: string): string {
   const commitSha = assertGitHubCommitSha(sha);
-  const url = `https://raw.githubusercontent.com/osloer-industries/.github/${commitSha}/.github/scripts/agent-files-guard.ts`;
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch agent-files-guard.ts at ${commitSha}: HTTP ${response.status}`);
-  }
-  return assertGuardScriptSource(await response.text());
+  execFileSync(
+    "git",
+    ["clone", "--filter=blob:none", "--no-checkout", ORG_GITHUB_REMOTE, scriptDir],
+    { stdio: "pipe" },
+  );
+  execFileSync("git", ["checkout", commitSha, "--", ORG_GUARD_SCRIPT_PATH], {
+    cwd: scriptDir,
+    stdio: "pipe",
+  });
+  const scriptPath = join(scriptDir, ORG_GUARD_SCRIPT_PATH);
+  assertGuardScriptSource(readFileSync(scriptPath, "utf8"));
+  return scriptPath;
 }
 
 interface PreparedGuardScript {
@@ -57,11 +66,10 @@ interface PreparedGuardScript {
   cleanup: () => void;
 }
 
-async function preparePinnedGuardScript(): Promise<PreparedGuardScript> {
+function preparePinnedGuardScript(): PreparedGuardScript {
   const sha = orgReusablePinSha();
   const scriptDir = mkdtempSync(join(tmpdir(), "agent-guard-script-"));
-  const scriptPath = join(scriptDir, "agent-files-guard.ts");
-  writeFileSync(scriptPath, await fetchOrgGuardScript(sha), "utf8");
+  const scriptPath = materializeOrgGuardScriptAtPin(sha, scriptDir);
   return {
     scriptPath,
     cleanup: () => {
@@ -92,8 +100,8 @@ function runGuardScript(
 }
 
 describe("org agent-files-guard reusable", () => {
-  it("passes on the template repository tree", async () => {
-    const prepared = await preparePinnedGuardScript();
+  it("passes on the template repository tree", () => {
+    const prepared = preparePinnedGuardScript();
     try {
       const result = runGuardScript(prepared.scriptPath, templateRoot, {
         AGENT_FILES_REPO_ROOT: templateRoot,
@@ -106,8 +114,8 @@ describe("org agent-files-guard reusable", () => {
     }
   }, 60_000);
 
-  it("flags a tracked denied path in a fixture repo", async () => {
-    const prepared = await preparePinnedGuardScript();
+  it("flags a tracked denied path in a fixture repo", () => {
+    const prepared = preparePinnedGuardScript();
     const tempDir = createGuardFixture("agent-guard-denied-");
     try {
       writeFileSync(join(tempDir, "CLAUDE.md"), "local instructions\n", "utf8");
