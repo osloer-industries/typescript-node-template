@@ -3,14 +3,14 @@
 Deterministic map of [org reusable workflows](https://github.com/osloer-industries/.github/blob/main/docs/consuming-workflows.md)
 and template harness features across consuming repositories.
 
-**Verification date:** 2026-12-03 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
-`v0.1.13` merge-queue `merge_group` / skipped `sonar-analyze` on queue commits).
+**Verification date:** 2026-12-11 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
+`v0.1.15` with `ci-paths-scope.yml`, org `agent-files-guard.yml`; merge-queue `merge_group` / scoped Sonar jobs).
 
 ## Reusable pin snapshot
 
 <!-- fleet-adoption:pin-snapshot:begin -->
 
-*Generated at 2026-12-03. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
+*Generated at 2026-12-11. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
 
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
@@ -21,7 +21,7 @@ and template harness features across consuming repositories.
 | homeexchange-mcp | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | coast-fire-visualizer | *none* |
 | markdown-link-check | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| osloer-industries/.github | `a8a5a86a440228a743f0d2be6c683643e5ace478` (`# v0.1.8`) |
+| osloer-industries/.github | `d8f690b3ee555b72426099f4755e0da2f74d745f` (`# v0.1.11`) |
 | expat-finance-hub | *none* |
 
 <!-- fleet-adoption:pin-snapshot:end -->
@@ -30,7 +30,7 @@ and template harness features across consuming repositories.
 
 | Repository | Notes |
 | --- | --- |
-| typescript-node-template | Template reference; Actions minutes stack ([#170](https://github.com/osloer-industries/typescript-node-template/issues/170)): `ci-paths-scope.yml`, scoped PR CodeQL, org `ci-passed.yml`; `ci.yml` `merge_group`; thin callers (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml)); org CI stack ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#187](https://github.com/osloer-industries/typescript-node-template/pull/187)); journey install via `ci-npm-workspace.ts` ([#172](https://github.com/osloer-industries/typescript-node-template/pull/172)) |
+| typescript-node-template | Template reference; Actions minutes stack ([#170](https://github.com/osloer-industries/typescript-node-template/issues/170)): `ci-paths-scope.yml`, scoped PR CodeQL, org `ci-passed.yml`; `ci.yml` `merge_group`; org `agent-files-guard.yml` in `ci-passed` `needs` ([#94](https://github.com/osloer-industries/typescript-node-template/issues/94)); thin callers (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml)); org CI stack ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#187](https://github.com/osloer-industries/typescript-node-template/pull/187)); journey install via `ci-npm-workspace.ts` ([#172](https://github.com/osloer-industries/typescript-node-template/pull/172)); weekly pin refresh opens PRs via [`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) ([#212](https://github.com/osloer-industries/typescript-node-template/pull/212)) |
 | lunch-money | Bun repo; `ci-paths-scope` + org stack on `main` |
 | lunch-money-de-invest-sync | Consolidated `ci.yml` on `main` |
 | vakt | Consolidated `ci.yml` on `main` |
@@ -75,9 +75,9 @@ Dependabot `osloer-reusables` + Bun ecosystem.
 
 **vakt** — multiple `node-npm-quality.yml` jobs with `package-manager: bun`, plus `mutation-changed.yml` with Bun.
 
-Other fleet reusables: `workflow-security.yml`, `codeql-javascript-typescript.yml`, `ci-passed.yml` (Sonar skip
-tolerance on **`v0.1.3`**+), `semantic-pull-request.yml`, `dependency-review.yml`, `release-please.yml`, `auto-merge.yml`,
-`sonarcloud-zero-issues.yml`.
+Other fleet reusables: `workflow-security.yml`, `agent-files-guard.yml` (**`v0.1.15`**+), `codeql-javascript-typescript.yml`,
+`ci-passed.yml` (Sonar skip tolerance on **`v0.1.3`**+), `semantic-pull-request.yml`, `dependency-review.yml`,
+`release-please.yml`, `auto-merge.yml`, `sonarcloud-zero-issues.yml`.
 
 ## Org reusable pin matrix (generated)
 
@@ -86,11 +86,12 @@ matrix below.
 
 <!-- fleet-adoption:org-reusable-matrix:begin -->
 
-*Generated at 2026-12-03. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
+*Generated at 2026-12-11. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
 
 | Org reusable | typescript-node-template | lunch-money | lunch-money-de-invest-sync | vakt | homeexchange-mcp | coast-fire-visualizer | markdown-link-check | osloer-industries/.github | expat-finance-hub |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | workflow-security.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| agent-files-guard.yml | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
 | codeql-javascript-typescript.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
 | node-npm-quality.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
 | mutation-changed.yml | `# v0.1.13` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
@@ -98,7 +99,7 @@ matrix below.
 | sonarqube-cloud-node.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
 | sonarcloud-zero-issues.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
 | ci-passed.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| semantic-pull-request.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.8` | *none* |
+| semantic-pull-request.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.11` | *none* |
 | dependency-review.yml | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
 | release-please.yml | `# v0.1.13` | *none* | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* |
 | auto-merge.yml | `# v0.1.13` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
@@ -110,6 +111,7 @@ matrix below.
 | Feature | typescript-node-template | lunch-money | lunch-money-de-invest-sync | vakt | homeexchange-mcp | coast-fire-visualizer | markdown-link-check | `.github` | expat-finance-hub |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | workflow-security.yml | adopted — `ci.yml` — [#153](https://github.com/osloer-industries/typescript-node-template/pull/153) | adopted — `ci.yml` — [#24](https://github.com/osloer-industries/lunch-money/issues/24) | adopted — `ci.yml` — [#104](https://github.com/osloer-industries/lunch-money-de-invest-sync/issues/104) | adopted — `ci.yml` — [#155](https://github.com/osloer-industries/vakt/issues/155) | adopted — `ci.yml` — [#111](https://github.com/osloer-industries/homeexchange-mcp/issues/111) | adopted — `ci.yml` — [#18](https://github.com/osloer-industries/coast-fire-visualizer/issues/18) | not adopted — issues disabled; no tracking issue | n/a | adopted — `ci.yml` — [#33](https://github.com/osloer-industries/expat-finance-hub/issues/33) |
+| agent-files-guard.yml | adopted — org reusable in `ci.yml`; `ci-passed` `needs` — [#94](https://github.com/osloer-industries/typescript-node-template/issues/94) | not adopted — [#60](https://github.com/osloer-industries/typescript-node-template/issues/60) / [#24](https://github.com/osloer-industries/lunch-money/issues/24) | not adopted — [#60](https://github.com/osloer-industries/typescript-node-template/issues/60) / [#104](https://github.com/osloer-industries/lunch-money-de-invest-sync/issues/104) | not adopted — [#60](https://github.com/osloer-industries/typescript-node-template/issues/60) / [#155](https://github.com/osloer-industries/vakt/issues/155) | not adopted — [#60](https://github.com/osloer-industries/typescript-node-template/issues/60) / [#111](https://github.com/osloer-industries/homeexchange-mcp/issues/111) | not adopted — [#60](https://github.com/osloer-industries/typescript-node-template/issues/60) / [#18](https://github.com/osloer-industries/coast-fire-visualizer/issues/18) | not adopted — issues disabled; no tracking issue | adopted — org `ci.yml` ships reusable — [#84](https://github.com/osloer-industries/.github/pull/84) | not adopted — [#60](https://github.com/osloer-industries/typescript-node-template/issues/60) / [#33](https://github.com/osloer-industries/expat-finance-hub/issues/33) |
 | codeql-javascript-typescript.yml | adopted — `ci.yml` — [#153](https://github.com/osloer-industries/typescript-node-template/pull/153) | adopted — `ci.yml`; artifact mode, `security-extended` — [#24](https://github.com/osloer-industries/lunch-money/issues/24) | adopted — `codeql.yml` artifact mode — [#104](https://github.com/osloer-industries/lunch-money-de-invest-sync/issues/104) | adopted — `ci.yml` — [#155](https://github.com/osloer-industries/vakt/issues/155) | adopted — `ci.yml` — [#111](https://github.com/osloer-industries/homeexchange-mcp/issues/111) | adopted — `ci.yml`; artifact mode — [#18](https://github.com/osloer-industries/coast-fire-visualizer/issues/18) | not adopted — issues disabled; no tracking issue | n/a | adopted — `ci.yml` — [#33](https://github.com/osloer-industries/expat-finance-hub/issues/33) |
 | node-npm-quality.yml | adopted — org reusable `precommit` in `ci.yml` — [#114](https://github.com/osloer-industries/typescript-node-template/pull/114), [#153](https://github.com/osloer-industries/typescript-node-template/pull/153) | adopted — org `node-npm-quality` `package-manager: bun` in `ci.yml` — [#24](https://github.com/osloer-industries/lunch-money/issues/24) | adopted — `ci.yml` — [#104](https://github.com/osloer-industries/lunch-money-de-invest-sync/issues/104) | adopted — multiple Bun quality jobs in `ci.yml` — [#155](https://github.com/osloer-industries/vakt/issues/155) | adopted — org reusable in `ci.yml` — [#111](https://github.com/osloer-industries/homeexchange-mcp/issues/111) | adopted — org reusable in `ci.yml` — [#18](https://github.com/osloer-industries/coast-fire-visualizer/issues/18) | not adopted — issues disabled; no tracking issue | n/a | adopted — `ci.yml` — [#33](https://github.com/osloer-industries/expat-finance-hub/issues/33) |
 | mutation-changed.yml | adopted — org reusable in `ci.yml` — [#153](https://github.com/osloer-industries/typescript-node-template/pull/153) | not adopted — n/a — [#24](https://github.com/osloer-industries/lunch-money/issues/24) | not adopted — [#104](https://github.com/osloer-industries/lunch-money-de-invest-sync/issues/104) | adopted — org `mutation-changed` `package-manager: bun` — [#155](https://github.com/osloer-industries/vakt/issues/155) | not adopted — [#111](https://github.com/osloer-industries/homeexchange-mcp/issues/111) | not adopted — [#18](https://github.com/osloer-industries/coast-fire-visualizer/issues/18) | not adopted — issues disabled; no tracking issue | n/a — ships reusable | not adopted — [#33](https://github.com/osloer-industries/expat-finance-hub/issues/33) |
