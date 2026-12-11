@@ -39,6 +39,7 @@ function initGitRepo(directory: string): void {
     stdio: "pipe",
   });
   execFileSync(gitExecutable, ["config", "user.name", "Agent"], { cwd: directory, stdio: "pipe" });
+  execFileSync(gitExecutable, ["config", "commit.gpgsign", "false"], { cwd: directory, stdio: "pipe" });
 }
 
 function createNoClaudeFixture(prefix: string): string {

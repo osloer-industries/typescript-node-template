@@ -3,6 +3,7 @@ name: Auto-merge
 permissions:
   contents: read
   pull-requests: read
+  checks: read
 
 on:
   schedule:
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   auto-merge:
-    uses: osloer-industries/.github/.github/workflows/auto-merge.yml@6c0ba89c5ec84737bf4af5c67c8785ac450ce714 # v0.1.15
+    uses: osloer-industries/.github/.github/workflows/auto-merge.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
     secrets:
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
     with:
