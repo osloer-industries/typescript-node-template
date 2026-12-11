@@ -35,6 +35,13 @@ describe("fleet-adoption-publish-pr helpers", () => {
     expect(() => parsePullRequestNumberFromUrl("https://github.com/o/r/issues/1")).toThrow(
       /Cannot parse pull request number/u,
     );
+    expect(() => parsePullRequestNumberFromUrl("https://github.com/o/r/pull/0")).toThrow(
+      /out of range/u,
+    );
+  });
+
+  it("rejects empty gh pr create stdout", () => {
+    expect(() => parsePullRequestNumberFromGhCreateOutput("   \n")).toThrow(/no output/u);
   });
 
   it("parses gh pr create stdout", () => {
@@ -84,6 +91,10 @@ describe("fleet-adoption-publish-pr helpers", () => {
   it("rejects malformed gh pr list entries", () => {
     expect(() =>
       parseGhPullRequestListJson(JSON.stringify([{ number: 1, headRefName: "ok" }, { number: 0 }])),
+    ).toThrow(/headRefName/u);
+    expect(() => parseGhPullRequestListJson(JSON.stringify([null]))).toThrow(/headRefName/u);
+    expect(() =>
+      parseGhPullRequestListJson(JSON.stringify([{ number: 1, headRefName: 2 }])),
     ).toThrow(/headRefName/u);
   });
 });
