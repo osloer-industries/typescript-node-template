@@ -30,7 +30,7 @@ and template harness features across consuming repositories.
 
 | Repository | Notes |
 | --- | --- |
-| typescript-node-template | Template reference; `ci.yml` `merge_group`; thin callers (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml)); org CI stack ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#187](https://github.com/osloer-industries/typescript-node-template/pull/187)); journey install via `ci-npm-workspace.ts` ([#172](https://github.com/osloer-industries/typescript-node-template/pull/172)) |
+| typescript-node-template | Template reference; `ci.yml` `merge_group`; thin callers (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml)); org CI stack ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#187](https://github.com/osloer-industries/typescript-node-template/pull/187)); journey install via `ci-npm-workspace.ts` ([#172](https://github.com/osloer-industries/typescript-node-template/pull/172)); weekly pin refresh opens PRs via [`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) ([#212](https://github.com/osloer-industries/typescript-node-template/pull/212)) |
 | lunch-money | Bun repo; `ci-paths-scope` + org stack on `main` |
 | lunch-money-de-invest-sync | Consolidated `ci.yml` on `main` |
 | vakt | Consolidated `ci.yml` on `main` |
@@ -174,6 +174,7 @@ When you add or change a template feature or an org reusable in this repository:
 CI enforces step 1 on pull requests: workflow or composite-action edits require
 `docs/fleet-adoption.md` in the same diff (`scripts/check-fleet-adoption-doc.ts`).
 Weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) regenerates the pin
-snapshot and org reusable matrix blocks from the GitHub API (never on ordinary PR CI). Regenerate locally with
+snapshot and org reusable matrix blocks from the GitHub API (never on ordinary PR CI), then commits via
+[`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) when the doc changed. Regenerate locally with
 `node scripts/refresh-fleet-adoption.ts` when needed (`FLEET_ADOPTION_GITHUB_TOKEN` or `GITHUB_TOKEN` with org read).
 Blank row/column scaffold: `node scripts/print-fleet-adoption-matrix.ts`.

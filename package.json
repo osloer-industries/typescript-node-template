@@ -1,6 +1,6 @@
 {
   "name": "typescript-node-template",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "A minimal, secure Node.js and TypeScript starter.",
   "private": true,
   "type": "module",
@@ -64,13 +64,13 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@fast-check/vitest": "0.6.0",
+    "@fast-check/vitest": "0.6.1",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@osloer-industries/markdown-link-check": "github:osloer-industries/markdown-link-check#v4.0.0-osloer.1",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "24.19.4",
-    "@vitest/coverage-v8": "5.1.1",
+    "@vitest/coverage-v8": "5.1.2",
     "dependency-cruiser": "18.9.0",
     "fast-check": "4.11.0",
     "jscpd": "5.4.3",
@@ -79,7 +79,7 @@
     "markdownlint-cli2": "0.24.2",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
-    "typescript": "7.1.0-beta",
-    "vitest": "5.1.1"
+    "typescript": "7.1.0-dev.20261129.1",
+    "vitest": "5.1.2"
   }
 }
