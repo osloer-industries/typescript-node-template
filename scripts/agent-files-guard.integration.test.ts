@@ -48,11 +48,11 @@ const ORG_GUARD_SCRIPT_PATH = ".github/scripts/agent-files-guard.ts";
 function materializeOrgGuardScriptAtPin(sha: string, scriptDir: string): string {
   const commitSha = assertGitHubCommitSha(sha);
   execFileSync(
-    "git",
+    gitExecutable,
     ["clone", "--filter=blob:none", "--no-checkout", ORG_GITHUB_REMOTE, scriptDir],
     { stdio: "pipe" },
   );
-  execFileSync("git", ["checkout", commitSha, "--", ORG_GUARD_SCRIPT_PATH], {
+  execFileSync(gitExecutable, ["checkout", commitSha, "--", ORG_GUARD_SCRIPT_PATH], {
     cwd: scriptDir,
     stdio: "pipe",
   });
