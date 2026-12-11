@@ -17,13 +17,18 @@ concurrency:
   cancel-in-progress: true
 jobs:
   workflow-security:
-    uses: osloer-industries/.github/.github/workflows/workflow-security.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
+    uses: osloer-industries/.github/.github/workflows/workflow-security.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
     permissions:
       contents: read
       actions: read
 
+  agent-files-guard:
+    uses: osloer-industries/.github/.github/workflows/agent-files-guard.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
+    permissions:
+      contents: read
+
   quality:
-    uses: osloer-industries/.github/.github/workflows/node-npm-quality.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
+    uses: osloer-industries/.github/.github/workflows/node-npm-quality.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
     with:
       check-npm-script: precommit
       fetch-depth: 0
@@ -31,10 +36,10 @@ jobs:
       npm-prefixes-json: '["packages/eslint-sonarjs"]'
 
   mutation:
-    uses: osloer-industries/.github/.github/workflows/mutation-changed.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
+    uses: osloer-industries/.github/.github/workflows/mutation-changed.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
 
   setup-smoke:
-    uses: osloer-industries/.github/.github/workflows/node-setup-smoke.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
+    uses: osloer-industries/.github/.github/workflows/node-setup-smoke.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
     with:
       timeout-minutes: 15
 
@@ -53,7 +58,7 @@ jobs:
       - run: npm run test:e2e
 
   codeql:
-    uses: osloer-industries/.github/.github/workflows/codeql-javascript-typescript.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
+    uses: osloer-industries/.github/.github/workflows/codeql-javascript-typescript.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
     permissions:
       contents: read
       actions: read
@@ -61,7 +66,7 @@ jobs:
 
   sonar-analyze:
     if: github.event_name != 'merge_group'
-    uses: osloer-industries/.github/.github/workflows/sonarqube-cloud-node.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
+    uses: osloer-industries/.github/.github/workflows/sonarqube-cloud-node.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
     with:
       coverage-npm-script: coverage:sonar
       timeout-minutes: 20
@@ -71,7 +76,7 @@ jobs:
   sonar-zero-open-issues:
     if: github.event_name == 'pull_request'
     needs: sonar-analyze
-    uses: osloer-industries/.github/.github/workflows/sonarcloud-zero-issues.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
+    uses: osloer-industries/.github/.github/workflows/sonarcloud-zero-issues.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
     with:
       project-key: osloer-industries_typescript-node-template
       ce-task-id: ${{ needs.sonar-analyze.outputs.ce-task-id }}
@@ -102,6 +107,7 @@ jobs:
     name: ci-passed
     needs:
       - workflow-security
+      - agent-files-guard
       - quality
       - mutation
       - setup-smoke
@@ -111,6 +117,6 @@ jobs:
       - sonar-zero-open-issues
       - fleet-adoption-doc
     if: always()
-    uses: osloer-industries/.github/.github/workflows/ci-passed.yml@8fc4cbb025b3f92b6da790d2ac5231824b60641f # v0.1.13
+    uses: osloer-industries/.github/.github/workflows/ci-passed.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
     with:
       needs-json: ${{ toJSON(needs) }}

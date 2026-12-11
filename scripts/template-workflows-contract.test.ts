@@ -72,6 +72,7 @@ describe("template GitHub workflow callers", () => {
     expect(autoMergeYaml).toMatch(/allow-release-prs:\s*true/u);
     expect(autoMergeYaml).toMatch(/RELEASE_APP_PRIVATE_KEY/u);
     expect(autoMergeYaml).toMatch(/OSLOER_RELEASE_APP_ID/u);
+    expect(autoMergeYaml).toMatch(/checks:\s*read/u);
   });
 
   it("keeps merge-queue caller contract on ci.yml", () => {
@@ -88,5 +89,21 @@ describe("template GitHub workflow callers", () => {
     expect(sonarZeroIndex).toBeGreaterThan(-1);
     const sonarZeroSection = ciYaml.slice(sonarZeroIndex, sonarZeroIndex + 180);
     expect(sonarZeroSection).toContain("if: github.event_name == 'pull_request'");
+  });
+
+  it("calls org agent-files-guard and gates ci-passed on it", () => {
+    const ciYaml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+    expect(ciYaml).toContain("agent-files-guard:");
+    expect(ciYaml).toContain(
+      "osloer-industries/.github/.github/workflows/agent-files-guard.yml@",
+    );
+
+    const ciPassedIndex = ciYaml.indexOf("ci-passed:");
+    expect(ciPassedIndex).toBeGreaterThan(-1);
+    const needsStart = ciYaml.indexOf("needs:", ciPassedIndex);
+    const needsEnd = ciYaml.indexOf("if: always()", ciPassedIndex);
+    expect(needsStart).toBeGreaterThan(-1);
+    expect(needsEnd).toBeGreaterThan(needsStart);
+    expect(ciYaml.slice(needsStart, needsEnd)).toContain("- agent-files-guard");
   });
 });

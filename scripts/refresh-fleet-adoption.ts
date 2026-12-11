@@ -64,6 +64,7 @@ export const FLEET_REPOSITORIES = [
 /** Stable row order for the org reusable × repo pin matrix. */
 export const ORG_REUSABLE_MATRIX_ROWS = [
   "workflow-security.yml",
+  "agent-files-guard.yml",
   "codeql-javascript-typescript.yml",
   "node-npm-quality.yml",
   "mutation-changed.yml",
