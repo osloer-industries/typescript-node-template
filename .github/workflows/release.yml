@@ -21,3 +21,4 @@ jobs:
       release-app-id: ${{ vars.OSLOER_RELEASE_APP_ID }}
       release-app-owner: osloer-industries
       release-app-repositories: typescript-node-template
+      reviewer-environment: osloer-reviewer

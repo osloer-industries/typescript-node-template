@@ -6,8 +6,13 @@ permissions:
   checks: read
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: auto-merge-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   auto-merge:
@@ -19,3 +24,5 @@ jobs:
       merge-method: squash
       allow-dependabot: true
       allow-release-prs: true
+      allow-human-prs: false
+      reviewer-environment: osloer-reviewer

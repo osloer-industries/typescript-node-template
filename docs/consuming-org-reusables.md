@@ -29,17 +29,19 @@ commits to pin.
 7. Enable **Allow auto-merge** on the repository (**Settings > General > Pull Requests**) and restrict
    merge methods to **squash** only so Dependabot and Release Please squash commits match Conventional Commit
    prefixes (`chore(deps):`, `ci(deps):`) enforced by the PR title workflow.
-8. Configure org **auto-merge** credentials: repository (or organization) secret **`RELEASE_APP_PRIVATE_KEY`**
-   (PEM for the osloer-reviewer GitHub App) and repository variable **`OSLOER_RELEASE_APP_ID`** = **`5745328`**.
-   Mirror **`RELEASE_APP_PRIVATE_KEY`** into **Dependabot secrets** so workflows on `dependabot/*` branches can
-   mint the installation token. Copy [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml)
-   from this template (org reusable pin matches [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
+8. Configure org **auto-merge** credentials: GitHub Environment **`osloer-reviewer`** (deployment branches **`main`**
+   only) with secret **`RELEASE_APP_PRIVATE_KEY`** (PEM for the osloer-reviewer GitHub App), plus repository variable
+   **`OSLOER_RELEASE_APP_ID`** = **`5745328`**. Do **not** store the PEM in repository, organization, or Dependabot
+   secrets (ADR 0013 / [#204](https://github.com/osloer-industries/typescript-node-template/issues/204)). Copy
+   [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml) from this template (schedule sweeps every
+   10 minutes; org reusable pin matches [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
 
 ### Auto-merge behavior (org reusable)
 
 The org [`auto-merge.yml`](https://github.com/osloer-industries/.github/blob/main/.github/workflows/auto-merge.yml)
-approves and enables **`gh pr merge --auto`** (merge completes only after required checks pass). It does **not**
-use `pull_request_target` and does not check out pull request code.
+approves and enables **`gh pr merge --auto`** (merge completes only after required checks pass) on a **10-minute
+`schedule`** (plus **`workflow_dispatch`**). It does **not** run on `pull_request`, does **not** use
+`pull_request_target`, and does not check out pull request code.
 
 | Source | Auto-merges when | Never auto-merges |
 | --- | --- | --- |
@@ -76,7 +78,7 @@ Grant **job-level** `actions: read` on the workflow-security calling job (not at
 | [`dependency-review.yml`](../.github/workflows/dependency-review.yml) | `dependency-review.yml` | Job-level `contents` / `actions` / `pull-requests` read and `security-events: write` (nested OSV reusable). |
 | [`pr-title.yml`](../.github/workflows/pr-title.yml) | `semantic-pull-request.yml` | `pull_request` types `opened` / `reopened` / `edited` only (not `synchronize`); `concurrency` on caller; job-level `pull-requests: read`. |
 | [`release.yml`](../.github/workflows/release.yml) | `release-please.yml` | Release GitHub App secrets (see org doc). |
-| [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml) | `auto-merge.yml` | Pin matches `ci.yml`; workflow-level `checks: read` (required for org `auto-merge.yml` **v0.1.15**+); `RELEASE_APP_PRIVATE_KEY`, `vars.OSLOER_RELEASE_APP_ID` (`5745328` in this org); squash merge; `allow-dependabot` + `allow-release-prs`. |
+| [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml) | `auto-merge.yml` | Pin matches `ci.yml`; workflow-level `checks: read` (required for org `auto-merge.yml` **v0.1.15**+); `reviewer-environment: osloer-reviewer`; `RELEASE_APP_PRIVATE_KEY`, `vars.OSLOER_RELEASE_APP_ID` (`5745328` in this org); squash merge; `allow-dependabot` + `allow-release-prs`; `allow-human-prs: false`; schedule / `workflow_dispatch` only (no `pull_request`). |
 
 Domain-only jobs remain in-repo (for example `fleet-adoption-doc`, future `harness-approval`) per
 [ADR 0005](adr/0005-placement-template-vs-org-github.md).
