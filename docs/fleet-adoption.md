@@ -158,7 +158,8 @@ The `fleet-adoption-doc` job is listed in org `ci-passed` `needs`. Org `ci-passe
 treat its `skipped` result like `sonar-zero-open-issues` on `push`. On **`pull_request`**, run only when
 `ci-paths-scope` reports `workflows-changed`. On other events (for example **`push`**), run when
 `run-full-ci == 'true'` so the gate sees **`success`**; use `github.event.before` (or `merge_group.base_sha`) as
-`FLEET_ADOPTION_BASE_REF`. Docs-only CI (`run-full-ci == 'false'`) may skip the job via `isDocsOnlyCiScope`.
+`FLEET_ADOPTION_BASE_REF`. Scheduled runs use a `HEAD^` step when event payloads omit a before SHA. Docs-only CI
+(`run-full-ci == 'false'`) may skip the job via `isDocsOnlyCiScope`.
 
 ### Per-repo state and action items
 

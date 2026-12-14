@@ -130,9 +130,12 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version-file: .nvmrc }
+      - id: fleet-adoption-base
+        if: github.event_name == 'schedule'
+        run: echo "ref=$(git rev-parse HEAD^)" >> "$GITHUB_OUTPUT"
       - name: Require fleet-adoption.md when workflows change
         env:
-          FLEET_ADOPTION_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+          FLEET_ADOPTION_BASE_REF: ${{ steps.fleet-adoption-base.outputs.ref || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: node scripts/check-fleet-adoption-doc.ts
       - name: Verify consuming-org-reusables doc has no pin drift
         run: node scripts/check-consuming-org-reusables-doc.ts

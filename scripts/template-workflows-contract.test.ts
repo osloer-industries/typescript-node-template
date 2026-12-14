@@ -109,8 +109,9 @@ describe("template GitHub workflow callers", () => {
       /fleet-adoption-doc:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name != 'pull_request'[\s\S]*?run-full-ci == 'true'/u,
     );
     expect(ciYaml).toMatch(
-      /FLEET_ADOPTION_BASE_REF:\s*\$\{\{\s*github\.event\.pull_request\.base\.sha \|\| github\.event\.merge_group\.base_sha \|\| github\.event\.before\s*\}\}/u,
+      /FLEET_ADOPTION_BASE_REF:\s*\$\{\{\s*steps\.fleet-adoption-base\.outputs\.ref \|\| github\.event\.pull_request\.base\.sha \|\| github\.event\.merge_group\.base_sha \|\| github\.event\.before\s*\}\}/u,
     );
+    expect(ciYaml).toMatch(/id: fleet-adoption-base[\s\S]*?github\.event_name == 'schedule'/u);
   });
 
   it("calls org agent-files-guard and gates ci-passed on it", () => {
