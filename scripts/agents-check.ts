@@ -350,11 +350,9 @@ export function discoverGuidanceFiles(rootDir: string): string[] {
     files.add(nested);
   }
 
-  if (DOTDIR_GUIDANCE_GLOBS.length > 0) {
-    for (const pattern of DOTDIR_GUIDANCE_GLOBS) {
-      for (const match of expandDotdirGuidanceGlob(rootDir, pattern)) {
-        files.add(match);
-      }
+  for (const pattern of DOTDIR_GUIDANCE_GLOBS) {
+    for (const match of expandDotdirGuidanceGlob(rootDir, pattern)) {
+      files.add(match);
     }
   }
 

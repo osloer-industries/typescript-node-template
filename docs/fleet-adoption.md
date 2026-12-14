@@ -4,7 +4,7 @@ Deterministic map of [org reusable workflows](https://github.com/osloer-industri
 and template harness features across consuming repositories.
 
 **Verification date:** 2026-12-14 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
-`# v0.1.16` at `e708f01…` with `ci-paths-scope.yml`, org `agent-files-guard.yml`, scheduled `auto-merge.yml` +
+`# v0.1.16` at `e708f01…` with `ci-paths-scope.yml`, org `agent-files-guard.yml`, merge-queue `merge_group` / scoped Sonar jobs; scheduled `auto-merge.yml` +
 `reviewer-environment: osloer-reviewer` on release/auto-merge org callers — tag
 [`v0.1.16`](https://github.com/osloer-industries/.github/releases/tag/v0.1.16)).
 
@@ -101,7 +101,7 @@ matrix below.
 | sonarqube-cloud-node.yml | `# v0.1.16` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
 | sonarcloud-zero-issues.yml | `# v0.1.16` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
 | ci-passed.yml | `# v0.1.16` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| semantic-pull-request.yml | `# v0.1.16` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.11` | *none* |
+| semantic-pull-request.yml | `# v0.1.16` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.8` | *none* |
 | dependency-review.yml | `# v0.1.16` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
 | release-please.yml | `# v0.1.16` | *none* | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* |
 | auto-merge.yml | `# v0.1.16` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
