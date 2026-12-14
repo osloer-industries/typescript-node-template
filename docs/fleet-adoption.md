@@ -4,7 +4,7 @@ Deterministic map of [org reusable workflows](https://github.com/osloer-industri
 and template harness features across consuming repositories.
 
 **Verification date:** 2026-12-11 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
-`v0.1.15` with org `agent-files-guard.yml`; merge-queue `merge_group` / skipped `sonar-analyze` on queue commits).
+`v0.1.15` with `ci-paths-scope.yml`, org `agent-files-guard.yml`; merge-queue `merge_group` / scoped Sonar jobs).
 
 ## Reusable pin snapshot
 
@@ -30,7 +30,7 @@ and template harness features across consuming repositories.
 
 | Repository | Notes |
 | --- | --- |
-| typescript-node-template | Template reference; `ci.yml` `merge_group`; org `agent-files-guard.yml` in `ci-passed` `needs` ([#94](https://github.com/osloer-industries/typescript-node-template/issues/94)); thin callers (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml)); org CI stack ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#187](https://github.com/osloer-industries/typescript-node-template/pull/187)); journey install via `ci-npm-workspace.ts` ([#172](https://github.com/osloer-industries/typescript-node-template/pull/172)); weekly pin refresh opens PRs via [`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) ([#212](https://github.com/osloer-industries/typescript-node-template/pull/212)) |
+| typescript-node-template | Template reference; Actions minutes stack ([#170](https://github.com/osloer-industries/typescript-node-template/issues/170)): `ci-paths-scope.yml`, scoped PR CodeQL, org `ci-passed.yml`; `ci.yml` `merge_group`; org `agent-files-guard.yml` in `ci-passed` `needs` ([#94](https://github.com/osloer-industries/typescript-node-template/issues/94)); thin callers (including [`auto-merge.yml`](../.github/workflows/auto-merge.yml)); org CI stack ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#187](https://github.com/osloer-industries/typescript-node-template/pull/187)); journey install via `ci-npm-workspace.ts` ([#172](https://github.com/osloer-industries/typescript-node-template/pull/172)); weekly pin refresh opens PRs via [`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) ([#212](https://github.com/osloer-industries/typescript-node-template/pull/212)) |
 | lunch-money | Bun repo; `ci-paths-scope` + org stack on `main` |
 | lunch-money-de-invest-sync | Consolidated `ci.yml` on `main` |
 | vakt | Consolidated `ci.yml` on `main` |
