@@ -4,7 +4,7 @@ Deterministic map of [org reusable workflows](https://github.com/osloer-industri
 and template harness features across consuming repositories.
 
 **Verification date:** 2026-12-14 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
-`v0.1.15` with `ci-paths-scope.yml`, org `agent-files-guard.yml`; merge-queue `merge_group` / scoped Sonar jobs).
+`v0.1.15` (`accb4916…`) with `ci-paths-scope.yml`, org `agent-files-guard.yml`; merge-queue `merge_group` / scoped Sonar jobs).
 
 ## Reusable pin snapshot
 
@@ -14,7 +14,7 @@ and template harness features across consuming repositories.
 
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
-| typescript-node-template | `04a632900cfec5c54a6d1b92d0e20a3b15d9b1cd` (`# v0.1.14`) |
+| typescript-node-template | `accb4916d947045222d82f3c94126b187ccebca7` (`# v0.1.15`) |
 | lunch-money | *none* |
 | lunch-money-de-invest-sync | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | vakt | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
@@ -90,19 +90,19 @@ matrix below.
 
 | Org reusable | typescript-node-template | lunch-money | lunch-money-de-invest-sync | vakt | homeexchange-mcp | coast-fire-visualizer | markdown-link-check | osloer-industries/.github | expat-finance-hub |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| workflow-security.yml | `# v0.1.14` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| agent-files-guard.yml | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
-| codeql-javascript-typescript.yml | `# v0.1.14` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| node-npm-quality.yml | `# v0.1.14` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| mutation-changed.yml | `# v0.1.14` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
-| node-setup-smoke.yml | `# v0.1.14` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
-| sonarqube-cloud-node.yml | `# v0.1.14` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| sonarcloud-zero-issues.yml | `# v0.1.14` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| ci-passed.yml | `# v0.1.14` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| semantic-pull-request.yml | `# v0.1.14` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.8` | *none* |
-| dependency-review.yml | `# v0.1.14` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| release-please.yml | `# v0.1.14` | *none* | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| auto-merge.yml | `# v0.1.14` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
+| workflow-security.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| agent-files-guard.yml | `# v0.1.15` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
+| codeql-javascript-typescript.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| node-npm-quality.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| mutation-changed.yml | `# v0.1.15` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
+| node-setup-smoke.yml | `# v0.1.15` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
+| sonarqube-cloud-node.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
+| sonarcloud-zero-issues.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| ci-passed.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
+| semantic-pull-request.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.8` | *none* |
+| dependency-review.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| release-please.yml | `# v0.1.15` | *none* | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* |
+| auto-merge.yml | `# v0.1.15` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
 
 <!-- fleet-adoption:org-reusable-matrix:end -->
 
