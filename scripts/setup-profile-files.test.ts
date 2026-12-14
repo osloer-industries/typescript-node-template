@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { copyTemplateFixture } from "./copy-template-fixture.ts";
-import { applySetup, profiles, type SetupScenario } from "./setup-lib.ts";
+import { applySetup, profiles, writeProfileFiles, type SetupScenario } from "./setup-lib.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
@@ -18,6 +18,20 @@ function readWrittenProfileFiles(baseDir: string, scenario: SetupScenario): Reco
 }
 
 const setupScenarios: SetupScenario[] = ["cli", "mcp", "npm-package", "plugin"];
+
+describe("writeProfileFiles", () => {
+  it("creates parent directories for nested relative paths", () => {
+    const tempDir = mkdtempSync(join(tmpdir(), "write-profile-files-nested-"));
+    const nestedRelativePath = "src/modules/example/domain/example.ts";
+    const expectedContent = "export const example = 1;\n";
+    try {
+      writeProfileFiles(tempDir, { [nestedRelativePath]: expectedContent });
+      expect(readFileSync(join(tempDir, nestedRelativePath), "utf8")).toBe(expectedContent);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("setup profile generated files", () => {
   for (const scenario of setupScenarios) {
