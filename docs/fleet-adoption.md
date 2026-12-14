@@ -139,7 +139,9 @@ The org script `sonarcloud-zero-issues.ts` **exits with error unless `github.eve
    (scope the job or workflow so it does not run on `push`).
 2. **`ci-passed` tolerates `skipped` only for that zero-open job and only on non-`pull_request` events**
    (for example `push` to the default branch). On **`pull_request`**, a skipped, cancelled, or missing
-   zero-open job **fails** the gate. On **`push`**, no other upstream job's skip is tolerated.
+   zero-open job **fails** the gate. Workflow-only PRs may skip `sonar-analyze` and zero-open via
+   `skippedAllowedForWorkflowOnlySonarJobs`; that exemption does **not** apply on **`push`**, so template
+   `sonar-analyze` runs whenever `run-full-ci == 'true'` on non-`pull_request` / non-`merge_group` events.
 
 Implementation:
 

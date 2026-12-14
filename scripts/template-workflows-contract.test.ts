@@ -103,6 +103,38 @@ describe("template GitHub workflow callers", () => {
     );
   });
 
+  it("aligns ci-passed needs with org v0.1.15 skip rules on push, schedule, and merge_group", () => {
+    const ciYaml = readFileSync(new URL(CI_WORKFLOW, import.meta.url), "utf8");
+
+    expect(ciYaml).toMatch(
+      /sonar-analyze:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name != 'pull_request'[\s\S]*?product-code-changed == 'true'/u,
+    );
+
+    expect(ciYaml).toMatch(/agent-files-guard:[\s\S]*?uses: osloer-industries/u);
+    const agentGuardPattern = /agent-files-guard:[\s\S]*?(?=\n {2}quality:)/u;
+    const agentGuardExec = agentGuardPattern.exec(ciYaml);
+    const agentGuardBlock = agentGuardExec?.[0] ?? "";
+    expect(agentGuardBlock).not.toMatch(/\n {4}if:/u);
+
+    expect(ciYaml).toMatch(
+      /workflow-security:[\s\S]*?if:\s*\|[\s\S]*?workflows-changed == 'true'/u,
+    );
+
+    for (const jobId of ["quality", "mutation", "setup-smoke", "journey-e2e"]) {
+      expect(ciYaml).toMatch(
+        new RegExp(`${jobId}:[\\s\\S]*?if: needs\\.ci-paths-scope\\.outputs\\.run-full-ci == 'true'`, "u"),
+      );
+    }
+
+    expect(ciYaml).toMatch(
+      /codeql:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name != 'pull_request' \|\|[\s\S]*?run-codeql == 'true'/u,
+    );
+
+    expect(ciYaml).toMatch(
+      /fleet-adoption-doc:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name != 'pull_request'[\s\S]*?run-full-ci == 'true'/u,
+    );
+  });
+
   it("runs fleet-adoption-doc on push when full CI runs (ci-passed skip contract)", () => {
     const ciYaml = readFileSync(new URL(CI_WORKFLOW, import.meta.url), "utf8");
     expect(ciYaml).toMatch(
