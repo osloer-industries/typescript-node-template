@@ -4,7 +4,7 @@ Deterministic map of [org reusable workflows](https://github.com/osloer-industri
 and template harness features across consuming repositories.
 
 **Verification date:** 2026-12-14 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
-`v0.1.15` (`accb4916…`) with `ci-paths-scope.yml`, org `agent-files-guard.yml`; merge-queue `merge_group` / scoped Sonar jobs).
+`v0.1.15` with `ci-paths-scope.yml`, org `agent-files-guard.yml`; merge-queue `merge_group` / scoped Sonar jobs).
 
 ## Reusable pin snapshot
 
