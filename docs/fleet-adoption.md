@@ -3,8 +3,8 @@
 Deterministic map of [org reusable workflows](https://github.com/osloer-industries/.github/blob/main/docs/consuming-workflows.md)
 and template harness features across consuming repositories.
 
-**Verification date:** 2026-12-03 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
-`v0.1.13` merge-queue `merge_group` / skipped `sonar-analyze` on queue commits).
+**Verification date:** 2026-12-14 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
+`v0.1.13` merge-queue `merge_group` / skipped `sonar-analyze` on queue commits; `actions/setup-node` **v7.2.0** in `journey-e2e` and [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml)).
 
 ## Reusable pin snapshot
 
