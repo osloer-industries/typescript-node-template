@@ -91,7 +91,10 @@ jobs:
     if: |
       github.event_name != 'merge_group' &&
       needs.ci-paths-scope.outputs.run-full-ci == 'true' &&
-      needs.ci-paths-scope.outputs.product-code-changed == 'true'
+      (
+        github.event_name != 'pull_request' ||
+        needs.ci-paths-scope.outputs.product-code-changed == 'true'
+      )
     uses: osloer-industries/.github/.github/workflows/sonarqube-cloud-node.yml@e708f01df22d21d0a6acabf52d71c9ed5cfe6358 # v0.1.16
     with:
       coverage-npm-script: coverage:sonar
@@ -118,8 +121,8 @@ jobs:
     name: Fleet adoption table sync
     needs: ci-paths-scope
     if: |
-      github.event_name == 'pull_request' &&
-      needs.ci-paths-scope.outputs.workflows-changed == 'true'
+      (github.event_name == 'pull_request' && needs.ci-paths-scope.outputs.workflows-changed == 'true') ||
+      (github.event_name != 'pull_request' && needs.ci-paths-scope.outputs.run-full-ci == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -130,9 +133,12 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version-file: .nvmrc }
+      - id: fleet-adoption-base
+        if: github.event_name == 'schedule'
+        run: echo "ref=$(git rev-parse HEAD^)" >> "$GITHUB_OUTPUT"
       - name: Require fleet-adoption.md when workflows change
         env:
-          FLEET_ADOPTION_BASE_REF: ${{ github.event.pull_request.base.sha }}
+          FLEET_ADOPTION_BASE_REF: ${{ steps.fleet-adoption-base.outputs.ref || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: node scripts/check-fleet-adoption-doc.ts
       - name: Verify consuming-org-reusables doc has no pin drift
         run: node scripts/check-consuming-org-reusables-doc.ts
