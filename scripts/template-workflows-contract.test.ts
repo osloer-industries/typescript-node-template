@@ -92,6 +92,9 @@ describe("template GitHub workflow callers", () => {
     expect(autoMergeYaml).toMatch(/RELEASE_APP_PRIVATE_KEY/u);
     expect(autoMergeYaml).toMatch(/OSLOER_RELEASE_APP_ID/u);
     expect(autoMergeYaml).toMatch(/checks:\s*read/u);
+    expect(autoMergeYaml).toMatch(/cron:\s*"\*\/10 \* \* \* \*"/u);
+    expect(autoMergeYaml).toContain("workflow_dispatch:");
+    expect(autoMergeYaml).not.toContain("pull_request:");
   });
 
   it("keeps merge-queue caller contract on ci.yml", () => {
