@@ -109,8 +109,8 @@ use the full ladder below.
 **`npm run precommit`** (Lefthook after `npm run prepare`) runs Oxlint (including
 type-aware `typescript/require-await` / S7503), the suppression baseline, SonarJS ESLint (including
 `no-await-in-loop` / S9382), jscpd on `src/`, `scripts/`, `packages/`, docs, and
-workflows (**0%** jscpd threshold on Markdown, YAML, and shell; TypeScript and JavaScript duplication is owned by
-SonarCloud on pull requests), typecheck, and the full Vitest suite.
+workflows (**0%** jscpd threshold on TypeScript, JavaScript, Markdown, workflow YAML, and shell), typecheck, and the
+full Vitest suite.
 Run **`npm run precommit` before every push**. Never commit with `git commit --no-verify`, and
 never set `HUSKY=0`, `LEFTHOOK=0`, or `SKIP` to bypass hooks. Never suppress Sonar-style rules
 (no new `eslint-disable`, `NOSONAR`, baseline increases, or Sonar exclusions).
@@ -123,8 +123,8 @@ Run gates in this order when preparing a pull request:
 4. `npm run agents:check` (paths and npm scripts cited in agent guidance — [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md))
 5. `npm run lint:deps` (dependency-cruiser module graph — [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md))
 6. `npm run lint:sonarjs` (SonarJS via `eslint-plugin-sonarjs` — [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md))
-7. `npm run lint:dup` (jscpd on `src/`, `scripts/`, `packages/`, tests, docs, and workflows — [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md);
-   **0%** on Markdown, YAML, and shell; SonarCloud owns TS/JS duplication and zero-open-issues on pull requests)
+7. `npm run lint:dup` (jscpd — [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)); **0%** on TypeScript,
+   JavaScript, Markdown, workflow YAML, and shell; SonarCloud still runs zero-open-issues and other PR gates)
 8. `npm run lint:md` and `npm run lint:md-links` ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md))
 9. `npm run typecheck` (root TypeScript 7 plus `packages/eslint-sonarjs` TypeScript 6 — [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md))
 10. `npm run test` or `npm run test:coverage` (Vitest — [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md))
@@ -240,7 +240,8 @@ Pull requests that change `.github/workflows/**` or `.github/actions/**` without
 - Install reproducibly with `npm ci`. Use `npm install --save-exact` when a
   dependency intentionally changes, then commit `package-lock.json`.
 - Run `npm run precommit` before every push (Lefthook) and `npm run check` before submitting a change.
-  `precommit` includes jscpd at **0%** on Markdown, YAML, and shell (see **jscpd** in [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)).
+  `precommit` includes jscpd at **0%** on all five `.jscpd.json` formats (see **jscpd** in
+  [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)).
   `check` adds no-`CLAUDE.md`, `check:ts-only`, `agents:check`, `lint:deps`,
   markdown, coverage, production build, and knip (after build so `package.json` dist entries resolve). SonarCloud still
   runs on the pull request for
