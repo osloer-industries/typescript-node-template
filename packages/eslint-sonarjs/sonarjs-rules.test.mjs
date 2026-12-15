@@ -50,5 +50,6 @@ describe("eslint.config.mjs", () => {
     expect(tsBlock?.rules).toEqual(expectedRules);
     expect(jsBlock?.rules).toEqual(expectedRules);
     expect(tsBlock?.rules?.["no-await-in-loop"]).toBe("error");
+    expect(tsBlock?.files).toEqual(["src/**/*.ts", "scripts/**/*.ts", "scripts/**/*.mts"]);
   });
 });
