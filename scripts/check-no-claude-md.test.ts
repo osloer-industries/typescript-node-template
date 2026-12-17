@@ -54,6 +54,7 @@ function createNoClaudeFixture(prefix: string): string {
 function mkdirScriptsAndCopyCheck(tempDir: string): void {
   mkdirSync(join(tempDir, "scripts"), { recursive: true });
   cpSync(checkNoClaudeMdRepoPath, join(tempDir, checkNoClaudeMdRelativePath));
+  cpSync(join(repoRoot, "scripts/git-cli-errors.ts"), join(tempDir, "scripts/git-cli-errors.ts"));
 }
 
 describe("findForbiddenTrackedInstructionFiles", () => {
