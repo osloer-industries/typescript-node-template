@@ -25,6 +25,23 @@ const emptyMjsExport = "export {};\n";
 const shrinkOnlyOkPattern = /shrink-only OK/;
 const staleAllowlistPattern = /Stale allowlist entries \(path missing on disk\)/;
 
+function readAllowlistPaths(tempDir: string): string[] {
+  const parsed: unknown = JSON.parse(readFileSync(join(tempDir, allowlistRelativePath), utf8));
+  const allowPaths =
+    typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "paths") : undefined;
+  if (!Array.isArray(allowPaths)) {
+    throw new Error("expected allowlist paths array");
+  }
+  const paths: string[] = [];
+  for (const entry of allowPaths) {
+    if (typeof entry !== "string") {
+      throw new Error("expected string paths in allowlist");
+    }
+    paths.push(entry);
+  }
+  return paths;
+}
+
 function execCheckTsOnlyFromTemp(
   cwd: string,
   args: readonly string[] = nodeArgs,
@@ -51,6 +68,7 @@ function copyGateScripts(tempDir: string): void {
   for (const relative of [
     checkTsOnlyRelativePath,
     shrinkOnlyRelativePath,
+    "scripts/git-cli-errors.ts",
     "scripts/list-untyped-js-on-disk.mjs",
     "scripts/exec-error-text.ts",
   ]) {
@@ -173,10 +191,7 @@ describe("runCheckTsOnlyCli", () => {
       runCheckTsOnlyCli(moduleUrl, ["--write-allowlist"]);
       stdout.mockRestore();
       expect(output).toMatch(/Wrote JS allowlist/);
-      const parsed: unknown = JSON.parse(readFileSync(join(tempDir, allowlistRelativePath), utf8));
-      const allowPaths =
-        isRecord(parsed) ? parsed.paths : undefined;
-      expect(allowPaths).toEqual([sampleMjsPath]);
+      expect(readAllowlistPaths(tempDir)).toEqual([sampleMjsPath]);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -294,10 +309,7 @@ describe("check-ts-only CLI", () => {
         cwd: tempDir,
         encoding: utf8,
       });
-      const parsed: unknown = JSON.parse(readFileSync(join(tempDir, allowlistRelativePath), utf8));
-      const allowPaths =
-        isRecord(parsed) ? parsed.paths : undefined;
-      expect(allowPaths).toEqual([sampleMjsPath]);
+      expect(readAllowlistPaths(tempDir)).toEqual([sampleMjsPath]);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

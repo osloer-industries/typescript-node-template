@@ -2,9 +2,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { listJsPathsOnDisk } from "./list-untyped-js-on-disk.mjs";
-import { execErrorAppendStreams } from "./exec-error-text.ts";
+import { isNotAGitRepositoryError } from "./git-cli-errors.ts";
 import { isRecord } from "./is-record.ts";
+import { listJsPathsOnDisk } from "./list-untyped-js-on-disk.mjs";
 import {
   assertAllowlistWriteShrinkOnly,
   assertTrackedPathsMatchAllowlist,
@@ -21,15 +21,6 @@ export interface JsAllowlist {
 
 function gitExecutable(): string {
   return process.env.TS_ONLY_GIT_PATH ?? "git";
-}
-
-function errorText(error: unknown): string {
-  if (!(error instanceof Error)) return "";
-  return execErrorAppendStreams(error, error.message);
-}
-
-function isNotAGitRepositoryError(error: unknown): boolean {
-  return errorText(error).includes("not a git repository");
 }
 
 export function listGitTrackedJsPaths(rootDir: string): string[] {

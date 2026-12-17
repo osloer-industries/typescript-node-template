@@ -6,7 +6,7 @@ const jscpdConfigRaw = readFileSync(new URL("../.jscpd.json", import.meta.url), 
 const lefthookYml = readFileSync(new URL("../lefthook.yml", import.meta.url), "utf8");
 
 describe(".jscpd.json contract", () => {
-  it("scopes jscpd to source, tests, docs, and workflows with Sonar-aligned threshold", () => {
+  it("scopes jscpd to source, tests, docs, and workflows with zero duplication threshold", () => {
     const parsed: unknown = JSON.parse(jscpdConfigRaw);
     if (!isRecord(parsed)) throw new Error("Invalid .jscpd.json");
     const format = parsed.format;
@@ -24,7 +24,7 @@ describe(".jscpd.json contract", () => {
         "README.md",
       ]),
     );
-    expect(parsed.threshold).toBe(3);
+    expect(parsed.threshold).toBe(0);
     expect(parsed.mode).toBe("strict");
     expect(parsed.minLines).toBe(8);
     expect(parsed.minTokens).toBe(70);

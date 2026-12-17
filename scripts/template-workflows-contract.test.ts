@@ -10,6 +10,7 @@ import {
 /** Thin caller workflows every repo scaffolded from the template should ship. */
 const CALLER_WORKFLOW_PATHS = TEMPLATE_CALLER_WORKFLOWS;
 const FLEET_ADOPTION_REFRESH_WORKFLOW = ".github/workflows/fleet-adoption-refresh.yml";
+const CI_WORKFLOW = "../.github/workflows/ci.yml";
 
 describe("template harness contracts", () => {
   it("keeps github-actions Dependabot cooldown to supported keys only", () => {
@@ -22,6 +23,10 @@ function readTemplateCallerWorkflows(): Array<{ relativePath: string; content: s
     relativePath,
     content: readFileSync(new URL(`../${relativePath}`, import.meta.url), "utf8"),
   }));
+}
+
+function readCiWorkflowYaml(): string {
+  return readFileSync(new URL(CI_WORKFLOW, import.meta.url), "utf8");
 }
 
 describe("template GitHub workflow callers", () => {
@@ -55,6 +60,20 @@ describe("template GitHub workflow callers", () => {
     expect(workflow).not.toMatch(/gh pr create[\s\S]*--json\s+number/u);
   });
 
+  it("uses ci-paths-scope and org ci-passed reusable in CI", () => {
+    const ciYaml = readFileSync(new URL(CI_WORKFLOW, import.meta.url), "utf8");
+    const pins = collectPinsFromYamlFiles([{ relativePath: ".github/workflows/ci.yml", content: ciYaml }]);
+    const uniform = assertUniformOrgReusablePin(pins);
+    expect(ciYaml).toContain(
+      `osloer-industries/.github/.github/workflows/ci-paths-scope.yml@${uniform.sha} # ${uniform.tag}`,
+    );
+    expect(ciYaml).toContain(
+      `osloer-industries/.github/.github/workflows/ci-passed.yml@${uniform.sha} # ${uniform.tag}`,
+    );
+    expect(ciYaml).toContain("run-codeql");
+    expect(ciYaml).toMatch(/needs-json:\s*\$\{\{\s*toJSON\(needs\)\s*\}\}/u);
+  });
+
   it("pins org auto-merge reusable with squash and release/Dependabot flags", () => {
     const autoMergeYaml = readFileSync(
       new URL("../.github/workflows/auto-merge.yml", import.meta.url),
@@ -72,21 +91,74 @@ describe("template GitHub workflow callers", () => {
     expect(autoMergeYaml).toMatch(/allow-release-prs:\s*true/u);
     expect(autoMergeYaml).toMatch(/RELEASE_APP_PRIVATE_KEY/u);
     expect(autoMergeYaml).toMatch(/OSLOER_RELEASE_APP_ID/u);
+    expect(autoMergeYaml).toMatch(/checks:\s*read/u);
   });
 
   it("keeps merge-queue caller contract on ci.yml", () => {
-    const ciYaml = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+    const ciYaml = readFileSync(new URL(CI_WORKFLOW, import.meta.url), "utf8");
     expect(ciYaml).toContain("merge_group:");
     expect(ciYaml).toContain("types: [checks_requested]");
 
-    const sonarAnalyzeIndex = ciYaml.indexOf("sonar-analyze:");
-    expect(sonarAnalyzeIndex).toBeGreaterThan(-1);
-    const sonarAnalyzeSection = ciYaml.slice(sonarAnalyzeIndex, sonarAnalyzeIndex + 180);
-    expect(sonarAnalyzeSection).toContain("if: github.event_name != 'merge_group'");
+    expect(ciYaml).toMatch(
+      /sonar-analyze:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name != 'merge_group'/u,
+    );
+    expect(ciYaml).toMatch(
+      /sonar-zero-open-issues:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name == 'pull_request'/u,
+    );
+  });
 
-    const sonarZeroIndex = ciYaml.indexOf("sonar-zero-open-issues:");
-    expect(sonarZeroIndex).toBeGreaterThan(-1);
-    const sonarZeroSection = ciYaml.slice(sonarZeroIndex, sonarZeroIndex + 180);
-    expect(sonarZeroSection).toContain("if: github.event_name == 'pull_request'");
+  it("aligns ci-passed needs with org v0.1.15 skip rules on push, schedule, and merge_group", () => {
+    const ciYaml = readCiWorkflowYaml();
+
+    expect(ciYaml).toMatch(
+      /sonar-analyze:[\s\S]*?\(\s*github\.event_name != 'pull_request' \|\|[\s\S]*?product-code-changed == 'true'\s*\)/u,
+    );
+
+    expect(ciYaml).toMatch(/agent-files-guard:[\s\S]*?uses: osloer-industries/u);
+    const agentGuardPattern = /agent-files-guard:[\s\S]*?(?=\n {2}quality:)/u;
+    const agentGuardExec = agentGuardPattern.exec(ciYaml);
+    const agentGuardBlock = agentGuardExec?.[0] ?? "";
+    expect(agentGuardBlock).not.toMatch(/\n {4}if:/u);
+
+    expect(ciYaml).toMatch(
+      /workflow-security:[\s\S]*?if:\s*\|[\s\S]*?workflows-changed == 'true'/u,
+    );
+
+    for (const jobId of ["quality", "mutation", "setup-smoke", "journey-e2e"]) {
+      expect(ciYaml).toMatch(
+        new RegExp(`${jobId}:[\\s\\S]*?if: needs\\.ci-paths-scope\\.outputs\\.run-full-ci == 'true'`, "u"),
+      );
+    }
+
+    expect(ciYaml).toMatch(
+      /codeql:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name != 'pull_request' \|\|[\s\S]*?run-codeql == 'true'/u,
+    );
+  });
+
+  it("runs fleet-adoption-doc on push when full CI runs (ci-passed skip contract)", () => {
+    const ciYaml = readCiWorkflowYaml();
+    expect(ciYaml).toMatch(
+      /fleet-adoption-doc:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name != 'pull_request'[\s\S]*?run-full-ci == 'true'/u,
+    );
+    expect(ciYaml).toMatch(
+      /FLEET_ADOPTION_BASE_REF:\s*\$\{\{\s*steps\.fleet-adoption-base\.outputs\.ref \|\| github\.event\.pull_request\.base\.sha \|\| github\.event\.merge_group\.base_sha \|\| github\.event\.before\s*\}\}/u,
+    );
+    expect(ciYaml).toMatch(/id: fleet-adoption-base[\s\S]*?github\.event_name == 'schedule'/u);
+  });
+
+  it("calls org agent-files-guard and gates ci-passed on it", () => {
+    const ciYaml = readFileSync(new URL(CI_WORKFLOW, import.meta.url), "utf8");
+    expect(ciYaml).toContain("agent-files-guard:");
+    expect(ciYaml).toContain(
+      "osloer-industries/.github/.github/workflows/agent-files-guard.yml@",
+    );
+
+    const ciPassedIndex = ciYaml.indexOf("ci-passed:");
+    expect(ciPassedIndex).toBeGreaterThan(-1);
+    const needsStart = ciYaml.indexOf("needs:", ciPassedIndex);
+    const needsEnd = ciYaml.indexOf("if: always()", ciPassedIndex);
+    expect(needsStart).toBeGreaterThan(-1);
+    expect(needsEnd).toBeGreaterThan(needsStart);
+    expect(ciYaml.slice(needsStart, needsEnd)).toContain("- agent-files-guard");
   });
 });

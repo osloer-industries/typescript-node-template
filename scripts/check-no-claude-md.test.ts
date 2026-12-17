@@ -41,6 +41,7 @@ function initGitRepo(directory: string): void {
     stdio: "pipe",
   });
   execFileSync(gitExecutable, ["config", "user.name", "Agent"], { cwd: directory, stdio: "pipe" });
+  execFileSync(gitExecutable, ["config", "commit.gpgsign", "false"], { cwd: directory, stdio: "pipe" });
 }
 
 function createNoClaudeFixture(prefix: string): string {
@@ -56,6 +57,7 @@ function mkdirScriptsAndCopyCheck(tempDir: string): void {
   mkdirSync(join(tempDir, "scripts"), { recursive: true });
   cpSync(checkNoClaudeMdRepoPath, join(tempDir, checkNoClaudeMdRelativePath));
   cpSync(join(repoRoot, "scripts", "exec-error-text.ts"), join(tempDir, "scripts", "exec-error-text.ts"));
+  cpSync(join(repoRoot, "scripts/git-cli-errors.ts"), join(tempDir, "scripts/git-cli-errors.ts"));
   copyIsRecordFixture(repoRoot, tempDir);
 }
 
