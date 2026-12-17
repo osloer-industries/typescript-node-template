@@ -156,12 +156,12 @@ Callers on pins **before `v0.1.3`** should keep zero-open **out** of `ci-passed`
 
 ### Fleet adoption doc job (`fleet-adoption-doc`)
 
-The `fleet-adoption-doc` job is listed in org `ci-passed` `needs`. Org `ci-passed-gate.ts` (**`v0.1.17`**) tolerates
-`fleet-adoption-doc: skipped` on **`pull_request`** when `workflows-changed` is false, and on **`push`** / **`schedule`** /
-**`merge_group`** when `run-full-ci` is false. On **`pull_request`**, run the job when `workflows-changed` is true.
-On other events (for example **`push`**), run when `run-full-ci == 'true'` so the gate sees **`success`** when the job
-runs; use `github.event.before` (or `merge_group.base_sha`) as `FLEET_ADOPTION_BASE_REF`. Scheduled runs use a `HEAD^`
-step when event payloads omit a before SHA.
+The `fleet-adoption-doc` job is listed in org `ci-passed` `needs`. Org `ci-passed-gate.ts` (**`v0.1.17`**) tolerates a
+skipped `fleet-adoption-doc` job on **`pull_request`** when `workflows-changed` is false, and on **`push`**,
+**`schedule`**, or **`merge_group`** when `run-full-ci` is false. On **`pull_request`**, run the job when
+`workflows-changed` is true. On other events (for example **`push`**), run when `run-full-ci == 'true'` so the gate
+sees **`success`** when the job runs; use `github.event.before` (or `merge_group.base_sha`) as
+`FLEET_ADOPTION_BASE_REF`. Scheduled runs use a `HEAD^` step when event payloads omit a before SHA.
 
 ### Per-repo state and action items
 
