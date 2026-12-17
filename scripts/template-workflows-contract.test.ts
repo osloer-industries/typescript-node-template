@@ -135,10 +135,10 @@ describe("template GitHub workflow callers", () => {
     );
   });
 
-  it("runs fleet-adoption-doc on push when full CI runs (ci-passed skip contract)", () => {
+  it("runs fleet-adoption-doc when full CI runs (ci-passed skip contract)", () => {
     const ciYaml = readCiWorkflowYaml();
     expect(ciYaml).toMatch(
-      /fleet-adoption-doc:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name != 'pull_request'[\s\S]*?run-full-ci == 'true'/u,
+      /fleet-adoption-doc:[\s\S]*?if: needs\.ci-paths-scope\.outputs\.run-full-ci == 'true'/u,
     );
     expect(ciYaml).toMatch(
       /FLEET_ADOPTION_BASE_REF:\s*\$\{\{\s*steps\.fleet-adoption-base\.outputs\.ref \|\| github\.event\.pull_request\.base\.sha \|\| github\.event\.merge_group\.base_sha \|\| github\.event\.before\s*\}\}/u,
