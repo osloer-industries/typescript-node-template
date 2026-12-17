@@ -12,4 +12,4 @@ jobs:
       actions: read
       pull-requests: read
       security-events: write
-    uses: osloer-industries/.github/.github/workflows/dependency-review.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
+    uses: osloer-industries/.github/.github/workflows/dependency-review.yml@e708f01df22d21d0a6acabf52d71c9ed5cfe6358 # v0.1.16

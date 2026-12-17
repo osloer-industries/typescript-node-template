@@ -14,10 +14,11 @@ concurrency:
 
 jobs:
   release-please:
-    uses: osloer-industries/.github/.github/workflows/release-please.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
+    uses: osloer-industries/.github/.github/workflows/release-please.yml@e708f01df22d21d0a6acabf52d71c9ed5cfe6358 # v0.1.16
     secrets:
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
     with:
       release-app-id: ${{ vars.OSLOER_RELEASE_APP_ID }}
       release-app-owner: osloer-industries
       release-app-repositories: typescript-node-template
+      reviewer-environment: osloer-reviewer
