@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,9 +16,22 @@ import {
   profiles,
   resolveSetupOptions,
 } from "./setup-lib.ts";
+import { isRecord } from "./is-record.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const packageJsonFileName = "package.json";
+const invalidPackageJsonMessage = "Invalid package.json";
+const invalidDevDependenciesMessage = "Invalid devDependencies";
+const invalidDependenciesMessage = "Invalid dependencies";
+const invalidScriptsMessage = "Invalid scripts";
+const invalidBinFieldMessage = "Invalid bin field";
+
+function expectRecord(value: unknown, message: string): Record<string, unknown> {
+  if (!isRecord(value)) {
+    throw new Error(message);
+  }
+  return value;
+}
 const jsAllowlistRelativePath = "quality/js-allowlist.json";
 const generatedMjsPath = "scripts/generated.mjs";
 const seedMjsPath = "scripts/seed.mjs";
@@ -29,8 +42,8 @@ function packageJsonPathIn(dir: string): string {
 
 function readPackageField(packageJsonPath: string, field: string): unknown {
   const parsed: unknown = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-  if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid package.json");
-  return Reflect.get(parsed, field);
+  if (!isRecord(parsed)) throw new Error(invalidPackageJsonMessage);
+  return parsed[field];
 }
 
 describe("parseArgs", () => {
@@ -157,6 +170,26 @@ describe("pickHarnessDevDependencies", () => {
 });
 
 describe("applySetup metadata", () => {
+  it("throws when package.json is not a JSON object", () => {
+    const tempDir = mkdtempSync(join(tmpdir(), "setup-invalid-pkg-"));
+    try {
+      writeFileSync(join(tempDir, packageJsonFileName), "null\n", "utf8");
+      expect(() =>
+        applySetup(
+          {
+            scenario: "plugin",
+            name: demoPluginName,
+            description: "Demo",
+            profile: profiles.plugin,
+          },
+          { runInstall: false, baseDir: tempDir },
+        ),
+      ).toThrow(new RegExp(invalidPackageJsonMessage));
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("prunes harness-only mutation guidance from AGENTS.md for consumer setup", () => {
     const tempDir = mkdtempSync(join(tmpdir(), "setup-agents-prune-"));
     try {
@@ -193,16 +226,18 @@ describe("applySetup metadata", () => {
       );
       expect(readPackageField(packageJsonPathIn(tempDir), "private")).toBe(true);
       expect(readPackageField(packageJsonPathIn(tempDir), "dependencies")).toBeUndefined();
-      const devDependencies = readPackageField(packageJsonPathIn(tempDir), "devDependencies");
-      if (typeof devDependencies !== "object" || devDependencies === null) {
-        throw new Error("Invalid devDependencies");
-      }
-      expect(Reflect.get(devDependencies, "knip")).toBeDefined();
-      expect(Reflect.get(devDependencies, "fast-check")).toBeUndefined();
-      expect(Reflect.get(devDependencies, "@fast-check/vitest")).toBeUndefined();
-      const scripts = readPackageField(join(tempDir, "package.json"), "scripts");
-      if (typeof scripts !== "object" || scripts === null) throw new Error("Invalid scripts");
-      expect(Reflect.get(scripts, "test:mutation")).toBeUndefined();
+      const devDependencies = expectRecord(
+        readPackageField(packageJsonPathIn(tempDir), "devDependencies"),
+        invalidDevDependenciesMessage,
+      );
+      expect(devDependencies.knip).toBeDefined();
+      expect(devDependencies["fast-check"]).toBeUndefined();
+      expect(devDependencies["@fast-check/vitest"]).toBeUndefined();
+      const scripts = expectRecord(
+        readPackageField(join(tempDir, packageJsonFileName), "scripts"),
+        invalidScriptsMessage,
+      );
+      expect(scripts["test:mutation"]).toBeUndefined();
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -221,16 +256,16 @@ describe("applySetup metadata", () => {
         },
         { runInstall: false, baseDir: tempDir },
       );
-      const devDependencies = readPackageField(packageJsonPathIn(tempDir), "devDependencies");
-      const dependencies = readPackageField(packageJsonPathIn(tempDir), "dependencies");
-      if (typeof devDependencies !== "object" || devDependencies === null) {
-        throw new Error("Invalid devDependencies");
-      }
-      if (typeof dependencies !== "object" || dependencies === null) {
-        throw new Error("Invalid dependencies");
-      }
-      expect(Reflect.get(dependencies, "@modelcontextprotocol/sdk")).toBeDefined();
-      expect(Reflect.get(devDependencies, "@modelcontextprotocol/sdk")).toBeUndefined();
+      const devDependencies = expectRecord(
+        readPackageField(packageJsonPathIn(tempDir), "devDependencies"),
+        invalidDevDependenciesMessage,
+      );
+      const dependencies = expectRecord(
+        readPackageField(packageJsonPathIn(tempDir), "dependencies"),
+        invalidDependenciesMessage,
+      );
+      expect(dependencies["@modelcontextprotocol/sdk"]).toBeDefined();
+      expect(devDependencies["@modelcontextprotocol/sdk"]).toBeUndefined();
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -247,8 +282,7 @@ describe("applySetup metadata", () => {
       );
       appendJsAllowlistPaths(tempDir, [generatedMjsPath, seedMjsPath]);
       const parsed: unknown = JSON.parse(readFileSync(join(tempDir, jsAllowlistRelativePath), "utf8"));
-      const paths =
-        typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "paths") : undefined;
+      const paths = isRecord(parsed) ? parsed.paths : undefined;
       expect(paths).toEqual([generatedMjsPath, seedMjsPath]);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
@@ -262,11 +296,45 @@ describe("applySetup metadata", () => {
       writeFileSync(join(tempDir, jsAllowlistRelativePath), '{"version":1}\n', "utf8");
       appendJsAllowlistPaths(tempDir, [generatedMjsPath]);
       const parsed: unknown = JSON.parse(readFileSync(join(tempDir, jsAllowlistRelativePath), "utf8"));
-      const paths =
-        typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "paths") : undefined;
+      const paths = isRecord(parsed) ? parsed.paths : undefined;
       expect(paths).toBeUndefined();
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("writes shared Result and AppError modules for convention scenarios", () => {
+    const withShared = mkdtempSync(join(tmpdir(), "setup-shared-conventions-"));
+    const pluginOnly = mkdtempSync(join(tmpdir(), "setup-plugin-no-shared-"));
+    try {
+      copyTemplateFixture(repoRoot, withShared);
+      applySetup(
+        {
+          scenario: "npm-package",
+          name: "demo-lib",
+          description: "Demo lib",
+          profile: profiles["npm-package"],
+        },
+        { runInstall: false, baseDir: withShared },
+      );
+      expect(readFileSync(join(withShared, "src/shared/errors.ts"), "utf8")).toContain("abstract class AppError");
+      expect(readFileSync(join(withShared, "src/shared/result.ts"), "utf8")).toContain("export const ok");
+
+      copyTemplateFixture(repoRoot, pluginOnly);
+      rmSync(join(pluginOnly, "src/shared"), { recursive: true, force: true });
+      applySetup(
+        {
+          scenario: "plugin",
+          name: "demo-plugin-2",
+          description: "Demo",
+          profile: profiles.plugin,
+        },
+        { runInstall: false, baseDir: pluginOnly },
+      );
+      expect(existsSync(join(pluginOnly, "src/shared/errors.ts"))).toBe(false);
+    } finally {
+      rmSync(withShared, { recursive: true, force: true });
+      rmSync(pluginOnly, { recursive: true, force: true });
     }
   });
 
@@ -283,9 +351,13 @@ describe("applySetup metadata", () => {
         },
         { runInstall: false, baseDir: tempDir }
       );
-      const scripts = readPackageField(packageJsonPathIn(tempDir), "scripts");
-      if (typeof scripts !== "object" || scripts === null) throw new Error("Invalid scripts");
-      expect(Reflect.get(scripts, "test:mcp")).toMatch(/scripts\/test-mcp\.mjs/);
+      const scripts = expectRecord(
+        readPackageField(packageJsonPathIn(tempDir), "scripts"),
+        invalidScriptsMessage,
+      );
+      const testMcpScript = scripts["test:mcp"];
+      expect(typeof testMcpScript).toBe("string");
+      expect(testMcpScript).toMatch(/scripts\/test-mcp\.mjs/);
       expect(readFileSync(join(tempDir, "scripts/test-mcp.mjs"), "utf8")).toContain(
         "runGeneratedTestMcpCli"
       );
@@ -311,12 +383,13 @@ describe("applySetup metadata", () => {
       );
       const packageJsonPath = packageJsonPathIn(tempDir);
       expect(readPackageField(packageJsonPath, "private")).toBe(false);
-      const bin = readPackageField(packageJsonPath, "bin");
-      if (typeof bin !== "object" || bin === null) throw new Error("Invalid bin field");
-      expect(Reflect.get(bin, "demo-cli")).toBe("./dist/index.js");
-      const dependencies = readPackageField(packageJsonPath, "dependencies");
-      if (typeof dependencies !== "object" || dependencies === null) throw new Error("Invalid dependencies");
-      expect(Reflect.get(dependencies, "zod")).toBeDefined();
+      const bin = expectRecord(readPackageField(packageJsonPath, "bin"), invalidBinFieldMessage);
+      expect(bin["demo-cli"]).toBe("./dist/index.js");
+      const dependencies = expectRecord(
+        readPackageField(packageJsonPath, "dependencies"),
+        invalidDependenciesMessage,
+      );
+      expect(dependencies.zod).toBeDefined();
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

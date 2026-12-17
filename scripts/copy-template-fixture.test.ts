@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +18,18 @@ describe("copyTemplateFixture", () => {
       expect(statSync(join(tempDir, "src/index.ts")).isFile()).toBe(true);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("throws when the repository tsconfig.json is not an object", () => {
+    const targetDir = mkdtempSync(join(tmpdir(), "copy-fixture-target-"));
+    const fakeRepo = mkdtempSync(join(tmpdir(), "copy-fixture-fake-repo-"));
+    try {
+      writeFileSync(join(fakeRepo, "tsconfig.json"), "null\n", "utf8");
+      expect(() => copyTemplateFixture(fakeRepo, targetDir)).toThrow(/Invalid tsconfig\.json/);
+    } finally {
+      rmSync(targetDir, { recursive: true, force: true });
+      rmSync(fakeRepo, { recursive: true, force: true });
     }
   });
 });
