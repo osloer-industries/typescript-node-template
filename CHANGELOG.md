@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.3](https://github.com/osloer-industries/typescript-node-template/compare/v0.7.2...v0.7.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ci:** align Quality with check, jscpd 0%, SonarJS .mts ([#226](https://github.com/osloer-industries/typescript-node-template/issues/226)) ([052765a](https://github.com/osloer-industries/typescript-node-template/commit/052765a1656c3ffee8e3bed0b85cf12233af1e6c))
+* **ci:** run fleet-adoption-doc on push for ci-passed gate ([#220](https://github.com/osloer-industries/typescript-node-template/issues/220)) ([7a00743](https://github.com/osloer-industries/typescript-node-template/commit/7a00743f86326c297ddb5618cd273830f0047f03))
+* **ci:** run sonar-analyze on push when full CI runs ([#223](https://github.com/osloer-industries/typescript-node-template/issues/223)) ([8f080c5](https://github.com/osloer-industries/typescript-node-template/commit/8f080c5e8d3cf28d74d6d61feb683cf41637997c))
+
 ## [0.7.2](https://github.com/osloer-industries/typescript-node-template/compare/v0.7.1...v0.7.2) (2026-12-11)
 
 
