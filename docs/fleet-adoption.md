@@ -14,7 +14,7 @@ and template harness features across consuming repositories.
 
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
-| typescript-node-template | `5b8f970df3298dbfb397aebb384b568a6a4d5b3f` (`# v0.1.17`) |
+| typescript-node-template | `4a87f11b8f048f6d0e97bcfeb1106bb238a57bca` (`# v0.1.17`) |
 | lunch-money | *none* |
 | lunch-money-de-invest-sync | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | vakt | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |

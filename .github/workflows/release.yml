@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   release-please:
-    uses: osloer-industries/.github/.github/workflows/release-please.yml@5b8f970df3298dbfb397aebb384b568a6a4d5b3f # v0.1.17
+    uses: osloer-industries/.github/.github/workflows/release-please.yml@4a87f11b8f048f6d0e97bcfeb1106bb238a57bca # v0.1.17
     secrets:
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
     with:
