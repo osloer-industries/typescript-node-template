@@ -25,12 +25,12 @@ scenario.
 
 ## Implementation
 
-- Reusable helper: `scripts/mcp-stdio-smoke.mjs` (`runMcpStdioSmoke`, `runProjectMcpSmokeEntry`).
-- Generated project files: `scripts/test-mcp.mjs` (calls `runGeneratedTestMcpCli`) and a
-  copy of `scripts/mcp-stdio-smoke.mjs`.
+- Reusable helper: `scripts/mcp-stdio-smoke.ts` (`runMcpStdioSmoke`, `runProjectMcpSmokeEntry`).
+- Generated project files: `scripts/test-mcp.ts` (calls `runGeneratedTestMcpCli`) and a
+  copy of `scripts/mcp-stdio-smoke.ts`.
 
 When you add or rename MCP tools, update the default smoke expectations in
-`scripts/mcp-stdio-smoke.mjs` and keep at least one credential-free `tools/call` in the
+`scripts/mcp-stdio-smoke.ts` and keep at least one credential-free `tools/call` in the
 smoke test when possible.
 
 ## Optional live / session checks

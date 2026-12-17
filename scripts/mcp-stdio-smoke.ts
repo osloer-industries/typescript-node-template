@@ -1,43 +1,30 @@
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-/**
- * @typedef {{
- *   serverPath: string,
- *   expectedTools: readonly string[],
- *   protocolVersion?: string,
- *   clientInfo?: { name: string, version: string },
- *   toolCall?: { name: string, arguments?: Record<string, unknown> },
- *   nodeExecutable?: string,
- *   cwd?: string,
- *   requestTimeoutMs?: number,
- * }} McpStdioSmokeOptions
- */
+export type McpStdioSmokeOptions = {
+  serverPath: string;
+  expectedTools: readonly string[];
+  protocolVersion?: string;
+  clientInfo?: { name: string; version: string };
+  toolCall?: { name: string; arguments?: Record<string, unknown> };
+  nodeExecutable?: string;
+  cwd?: string;
+  requestTimeoutMs?: number;
+};
 
-/**
- * @param {readonly string[]} expected
- * @param {readonly string[]} actual
- */
-export function findMissingTools(expected, actual) {
+export function findMissingTools(expected: readonly string[], actual: readonly string[]): string[] {
   const names = new Set(actual);
   return expected.filter((name) => !names.has(name));
 }
 
-/**
- * @param {readonly string[]} expected
- * @param {readonly string[]} actual
- */
-export function toolsListMatches(expected, actual) {
+export function toolsListMatches(expected: readonly string[], actual: readonly string[]): boolean {
   if (actual.length !== expected.length) return false;
   const missing = findMissingTools(expected, actual);
   return missing.length === 0;
 }
 
-/**
- * @param {unknown} result
- */
-export function toolNamesFromListResult(result) {
+export function toolNamesFromListResult(result: unknown): string[] {
   if (typeof result !== "object" || result === null) return [];
   const tools = Reflect.get(result, "tools");
   if (!Array.isArray(tools)) return [];
@@ -48,18 +35,12 @@ export function toolNamesFromListResult(result) {
   });
 }
 
-/**
- * @param {unknown} result
- */
-export function isToolCallError(result) {
+export function isToolCallError(result: unknown): boolean {
   if (typeof result !== "object" || result === null) return false;
   return Reflect.get(result, "isError") === true;
 }
 
-/**
- * @param {unknown} errorField JSON-RPC `error` field from a response.
- */
-export function jsonRpcErrorMessage(errorField) {
+export function jsonRpcErrorMessage(errorField: unknown): string {
   if (typeof errorField !== "object" || errorField === null) {
     return "unknown error";
   }
@@ -67,14 +48,19 @@ export function jsonRpcErrorMessage(errorField) {
   return typeof message === "string" ? message : "unknown error";
 }
 
-/**
- * @param {string} line
- * @param {Map<number, { resolve: (value: unknown) => void, reject: (error: Error) => void, timeout: NodeJS.Timeout }>} pending
- * @param {(message: string) => never} fail
- */
-function handleStdoutLine(line, pending, fail) {
+type PendingRequest = {
+  resolve: (value: unknown) => void;
+  reject: (error: Error) => void;
+  timeout: NodeJS.Timeout;
+};
+
+function handleStdoutLine(
+  line: string,
+  pending: Map<number, PendingRequest>,
+  fail: (message: string) => never,
+): void {
   if (!line) return;
-  let message;
+  let message: unknown;
   try {
     message = JSON.parse(line);
   } catch {
@@ -96,28 +82,17 @@ function handleStdoutLine(line, pending, fail) {
   }
 }
 
-/**
- * @param {import("node:child_process").ChildProcessWithoutNullStreams} server
- * @param {number} requestTimeoutMs
- */
-function createStdioClient(server, requestTimeoutMs) {
+function createStdioClient(server: ChildProcessWithoutNullStreams, requestTimeoutMs: number) {
   let nextId = 1;
   let buffer = "";
-  /** @type {Map<number, { resolve: (value: unknown) => void, reject: (error: Error) => void, timeout: NodeJS.Timeout }>} */
-  const pending = new Map();
+  const pending = new Map<number, PendingRequest>();
   let stderr = "";
 
-  /** @param {string} method
-   *  @param {Record<string, unknown> | undefined} [params]
-   */
-  function notify(method) {
+  function notify(method: string): void {
     server.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method })}\n`);
   }
 
-  /** @param {string} method
-   *  @param {Record<string, unknown> | undefined} params
-   */
-  function request(method, params) {
+  function request(method: string, params?: Record<string, unknown>): Promise<unknown> {
     const id = nextId++;
     const payload = JSON.stringify({ jsonrpc: "2.0", id, method, params });
     server.stdin.write(`${payload}\n`);
@@ -130,8 +105,7 @@ function createStdioClient(server, requestTimeoutMs) {
     });
   }
 
-  /** @param {string} message */
-  function abort(message) {
+  function abort(message: string): void {
     for (const waiting of pending.values()) {
       clearTimeout(waiting.timeout);
       waiting.reject(new Error(message));
@@ -140,22 +114,20 @@ function createStdioClient(server, requestTimeoutMs) {
     server.kill();
   }
 
-  /** @param {string} message */
-  function fail(message) {
+  function fail(message: string): never {
     abort(message);
     throw new Error(message);
   }
 
-  /** @param {number} exitCode */
-  function finish(exitCode) {
+  function finish(exitCode: number): number {
     server.kill();
     return exitCode;
   }
 
   server.stdout.setEncoding("utf8");
-  server.stdout.on("data", (chunk) => {
+  server.stdout.on("data", (chunk: string) => {
     buffer += chunk;
-    let newline;
+    let newline: number;
     while ((newline = buffer.indexOf("\n")) !== -1) {
       handleStdoutLine(buffer.slice(0, newline).trim(), pending, fail);
       buffer = buffer.slice(newline + 1);
@@ -163,9 +135,11 @@ function createStdioClient(server, requestTimeoutMs) {
   });
 
   server.stderr.setEncoding("utf8");
-  server.stderr.on("data", (chunk) => { stderr += chunk; });
-  server.on("error", (error) => fail(`Could not start the MCP server: ${error.message}`));
-  server.on("exit", (code) => {
+  server.stderr.on("data", (chunk: string) => {
+    stderr += chunk;
+  });
+  server.on("error", (error: Error) => fail(`Could not start the MCP server: ${error.message}`));
+  server.on("exit", (code: number | null) => {
     if (code !== null && pending.size > 0) {
       fail(`The MCP server exited unexpectedly.${stderr ? " Check its local configuration." : ""}`);
     }
@@ -174,11 +148,10 @@ function createStdioClient(server, requestTimeoutMs) {
   return { request, notify, abort, fail, finish };
 }
 
-/**
- * @param {ReturnType<typeof createStdioClient>} client
- * @param {McpStdioSmokeOptions} options
- */
-async function runSmokeSteps(client, options) {
+async function runSmokeSteps(
+  client: ReturnType<typeof createStdioClient>,
+  options: McpStdioSmokeOptions,
+): Promise<void> {
   const {
     expectedTools,
     protocolVersion = "2025-03-26",
@@ -214,10 +187,7 @@ async function runSmokeSteps(client, options) {
   }
 }
 
-/**
- * @param {McpStdioSmokeOptions} options
- */
-export async function runMcpStdioSmoke(options) {
+export async function runMcpStdioSmoke(options: McpStdioSmokeOptions): Promise<number> {
   const {
     serverPath,
     nodeExecutable = process.execPath,
@@ -246,32 +216,27 @@ export async function runMcpStdioSmoke(options) {
   }
 }
 
-/**
- * @param {string} metaUrl
- * @param {string | undefined} argvEntry
- */
-export function isScriptEntry(metaUrl, argvEntry) {
+export function isScriptEntry(metaUrl: string, argvEntry: string | undefined): boolean {
   return metaUrl === new URL(argvEntry ?? "", "file:").href;
 }
 
-/** Default MCP tools exercised by generated `scripts/test-mcp.mjs`. */
+/** Default MCP tools exercised by generated `scripts/test-mcp.ts`. */
 const defaultProjectMcpSmoke = {
   expectedTools: ["greet"],
   toolCall: { name: "greet", arguments: { name: "smoke" } },
+} as const;
+
+export type ProjectMcpSmokeEntryDeps = {
+  runSmoke?: typeof runMcpStdioSmoke;
 };
 
 /**
- * @typedef {{ runSmoke?: typeof runMcpStdioSmoke }} ProjectMcpSmokeEntryDeps
- */
-
-/**
  * Run the stdio smoke test for a generated MCP project (`dist/index.js` under `scriptDir/..`).
- *
- * @param {string} scriptDir Absolute path to the project's `scripts/` directory.
- * @param {ProjectMcpSmokeEntryDeps} [deps]
- * @returns {Promise<number>} Process exit code (0 success, 1 failure).
  */
-export async function runProjectMcpSmokeEntry(scriptDir, deps = {}) {
+export async function runProjectMcpSmokeEntry(
+  scriptDir: string,
+  deps: ProjectMcpSmokeEntryDeps = {},
+): Promise<number> {
   const runSmoke = deps.runSmoke ?? runMcpStdioSmoke;
   const root = resolve(scriptDir, "..");
   try {
@@ -292,15 +257,13 @@ export async function runProjectMcpSmokeEntry(scriptDir, deps = {}) {
   }
 }
 
-/**
- * Entry used by generated `scripts/test-mcp.mjs` (no branching in that file).
- *
- * @param {string} metaUrl
- * @param {string | undefined} argvEntry
- * @param {string} scriptDir
- * @param {ProjectMcpSmokeEntryDeps} [deps]
- */
-export async function runGeneratedTestMcpCli(metaUrl, argvEntry, scriptDir, deps = {}) {
+/** Entry used by generated `scripts/test-mcp.ts` (no branching in that file). */
+export async function runGeneratedTestMcpCli(
+  metaUrl: string,
+  argvEntry: string | undefined,
+  scriptDir: string,
+  deps: ProjectMcpSmokeEntryDeps = {},
+): Promise<void> {
   if (!isScriptEntry(metaUrl, argvEntry)) return;
   await runProjectMcpSmokeEntry(scriptDir, deps);
 }
