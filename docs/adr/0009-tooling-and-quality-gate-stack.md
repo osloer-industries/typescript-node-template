@@ -181,11 +181,12 @@ that workaround and the `@swc/core` devDependency were removed with the 7.1 beta
 
 <!-- devDependency: jscpd -->
 
-**Why chosen:** Local duplication detection with a **3%** `threshold` in `.jscpd.json` (aligned with
-SonarCloud duplicated-lines-on-new-code) on TypeScript, JavaScript, Markdown, workflow YAML, and shell (Bash)
-in `src/`, `scripts/`, `packages/`, tests, and docs ([#27](https://github.com/osloer-industries/typescript-node-template/pull/27),
-lunch-money [#22](https://github.com/osloer-industries/lunch-money/pull/22) motivation). Catches TS/JS copy-paste
-before commit and push; SonarCloud remains the PR gate and zero-open-issues owner.
+**Why chosen:** Local duplication detection with a **0%** `threshold` in `.jscpd.json` on TypeScript, JavaScript,
+Markdown, workflow YAML, and shell (Bash) in `src/`, `scripts/`, `packages/`, tests, and docs
+([#27](https://github.com/osloer-industries/typescript-node-template/pull/27),
+[#224](https://github.com/osloer-industries/typescript-node-template/issues/224)). Markdown, docs, workflow YAML, and
+shell must stay at 0% duplicated lines; SonarCloud remains the pull-request gate for TypeScript/JavaScript duplication
+metrics and zero-open-issues.
 
 **Alternatives considered:** Sonar duplication only (no local TS/JS jscpd); Markdown/workflow-only jscpd scope.
 
@@ -265,9 +266,9 @@ marker block.
 <!-- devDependency: lefthook -->
 
 **Why chosen:** Git hooks runner for **`npm run precommit`** on every commit (`lefthook.yml`, `npm run
-prepare`); that script includes jscpd on TypeScript, JavaScript, Markdown, workflow YAML, and shell (see
-**jscpd** above). CI **Quality** runs the same script so `--no-verify` commits still fail in Actions; CI uses
-`npm ci --ignore-scripts` so hooks are not installed in Actions
+prepare`); that script includes jscpd (see **jscpd** above). CI **Quality** runs **`npm run check`** so CI matches
+the local pre-merge ladder (issue [#224](https://github.com/osloer-industries/typescript-node-template/issues/224));
+CI uses `npm ci --ignore-scripts` so hooks are not installed in Actions
 ([#32](https://github.com/osloer-industries/typescript-node-template/pull/32), [#114](https://github.com/osloer-industries/typescript-node-template/pull/114)).
 
 **Alternatives considered:** Husky; no pre-commit hooks.

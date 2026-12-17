@@ -90,8 +90,9 @@ jobs:
     if: needs.ci-paths-scope.outputs.run-full-ci == 'true'
     uses: osloer-industries/.github/.github/workflows/node-npm-quality.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15
     with:
-      check-npm-script: precommit
+      check-npm-script: check
       fetch-depth: 0
+      timeout-minutes: 25
       pr-pre-check-script: scripts/check-guardrail-changes.ts
       npm-prefixes-json: '["packages/eslint-sonarjs"]'
 
