@@ -3,6 +3,8 @@ import { statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { isNotAGitRepositoryError } from "./git-cli-errors.ts";
+
 /** Vendor instruction paths that must not be tracked when AGENTS.md is canonical (ADR 0002). */
 export const FORBIDDEN_TRACKED_INSTRUCTION_FILES = ["CLAUDE.md", ".claude/CLAUDE.md"] as const;
 
@@ -42,18 +44,6 @@ export function listGitTrackedPaths(rootDir: string): string[] {
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
-}
-
-function errorText(error: unknown): string {
-  if (!(error instanceof Error)) return "";
-  let text = error.message;
-  const stderr = Reflect.get(error, "stderr");
-  if (typeof stderr === "string") text += stderr;
-  return text;
-}
-
-function isNotAGitRepositoryError(error: unknown): boolean {
-  return errorText(error).includes("not a git repository");
 }
 
 export function resolveClaudeInstructionViolations(rootDir: string): string[] {
