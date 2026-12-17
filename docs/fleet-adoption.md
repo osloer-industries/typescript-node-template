@@ -7,7 +7,9 @@ and template harness features across consuming repositories.
 `# v0.1.16` at `e708f01…` with `ci-paths-scope.yml`, org `agent-files-guard.yml`,
 merge-queue `merge_group` / scoped Sonar jobs; scheduled `auto-merge.yml` +
 `reviewer-environment: osloer-reviewer` on release/auto-merge org callers — tag
-[`v0.1.16`](https://github.com/osloer-industries/.github/releases/tag/v0.1.16)).
+[`v0.1.16`](https://github.com/osloer-industries/.github/releases/tag/v0.1.16);
+`actions/setup-node` **v7.2.0** in `journey-e2e` and
+[`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml)).
 
 ## Reusable pin snapshot
 
@@ -33,7 +35,7 @@ merge-queue `merge_group` / scoped Sonar jobs; scheduled `auto-merge.yml` +
 
 | Repository | Notes |
 | --- | --- |
-| typescript-node-template | Template reference; Actions minutes stack ([#170](https://github.com/osloer-industries/typescript-node-template/issues/170)): `ci-paths-scope.yml`, scoped PR CodeQL, org `ci-passed.yml`; `ci.yml` `merge_group`; org `agent-files-guard.yml` in `ci-passed` `needs` ([#94](https://github.com/osloer-industries/typescript-node-template/issues/94)); scheduled [`auto-merge.yml`](../.github/workflows/auto-merge.yml) + `reviewer-environment: osloer-reviewer` on release/auto-merge org callers ([#209](https://github.com/osloer-industries/typescript-node-template/pull/209), [#204](https://github.com/osloer-industries/typescript-node-template/issues/204)); [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) uses environment `osloer-reviewer`; org CI stack ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#187](https://github.com/osloer-industries/typescript-node-template/pull/187)); journey install via `ci-npm-workspace.ts` ([#172](https://github.com/osloer-industries/typescript-node-template/pull/172)); weekly pin refresh opens PRs via [`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) ([#212](https://github.com/osloer-industries/typescript-node-template/pull/212)) |
+| typescript-node-template | Template reference; Actions minutes stack ([#170](https://github.com/osloer-industries/typescript-node-template/issues/170)): `ci-paths-scope.yml`, scoped PR CodeQL, org `ci-passed.yml`; `ci.yml` `merge_group`; org `agent-files-guard.yml` in `ci-passed` `needs` ([#94](https://github.com/osloer-industries/typescript-node-template/issues/94)); scheduled [`auto-merge.yml`](../.github/workflows/auto-merge.yml) + `reviewer-environment: osloer-reviewer` on release/auto-merge org callers ([#209](https://github.com/osloer-industries/typescript-node-template/pull/209), [#204](https://github.com/osloer-industries/typescript-node-template/issues/204)); [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) uses environment `osloer-reviewer`; org CI stack ([#153](https://github.com/osloer-industries/typescript-node-template/pull/153), [#187](https://github.com/osloer-industries/typescript-node-template/pull/187)); journey install via `ci-npm-workspace.ts` ([#172](https://github.com/osloer-industries/typescript-node-template/pull/172)); weekly pin refresh opens PRs via [`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) ([#212](https://github.com/osloer-industries/typescript-node-template/pull/212)); `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (`# v7.2.0`) on in-repo workflow steps |
 | lunch-money | Bun repo; `ci-paths-scope` + org stack on `main` |
 | lunch-money-de-invest-sync | Consolidated `ci.yml` on `main` |
 | vakt | Consolidated `ci.yml` on `main` |
@@ -160,9 +162,10 @@ Callers on pins **before `v0.1.3`** should keep zero-open **out** of `ci-passed`
 ### Fleet adoption doc job (`fleet-adoption-doc`)
 
 The `fleet-adoption-doc` job is listed in org `ci-passed` `needs`. Org `ci-passed-gate.ts` (**`v0.1.15`**) does not
-treat its `skipped` result like `sonar-zero-open-issues` on `push`. On **`pull_request`**, run only when
-`ci-paths-scope` reports `workflows-changed`. On other events (for example **`push`**), run when
-`run-full-ci == 'true'` so the gate sees **`success`**; use `github.event.before` (or `merge_group.base_sha`) as
+treat its `skipped` result like `sonar-zero-open-issues` on `push`. Run when `ci-paths-scope` reports
+`run-full-ci == 'true'` (including on **`pull_request`**) so the gate sees **`success`** when the job is in
+`ci-passed` `needs`; `check-fleet-adoption-doc.ts` exits 0 when the PR did not touch workflow paths. On events
+without a pull request base (for example **`push`**), use `github.event.before` (or `merge_group.base_sha`) as
 `FLEET_ADOPTION_BASE_REF`. Scheduled runs use a `HEAD^` step when event payloads omit a before SHA. Docs-only CI
 (`run-full-ci == 'false'`) may skip the job via `isDocsOnlyCiScope`.
 

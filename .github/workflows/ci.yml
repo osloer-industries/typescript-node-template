@@ -68,7 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .nvmrc, cache: npm }
       - run: node scripts/ci-npm-workspace.ts --install-eslint-sonarjs
       - run: npm run test:e2e
@@ -121,9 +121,7 @@ jobs:
   fleet-adoption-doc:
     name: Fleet adoption table sync
     needs: ci-paths-scope
-    if: |
-      (github.event_name == 'pull_request' && needs.ci-paths-scope.outputs.workflows-changed == 'true') ||
-      (github.event_name != 'pull_request' && needs.ci-paths-scope.outputs.run-full-ci == 'true')
+    if: needs.ci-paths-scope.outputs.run-full-ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -132,7 +130,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, fetch-depth: 0 }
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version-file: .nvmrc }
       - id: fleet-adoption-base
         if: github.event_name == 'schedule'
