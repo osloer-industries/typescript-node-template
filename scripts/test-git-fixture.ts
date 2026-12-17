@@ -8,6 +8,7 @@ export function initGitRepo(tempDir: string, gitExecutable: string): void {
   execFileSync(gitExecutable, ["init"], { cwd: tempDir, stdio: "pipe" });
   execFileSync(gitExecutable, ["config", "user.email", "test@example.com"], { cwd: tempDir, stdio: "pipe" });
   execFileSync(gitExecutable, ["config", "user.name", "test"], { cwd: tempDir, stdio: "pipe" });
+  execFileSync(gitExecutable, ["config", "commit.gpgsign", "false"], { cwd: tempDir, stdio: "pipe" });
 }
 
 export function gitCommitPaths(
