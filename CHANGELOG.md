@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/osloer-industries/typescript-node-template/compare/v0.7.1...v0.7.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ci:** repair fleet adoption refresh workflow PR creation ([#212](https://github.com/osloer-industries/typescript-node-template/issues/212)) ([e75b5ea](https://github.com/osloer-industries/typescript-node-template/commit/e75b5ea5e9a5713eb387ad37a425794ebfb781fd))
+
 ## [0.7.1](https://github.com/osloer-industries/typescript-node-template/compare/v0.7.0...v0.7.1) (2026-12-07)
 
 
