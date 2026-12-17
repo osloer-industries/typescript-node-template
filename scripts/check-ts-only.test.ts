@@ -27,8 +27,7 @@ const staleAllowlistPattern = /Stale allowlist entries \(path missing on disk\)/
 
 function readAllowlistPaths(tempDir: string): string[] {
   const parsed: unknown = JSON.parse(readFileSync(join(tempDir, allowlistRelativePath), utf8));
-  const allowPaths =
-    typeof parsed === "object" && parsed !== null ? Reflect.get(parsed, "paths") : undefined;
+  const allowPaths = isRecord(parsed) ? parsed["paths"] : undefined;
   if (!Array.isArray(allowPaths)) {
     throw new Error("expected allowlist paths array");
   }

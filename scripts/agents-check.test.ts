@@ -1,13 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { copyIsRecordFixture } from "./copy-is-record-fixture.ts";
-import { execErrorAppendStreams } from "./exec-error-text.ts";
+import {
+  copyIsRecordFixture,
+  execErrorAppendStreams,
+  scriptTestRepoRoot,
+} from "./vitest-script-fixture.ts";
 
-const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const repoRoot = scriptTestRepoRoot;
 const AGENTS_CHECK_SCRIPT = "scripts/agents-check.ts";
 const AGENTS_CHECK_OK_MESSAGE = /Agent guidance, skills, and npm scripts OK/;
 const NPM_SCRIPT_KIND = "npm-script";

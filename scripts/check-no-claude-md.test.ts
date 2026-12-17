@@ -1,13 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { copyIsRecordFixture } from "./copy-is-record-fixture.ts";
-import { execErrorAppendStreams } from "./exec-error-text.ts";
+import {
+  copyIsRecordFixture,
+  execErrorAppendStreams,
+  scriptTestRepoRoot,
+} from "./vitest-script-fixture.ts";
 
-const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const repoRoot = scriptTestRepoRoot;
 const gitExecutable = process.env.NO_CLAUDE_GIT_PATH ?? "git";
 const checkNoClaudeMdRelativePath = "scripts/check-no-claude-md.ts";
 const nodeArgs = [checkNoClaudeMdRelativePath];
