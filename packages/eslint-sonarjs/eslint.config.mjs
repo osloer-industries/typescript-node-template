@@ -11,8 +11,8 @@ const repoRoot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const recommended = sonarjs.configs.recommended;
 const sonarRules = buildSonarjsFlatRules();
 
-const tsFiles = ["src/**/*.ts", "scripts/**/*.ts"];
-const jsFiles = ["packages/**/*.mjs"];
+const tsFiles = ["src/**/*.ts", "scripts/**/*.ts", "scripts/**/*.mts"];
+const jsFiles = ["scripts/**/*.mjs", "packages/**/*.mjs"];
 
 export default [
   {
@@ -27,7 +27,7 @@ export default [
     languageOptions: {
       parser: tsParser,
       parserOptions: {
-        projectService: true,
+        project: ["./tsconfig.eslint.json"],
         tsconfigRootDir: repoRoot,
       },
     },
