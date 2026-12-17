@@ -47,6 +47,14 @@ describe("template GitHub workflow callers", () => {
     }
   });
 
+  it("includes harness guardrail jobs and ci-passed aggregate in CI", () => {
+    const ciYaml = readCiWorkflowYaml();
+    expect(ciYaml).toContain("\n  guardrail-detect:\n");
+    expect(ciYaml).toContain("\n  harness-approval:\n");
+    expect(ciYaml).toContain("\n  ci-passed:\n");
+    expect(ciYaml).toMatch(/needs-json:\s*\$\{\{\s*toJSON\(needs\)\s*\}\}/u);
+  });
+
   it("never force-pushes in the fleet adoption refresh workflow", () => {
     const workflow = readFileSync(
       new URL(`../${FLEET_ADOPTION_REFRESH_WORKFLOW}`, import.meta.url),
@@ -95,7 +103,7 @@ describe("template GitHub workflow callers", () => {
   });
 
   it("keeps merge-queue caller contract on ci.yml", () => {
-    const ciYaml = readFileSync(new URL(CI_WORKFLOW, import.meta.url), "utf8");
+    const ciYaml = readCiWorkflowYaml();
     expect(ciYaml).toContain("merge_group:");
     expect(ciYaml).toContain("types: [checks_requested]");
 
@@ -135,10 +143,10 @@ describe("template GitHub workflow callers", () => {
     );
   });
 
-  it("runs fleet-adoption-doc on push when full CI runs (ci-passed skip contract)", () => {
+  it("runs fleet-adoption-doc when full CI runs (ci-passed skip contract)", () => {
     const ciYaml = readCiWorkflowYaml();
     expect(ciYaml).toMatch(
-      /fleet-adoption-doc:[\s\S]*?if:\s*\|[\s\S]*?github\.event_name != 'pull_request'[\s\S]*?run-full-ci == 'true'/u,
+      /fleet-adoption-doc:[\s\S]*?if: needs\.ci-paths-scope\.outputs\.run-full-ci == 'true'/u,
     );
     expect(ciYaml).toMatch(
       /FLEET_ADOPTION_BASE_REF:\s*\$\{\{\s*steps\.fleet-adoption-base\.outputs\.ref \|\| github\.event\.pull_request\.base\.sha \|\| github\.event\.merge_group\.base_sha \|\| github\.event\.before\s*\}\}/u,
@@ -161,4 +169,26 @@ describe("template GitHub workflow callers", () => {
     expect(needsEnd).toBeGreaterThan(needsStart);
     expect(ciYaml.slice(needsStart, needsEnd)).toContain("- agent-files-guard");
   });
+  it("enforces harness approval on pull requests only, so the merge queue never stalls", () => {
+    const ciYaml = readCiWorkflowYaml();
+    const detect = jobSection(ciYaml, "guardrail-detect");
+    expect(detect).toContain("id: guardrail\n        if: github.event_name == 'pull_request'");
+    expect(detect).toContain("id: guardrail-waive\n        if: github.event_name != 'pull_request'");
+
+    const approval = jobSection(ciYaml, "harness-approval");
+    expect(approval).toContain("if: always() && needs.guardrail-detect.result == 'success'");
+    expect(approval).toContain("&& 'harness-approval' || '' }}");
+    expect(approval).not.toContain("merge_group");
+
+    const gate = jobSection(ciYaml, "ci-passed");
+    expect(gate).toContain("- guardrail-detect");
+    expect(gate).toContain("- harness-approval");
+  });
 });
+
+function jobSection(workflowYaml: string, jobId: string): string {
+  const start = workflowYaml.indexOf(`\n  ${jobId}:\n`);
+  expect(start, `job ${jobId} missing`).toBeGreaterThan(-1);
+  const next = workflowYaml.slice(start + 1).search(/\n {2}[a-z][a-z0-9-]*:\n/);
+  return next === -1 ? workflowYaml.slice(start) : workflowYaml.slice(start, start + 1 + next);
+}
