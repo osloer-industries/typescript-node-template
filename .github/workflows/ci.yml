@@ -172,9 +172,7 @@ jobs:
   fleet-adoption-doc:
     name: Fleet adoption table sync
     needs: ci-paths-scope
-    if: |
-      (github.event_name == 'pull_request' && needs.ci-paths-scope.outputs.workflows-changed == 'true') ||
-      (github.event_name != 'pull_request' && needs.ci-paths-scope.outputs.run-full-ci == 'true')
+    if: needs.ci-paths-scope.outputs.run-full-ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

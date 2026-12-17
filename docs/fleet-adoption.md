@@ -158,9 +158,10 @@ Callers on pins **before `v0.1.3`** should keep zero-open **out** of `ci-passed`
 ### Fleet adoption doc job (`fleet-adoption-doc`)
 
 The `fleet-adoption-doc` job is listed in org `ci-passed` `needs`. Org `ci-passed-gate.ts` (**`v0.1.15`**) does not
-treat its `skipped` result like `sonar-zero-open-issues` on `push`. On **`pull_request`**, run only when
-`ci-paths-scope` reports `workflows-changed`. On other events (for example **`push`**), run when
-`run-full-ci == 'true'` so the gate sees **`success`**; use `github.event.before` (or `merge_group.base_sha`) as
+treat its `skipped` result like `sonar-zero-open-issues` on `push`. Run when `ci-paths-scope` reports
+`run-full-ci == 'true'` (including on **`pull_request`**) so the gate sees **`success`** when the job is in
+`ci-passed` `needs`; `check-fleet-adoption-doc.ts` exits 0 when the PR did not touch workflow paths. On events
+without a pull request base (for example **`push`**), use `github.event.before` (or `merge_group.base_sha`) as
 `FLEET_ADOPTION_BASE_REF`. Scheduled runs use a `HEAD^` step when event payloads omit a before SHA. Docs-only CI
 (`run-full-ci == 'false'`) may skip the job via `isDocsOnlyCiScope`.
 
