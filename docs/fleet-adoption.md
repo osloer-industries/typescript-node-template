@@ -15,14 +15,14 @@ and template harness features across consuming repositories.
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
 | typescript-node-template | `accb4916d947045222d82f3c94126b187ccebca7` (`# v0.1.15`) |
-| lunch-money | *none* |
-| lunch-money-de-invest-sync | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
+| lunch-money | `04a632900cfec5c54a6d1b92d0e20a3b15d9b1cd` (`# v0.1.14`) |
+| lunch-money-de-invest-sync | `04a632900cfec5c54a6d1b92d0e20a3b15d9b1cd` (`# v0.1.14`) |
 | vakt | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| homeexchange-mcp | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| coast-fire-visualizer | *none* |
+| homeexchange-mcp | `04a632900cfec5c54a6d1b92d0e20a3b15d9b1cd` (`# v0.1.14`) |
+| coast-fire-visualizer | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | markdown-link-check | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| osloer-industries/.github | `d8f690b3ee555b72426099f4755e0da2f74d745f` (`# v0.1.11`) |
-| expat-finance-hub | *none* |
+| osloer-industries/.github | `04a632900cfec5c54a6d1b92d0e20a3b15d9b1cd` (`# v0.1.14`) |
+| expat-finance-hub | `04a632900cfec5c54a6d1b92d0e20a3b15d9b1cd` (`# v0.1.14`) |
 
 <!-- fleet-adoption:pin-snapshot:end -->
 
@@ -90,18 +90,18 @@ matrix below.
 
 | Org reusable | typescript-node-template | lunch-money | lunch-money-de-invest-sync | vakt | homeexchange-mcp | coast-fire-visualizer | markdown-link-check | osloer-industries/.github | expat-finance-hub |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| workflow-security.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| workflow-security.yml | `# v0.1.15` | `# v0.1.14` | `# v0.1.14` | `# v0.1.13` | `# v0.1.14` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.14` |
 | agent-files-guard.yml | `# v0.1.15` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
-| codeql-javascript-typescript.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| node-npm-quality.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
+| codeql-javascript-typescript.yml | `# v0.1.15` | `# v0.1.14` | `# v0.1.14` | `# v0.1.13` | `# v0.1.14` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.14` |
+| node-npm-quality.yml | `# v0.1.15` | `# v0.1.14` | `# v0.1.14` | `# v0.1.13` | `# v0.1.14` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.14` |
 | mutation-changed.yml | `# v0.1.15` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
 | node-setup-smoke.yml | `# v0.1.15` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
-| sonarqube-cloud-node.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| sonarcloud-zero-issues.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| ci-passed.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| semantic-pull-request.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.8` | *none* |
-| dependency-review.yml | `# v0.1.15` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| release-please.yml | `# v0.1.15` | *none* | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* |
+| sonarqube-cloud-node.yml | `# v0.1.15` | *none* | `# v0.1.14` | `# v0.1.13` | `# v0.1.14` | `# v0.1.13` | *none* | *none* | `# v0.1.14` |
+| sonarcloud-zero-issues.yml | `# v0.1.15` | `# v0.1.14` | `# v0.1.14` | `# v0.1.13` | `# v0.1.14` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.14` |
+| ci-passed.yml | `# v0.1.15` | `# v0.1.14` | `# v0.1.14` | `# v0.1.13` | `# v0.1.14` | `# v0.1.13` | *none* | *none* | `# v0.1.14` |
+| semantic-pull-request.yml | `# v0.1.15` | `# v0.1.14` | `# v0.1.14` | `# v0.1.13` | `# v0.1.14` | `# v0.1.13` | `# v0.1.13` | `# v0.1.14` | `# v0.1.14` |
+| dependency-review.yml | `# v0.1.15` | `# v0.1.14` | `# v0.1.14` | `# v0.1.13` | `# v0.1.14` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.14` |
+| release-please.yml | `# v0.1.15` | *none* | `# v0.1.14` | *none* | `# v0.1.14` | `# v0.1.13` | *none* | *none* | `# v0.1.14` |
 | auto-merge.yml | `# v0.1.15` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
 
 <!-- fleet-adoption:org-reusable-matrix:end -->
@@ -157,9 +157,10 @@ Callers on pins **before `v0.1.3`** should keep zero-open **out** of `ci-passed`
 ### Fleet adoption doc job (`fleet-adoption-doc`)
 
 The `fleet-adoption-doc` job is listed in org `ci-passed` `needs`. Org `ci-passed-gate.ts` (**`v0.1.15`**) does not
-treat its `skipped` result like `sonar-zero-open-issues` on `push`. On **`pull_request`**, run only when
-`ci-paths-scope` reports `workflows-changed`. On other events (for example **`push`**), run when
-`run-full-ci == 'true'` so the gate sees **`success`**; use `github.event.before` (or `merge_group.base_sha`) as
+treat its `skipped` result like `sonar-zero-open-issues` on `push`. Run when `ci-paths-scope` reports
+`run-full-ci == 'true'` (including on **`pull_request`**) so the gate sees **`success`** when the job is in
+`ci-passed` `needs`; `check-fleet-adoption-doc.ts` exits 0 when the PR did not touch workflow paths. On events
+without a pull request base (for example **`push`**), use `github.event.before` (or `merge_group.base_sha`) as
 `FLEET_ADOPTION_BASE_REF`. Scheduled runs use a `HEAD^` step when event payloads omit a before SHA. Docs-only CI
 (`run-full-ci == 'false'`) may skip the job via `isDocsOnlyCiScope`.
 
