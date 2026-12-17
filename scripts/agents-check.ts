@@ -17,6 +17,28 @@ export const DOTDIR_GUIDANCE_GLOBS: readonly string[] = [".agents/skills/**/SKIL
 const NESTED_WALK_SKIP_DIRS = new Set(["node_modules", "dist", "coverage", "reusables-pm"]);
 const PLACEHOLDER_PATTERN = /[*{}[\]<>?]/u;
 
+interface DirectoryWalkOptions {
+  readonly shouldSkipDir?: (entry: string) => boolean;
+  readonly onFile: (relativePath: string, entry: string) => void;
+}
+
+function walkDirectoryTree(rootDir: string, relativeDir: string, options: DirectoryWalkOptions): void {
+  const absoluteDir = join(rootDir, relativeDir);
+  for (const entry of readdirSync(absoluteDir)) {
+    const relativePath = join(relativeDir, entry).replaceAll("\\", "/");
+    const absolutePath = join(rootDir, relativePath);
+    const stats = statSync(absolutePath);
+    if (stats.isDirectory()) {
+      if (options.shouldSkipDir?.(entry)) {
+        continue;
+      }
+      walkDirectoryTree(rootDir, relativePath, options);
+      continue;
+    }
+    options.onFile(relativePath, entry);
+  }
+}
+
 /** Scenario-generated paths not present in a fresh template clone (issue #134). */
 export const ALLOWLISTED_PATHS = [
   // Created by the mcp setup scenario via npm run setup.
@@ -283,54 +305,29 @@ export function expandDotdirGuidanceGlob(rootDir: string, pattern: string): stri
   }
 
   const matches: string[] = [];
-  const walk = (relativeDir: string): void => {
-    const absoluteDir = join(rootDir, relativeDir);
-    for (const entry of readdirSync(absoluteDir)) {
-      const relativePath = join(relativeDir, entry).replaceAll("\\", "/");
-      const absolutePath = join(rootDir, relativePath);
-      const stats = statSync(absolutePath);
-      if (stats.isDirectory()) {
-        walk(relativePath);
-        continue;
-      }
+  walkDirectoryTree(rootDir, prefix, {
+    onFile: (relativePath) => {
       if (
         relativePath.endsWith("/" + suffix) ||
         relativePath === prefix + "/" + suffix
       ) {
         matches.push(relativePath);
       }
-    }
-  };
-  walk(prefix);
+    },
+  });
   return matches;
 }
 
 function walkNestedAgentsMd(rootDir: string): string[] {
   const found: string[] = [];
-
-  const walk = (relativeDir: string): void => {
-    const absoluteDir = join(rootDir, relativeDir);
-    for (const entry of readdirSync(absoluteDir)) {
-      const relativePath = join(relativeDir, entry).replaceAll("\\", "/");
-      const absolutePath = join(rootDir, relativePath);
-      const stats = statSync(absolutePath);
-      if (stats.isDirectory()) {
-        if (NESTED_WALK_SKIP_DIRS.has(entry)) {
-          continue;
-        }
-        if (entry.startsWith(".")) {
-          continue;
-        }
-        walk(relativePath);
-        continue;
-      }
+  walkDirectoryTree(rootDir, ".", {
+    shouldSkipDir: (entry) => NESTED_WALK_SKIP_DIRS.has(entry) || entry.startsWith("."),
+    onFile: (relativePath, entry) => {
       if (entry === "AGENTS.md" && relativePath !== "AGENTS.md") {
         found.push(relativePath);
       }
-    }
-  };
-
-  walk(".");
+    },
+  });
   return found.toSorted((a, b) => a.localeCompare(b));
 }
 
@@ -350,11 +347,9 @@ export function discoverGuidanceFiles(rootDir: string): string[] {
     files.add(nested);
   }
 
-  if (DOTDIR_GUIDANCE_GLOBS.length > 0) {
-    for (const pattern of DOTDIR_GUIDANCE_GLOBS) {
-      for (const match of expandDotdirGuidanceGlob(rootDir, pattern)) {
-        files.add(match);
-      }
+  for (const pattern of DOTDIR_GUIDANCE_GLOBS) {
+    for (const match of expandDotdirGuidanceGlob(rootDir, pattern)) {
+      files.add(match);
     }
   }
 

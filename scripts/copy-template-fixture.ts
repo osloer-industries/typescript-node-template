@@ -78,6 +78,7 @@ const pathGroups: readonly (readonly string[])[] = [
     "quality/js-allowlist.json",
     "scripts/oxlint-plugin-osloer.ts",
     "scripts/check-no-claude-md.ts",
+    "scripts/git-cli-errors.ts",
     "scripts/agents-check.ts",
     "scripts/agents-check-patterns.ts",
     "scripts/check-guardrail-changes.ts",
@@ -109,7 +110,13 @@ function buildFixtureTsconfig(repoRoot: string): string {
   return `${JSON.stringify(
     {
       compilerOptions,
-      include: ["src/**/*.ts", "scripts/**/*.ts", "scripts/**/*.d.ts", "vitest.config.ts"],
+      include: [
+        "src/**/*.ts",
+        "scripts/**/*.ts",
+        "scripts/**/*.mts",
+        "scripts/**/*.d.ts",
+        "vitest.config.ts",
+      ],
       exclude: ["dist", "coverage", "node_modules"],
     },
     null,
@@ -119,6 +126,7 @@ function buildFixtureTsconfig(repoRoot: string): string {
 
 export function copyTemplateFixture(repoRoot: string, targetDir: string): void {
   writeFileSync(join(targetDir, "tsconfig.json"), buildFixtureTsconfig(repoRoot));
+  cpSync(join(repoRoot, "tsconfig.eslint.json"), join(targetDir, "tsconfig.eslint.json"));
   cpSync(
     join(repoRoot, "scripts/fixture-vitest.config.ts"),
     join(targetDir, "vitest.config.ts"),
