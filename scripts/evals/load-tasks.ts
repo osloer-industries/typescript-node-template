@@ -65,7 +65,7 @@ function readNonEmptyString(record: Record<string, unknown>, key: string, contex
 function readUnknownArray(record: Record<string, unknown>, key: string, context: string): unknown[] {
   const value = record[key];
   if (!Array.isArray(value)) {
-    throw new Error(`${context}: "${key}" must be an array`);
+    throw new TypeError(`${context}: "${key}" must be an array`);
   }
   return value;
 }
@@ -80,7 +80,7 @@ function readOptionalStringArray(
   }
   const value = record[key];
   if (!Array.isArray(value)) {
-    throw new Error(`${context}: "${key}" must be an array of strings when present`);
+    throw new TypeError(`${context}: "${key}" must be an array of strings when present`);
   }
   for (const entry of value) {
     if (typeof entry !== "string" || entry.length === 0) {
@@ -217,10 +217,10 @@ export async function loadTaskModules(taskDir: string): Promise<{
     const score = result["score"];
     const reasons = result["reasons"];
     if (typeof pass !== "boolean") {
-      throw new Error(`${taskDir}/grader.ts: grade().pass must be a boolean`);
+      throw new TypeError(`${taskDir}/grader.ts: grade().pass must be a boolean`);
     }
     if (typeof score !== "number" || Number.isNaN(score)) {
-      throw new Error(`${taskDir}/grader.ts: grade().score must be a number`);
+      throw new TypeError(`${taskDir}/grader.ts: grade().score must be a number`);
     }
     if (!Array.isArray(reasons) || !reasons.every((r) => typeof r === "string")) {
       throw new Error(`${taskDir}/grader.ts: grade().reasons must be string[]`);
