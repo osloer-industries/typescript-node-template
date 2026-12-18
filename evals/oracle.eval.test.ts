@@ -25,4 +25,15 @@ describe("eval oracle lane", () => {
       }
     }
   });
+
+  it("covers slugify-basic type guards", async () => {
+    const tasks = await loadAllTasks(repoRoot);
+    const slugifyTask = tasks.find((task) => task.definition.id === "slugify-basic");
+    if (slugifyTask === undefined) {
+      throw new Error("expected slugify-basic task");
+    }
+    expect(() => slugifyTask.oracle.solve(42)).toThrow(/string input/u);
+    expect(slugifyTask.grader.grade(42, "x").pass).toBe(false);
+    expect(slugifyTask.grader.grade("hello", 42).pass).toBe(false);
+  });
 });
