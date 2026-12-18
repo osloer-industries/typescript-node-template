@@ -61,6 +61,7 @@ describe("isGuardrailPath", () => {
     expect(isGuardrailPath("quality/js-allowlist.json")).toBe(true);
     expect(isGuardrailPath(".agents/skills/release/SKILL.md")).toBe(true);
     expect(isGuardrailPath(".agents/skills/release/extra.txt")).toBe(true);
+    expect(isGuardrailPath("evals/oracle.eval.test.ts")).toBe(true);
     expect(isGuardrailPath("src/index.ts")).toBe(false);
   });
 });

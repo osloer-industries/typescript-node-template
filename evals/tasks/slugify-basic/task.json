@@ -1,0 +1,7 @@
+{
+  "id": "slugify-basic",
+  "instruction": "Convert the input string into a lowercase URL slug: trim whitespace, replace spaces and underscores with single hyphens, and remove characters that are not ASCII letters, digits, or hyphens. Collapse consecutive hyphens.",
+  "input": "  Hello, World!  ",
+  "counterexamples": ["  Hello, World!  ", "Hello_World", "hello world", "HELLO-WORLD"],
+  "tags": ["string", "example"]
+}

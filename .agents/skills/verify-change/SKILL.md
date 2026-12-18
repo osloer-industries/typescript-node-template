@@ -11,7 +11,7 @@ commands to run and how to read failures.
 ## Fast lane (in the loop)
 
 1. Prefer **`npm run check:fast`**: Oxlint, suppression baseline, `check:ts-only`, `agents:check`,
-   `lint:deps`, typecheck, SonarJS, and `test:fast` (Vitest without setup integration installs).
+   `lint:deps`, typecheck, SonarJS, `test:fast` (Vitest without setup integration installs), and `test:evals`.
 2. If a gate fails, fix the **root cause** in the output — do not add lint suppressions, skip
    tests, or weaken thresholds (see **Enforced escape-hatch rules** in
    [AGENTS.md](../../../AGENTS.md)).
