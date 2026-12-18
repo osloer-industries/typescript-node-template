@@ -65,6 +65,9 @@ These rules apply to every agent (Cursor, Grok Bot, any other) working in this r
 | `docs/playwright-ci-dependencies.md` | Playwright browsers vs `npm ci --ignore-scripts` in CI. |
 | `docs/npm-overrides.md` | When and how to use npm `overrides` for transitive audit fixes. |
 | `docs/sonar-quality-gate.md` | SonarCloud patterns and local SonarJS ESLint enforcement ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
+| `docs/evals.md` | Oracle vs model eval lanes, task format, and Langfuse opt-in ([issue #137](https://github.com/osloer-industries/typescript-node-template/issues/137)). |
+| `evals/` | Deterministic eval tasks (`task.json`, `oracle.ts`, `grader.ts`); `npm run test:evals`. |
+| `scripts/evals/load-tasks.ts` | Discovers and validates eval tasks for the oracle lane. |
 | `knip.config.ts` | Unused files, exports, and dependencies ([ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
 | `.dependency-cruiser.ts` | Module graph rules for `npm run lint:deps` (TypeScript parser on TS 7.1; [ADR 0009](docs/adr/0009-tooling-and-quality-gate-stack.md)). |
 | `scripts/agents-check.ts` | Validates paths and `npm run` scripts cited in agent guidance (`npm run agents:check`). |
@@ -102,8 +105,8 @@ dependencies; when the fork publishes a new annotated tag, update the `#v…` re
 
 While iterating (including in-loop agent stop hooks — [docs/agent-guard-hooks.md](docs/agent-guard-hooks.md)),
 prefer **`npm run check:fast`**: Oxlint, suppression baseline, `agents:check`, `lint:deps`, typecheck, SonarJS, and
-unit tests
-(`test:fast` excludes `*.integration.test.ts` setup installs). CI and pre-merge verification still
+unit tests, and **`npm run test:evals`** (oracle-graded tasks under `evals/`)
+(`test:fast` excludes `*.integration.test.ts` setup installs and eval suites). CI and pre-merge verification still
 use the full ladder below.
 
 **`npm run precommit`** (Lefthook after `npm run prepare`) runs Oxlint (including
@@ -192,6 +195,7 @@ Pull requests that change `.github/workflows/**` or `.github/actions/**` without
 | New CLI flag or argv rule | CLI profile in `scripts/setup-lib.ts` | Profile tests + integration scenario `cli` |
 | New setup scenario | `scripts/setup-lib.ts`, README, SETUP docs | `scripts/setup.test.ts` unit + integration |
 | npm via child_process | `scripts/run-npm.ts` only | Do not add new `execFileSync("npm", …)` call sites |
+| New eval task | `evals/tasks/<id>/{task.json,oracle.ts,grader.ts}`, `evals/README.md` if format changes | `npm run test:evals`; keep tasks independent of `src/` ([docs/evals.md](docs/evals.md)) |
 
 ## Avoid repetition
 
