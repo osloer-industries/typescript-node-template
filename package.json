@@ -65,21 +65,21 @@
   },
   "devDependencies": {
     "@fast-check/vitest": "0.6.2",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@osloer-industries/markdown-link-check": "github:osloer-industries/markdown-link-check#v4.0.0-osloer.1",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
     "dependency-cruiser": "18.9.1",
-    "fast-check": "4.11.0",
-    "jscpd": "5.4.3",
-    "knip": "6.53.0",
-    "lefthook": "2.3.1",
+    "fast-check": "4.11.1",
+    "jscpd": "5.4.4",
+    "knip": "6.56.0",
+    "lefthook": "2.3.3",
     "markdownlint-cli2": "0.24.2",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
-    "typescript": "7.1.0-dev.20261202.1",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }
