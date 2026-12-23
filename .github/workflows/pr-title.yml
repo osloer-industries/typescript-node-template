@@ -13,6 +13,6 @@ concurrency:
 
 jobs:
   semantic-title:
-    uses: osloer-industries/.github/.github/workflows/semantic-pull-request.yml@e708f01df22d21d0a6acabf52d71c9ed5cfe6358 # v0.1.16
+    uses: osloer-industries/.github/.github/workflows/semantic-pull-request.yml@4a87f11b8f048f6d0e97bcfeb1106bb238a57bca # v0.1.17
     permissions:
       pull-requests: read
