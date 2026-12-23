@@ -11,6 +11,7 @@ This template already uses minimal examples for transitive dev-tooling gaps:
 "overrides": {
   "basic-ftp": "6.2.6",
   "css-what": "8.1.0",
+  "domutils": "4.1.0",
   "katex": "0.19.1",
   "minimatch": "11.0.10",
   "qs": "6.16.1",
@@ -24,6 +25,7 @@ Active root overrides and why (see `package.json`):
 | --- | --- | --- |
 | `basic-ftp` | `6.2.6` | Transitive via `markdown-link-check` / `proxy-agent` ([GHSA-5pm8-86m8-9m6r](https://github.com/advisories/GHSA-5pm8-86m8-9m6r)). |
 | `css-what` | `8.1.0` | Transitive via `cheerio-select` / `css-select` on the `markdown-link-check` → `cheerio` chain ([GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4)); parents still declare `^6.1.0` until upstream bumps. |
+| `domutils` | `4.1.0` | Transitive via `cheerio`, `cheerio-select`, `css-select`, and `htmlparser2` on the `markdown-link-check` → `markdown-link-extractor` → `html-link-extractor` → `cheerio` chain ([GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf), [GHSA-qx47-vpjg-465w](https://github.com/advisories/GHSA-qx47-vpjg-465w), [GHSA-pvqx-4ghw-x6gp](https://github.com/advisories/GHSA-pvqx-4ghw-x6gp)); parents still declare `^3.x` until upstream bumps. |
 | `qs` | `6.16.1` | `@stryker-mutator/core@10.1.1` pins `typed-rest-client@~2.3.0`, which resolves `qs@6.15.1`. |
 | `minimatch` | `11.0.10` | `@stryker-mutator/core@10.1.1` pins `minimatch@~10.2.4`; override lifts the tree above [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) and [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w). |
 | `katex` | `0.19.1` | `micromark-extension-math` via `markdownlint` ([GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7)). |
