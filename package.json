@@ -58,6 +58,7 @@
   "license": "MIT",
   "overrides": {
     "basic-ftp": "6.2.6",
+    "css-what": "8.1.0",
     "katex": "0.19.1",
     "minimatch": "11.0.10",
     "qs": "6.16.1",
