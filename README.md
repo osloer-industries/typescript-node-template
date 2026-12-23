@@ -110,8 +110,9 @@ request updates `CHANGELOG.md` and package versions, creates a `vX.Y.Z` tag, and
    **`OSLOER_RELEASE_APP_ID`** = **`5745328`** (see
    [docs/consuming-org-reusables.md](docs/consuming-org-reusables.md)). Do **not** store the PEM in repository,
    organization, or Dependabot secrets. Release Please and scheduled auto-merge share this app identity.
-2. Grant the osloer-reviewer app access to this repository. Auto-merge sweeps open pull requests on a schedule from
-   the default branch via the GitHub API (no Dependabot-specific secret).
+2. Grant the osloer-reviewer app access to this repository. Auto-merge sweeps open pull requests on a schedule
+   (`cron: "15 6,12,18 * * *"` — 06:15, 12:15, 18:15 UTC) from the default branch via the GitHub API (no
+   Dependabot-specific secret).
 3. Confirm GitHub Actions may create pull requests under **Settings > Actions > General**. Organization
    policy may manage this setting.
 4. Use Conventional Commit prefixes such as `feat:`, `fix:`, and `chore:`. Merge the Release Please pull
