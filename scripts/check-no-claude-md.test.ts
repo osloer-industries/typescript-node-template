@@ -1,11 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import {
+  copyIsRecordFixture,
+  execErrorAppendStreams,
+  scriptTestRepoRoot,
+} from "./vitest-script-fixture.ts";
 
-const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const repoRoot = scriptTestRepoRoot;
 const gitExecutable = process.env.NO_CLAUDE_GIT_PATH ?? "git";
 const checkNoClaudeMdRelativePath = "scripts/check-no-claude-md.ts";
 const nodeArgs = [checkNoClaudeMdRelativePath];
@@ -20,9 +25,9 @@ function execCheckNoClaudeMdFromTemp(cwd: string): { failed: boolean; stderr: st
     return { failed: false, stderr: "" };
   } catch (error) {
     let stderr = "";
-    if (error !== null && typeof error === "object" && "stderr" in error) {
-      const captured = Reflect.get(error, "stderr");
-      if (typeof captured === "string") stderr = captured;
+    if (error instanceof Error) {
+      const withStreams = execErrorAppendStreams(error, "");
+      stderr = withStreams;
     }
     return { failed: true, stderr };
   }
@@ -54,7 +59,9 @@ function createNoClaudeFixture(prefix: string): string {
 function mkdirScriptsAndCopyCheck(tempDir: string): void {
   mkdirSync(join(tempDir, "scripts"), { recursive: true });
   cpSync(checkNoClaudeMdRepoPath, join(tempDir, checkNoClaudeMdRelativePath));
+  cpSync(join(repoRoot, "scripts", "exec-error-text.ts"), join(tempDir, "scripts", "exec-error-text.ts"));
   cpSync(join(repoRoot, "scripts/git-cli-errors.ts"), join(tempDir, "scripts/git-cli-errors.ts"));
+  copyIsRecordFixture(repoRoot, tempDir);
 }
 
 describe("findForbiddenTrackedInstructionFiles", () => {
