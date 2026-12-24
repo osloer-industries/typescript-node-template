@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.8.0](https://github.com/osloer-industries/typescript-node-template/compare/v0.7.2...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* Result + Zod boundary conventions ([#210](https://github.com/osloer-industries/typescript-node-template/issues/210)) ([832e14e](https://github.com/osloer-industries/typescript-node-template/commit/832e14ef6a504664740e6ed3a6619578292d4d09))
+
+
+### Bug Fixes
+
+* **ci:** align Quality with check, jscpd 0%, SonarJS .mts ([#226](https://github.com/osloer-industries/typescript-node-template/issues/226)) ([052765a](https://github.com/osloer-industries/typescript-node-template/commit/052765a1656c3ffee8e3bed0b85cf12233af1e6c))
+* **ci:** org reusables v0.1.17 for fleet-adoption ci-passed and auto-merge ([#225](https://github.com/osloer-industries/typescript-node-template/issues/225)) ([ec260b0](https://github.com/osloer-industries/typescript-node-template/commit/ec260b01b45059df291436b46353d038c41247aa))
+* **ci:** run fleet-adoption-doc on push for ci-passed gate ([#220](https://github.com/osloer-industries/typescript-node-template/issues/220)) ([7a00743](https://github.com/osloer-industries/typescript-node-template/commit/7a00743f86326c297ddb5618cd273830f0047f03))
+* **ci:** run sonar-analyze on push when full CI runs ([#223](https://github.com/osloer-industries/typescript-node-template/issues/223)) ([8f080c5](https://github.com/osloer-industries/typescript-node-template/commit/8f080c5e8d3cf28d74d6d61feb683cf41637997c))
+* **deps:** override css-what to 8.1.0 for GHSA-4x64-245j-54h4 ([#231](https://github.com/osloer-industries/typescript-node-template/issues/231)) ([0982924](https://github.com/osloer-industries/typescript-node-template/commit/0982924b0ff63da4f203d27c3733be3dff2062ba))
+
 ## [0.7.2](https://github.com/osloer-industries/typescript-node-template/compare/v0.7.1...v0.7.2) (2026-12-11)
 
 
