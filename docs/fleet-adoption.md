@@ -21,14 +21,14 @@ merge-queue `merge_group` / scoped Sonar jobs; scheduled `auto-merge.yml` (`15 6
 
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
-| typescript-node-template | `36cc575b5e8d5b64d91b5d1bc7b3f7aead86c6ba` (`# v0.1.18`) |
+| typescript-node-template | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
 | lunch-money | *none* |
 | lunch-money-de-invest-sync | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | vakt | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | homeexchange-mcp | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | coast-fire-visualizer | *none* |
 | markdown-link-check | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| osloer-industries/.github | `36cc575b5e8d5b64d91b5d1bc7b3f7aead86c6ba` (`# v0.1.18`) |
+| osloer-industries/.github | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
 | expat-finance-hub | *none* |
 
 <!-- fleet-adoption:pin-snapshot:end -->
