@@ -1,45 +1,42 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { HOOK_EXIT_BLOCK, HOOK_EXIT_OK } from "./hook-contract.js";
+import {
+  captureStderrWrite,
+  captureStdoutWrite,
+  forceHookCliTty,
+  hookCliTtyDescriptor,
+  restoreHookCliTty,
+} from "./hook-cli-test-helpers.js";
 import { runBlockGuardrailEditsCli } from "./block-guardrail-edits.js";
 
 describe("runBlockGuardrailEditsCli", () => {
-  const ttyDescriptor = Object.getOwnPropertyDescriptor(process.stdin, "isTTY");
+  const ttyDescriptor = hookCliTtyDescriptor();
 
   afterEach(() => {
-    if (ttyDescriptor) {
-      Object.defineProperty(process.stdin, "isTTY", ttyDescriptor);
-    }
+    restoreHookCliTty(ttyDescriptor);
   });
 
   it("returns ok when no paths are supplied", async () => {
-    Object.defineProperty(process.stdin, "isTTY", { configurable: true, value: true });
+    forceHookCliTty();
     const code = await runBlockGuardrailEditsCli([]);
     expect(code).toBe(HOOK_EXIT_OK);
   });
 
   it("writes ok output for safe paths", async () => {
-    Object.defineProperty(process.stdin, "isTTY", { configurable: true, value: true });
-    let output = "";
-    const stdout = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
-      output += String(chunk);
-      return true;
-    });
+    forceHookCliTty();
+    const stdout = captureStdoutWrite();
     const code = await runBlockGuardrailEditsCli(["--paths", "src/index.ts"]);
-    stdout.mockRestore();
+    stdout.restore();
     expect(code).toBe(HOOK_EXIT_OK);
-    expect(output).toMatch(/No guardrail path edits/);
+    expect(stdout.output()).toMatch(/No guardrail path edits/);
   });
 
   it("writes block output for guardrail paths", async () => {
-    Object.defineProperty(process.stdin, "isTTY", { configurable: true, value: true });
-    let output = "";
-    const stderr = vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
-      output += String(chunk);
-      return true;
-    });
+    forceHookCliTty();
+    const stderr = captureStderrWrite();
     const code = await runBlockGuardrailEditsCli(["--paths", "AGENTS.md"]);
-    stderr.mockRestore();
+    stderr.restore();
     expect(code).toBe(HOOK_EXIT_BLOCK);
-    expect(output).toMatch(/Blocked agent edit/);
+    expect(stderr.output()).toMatch(/Blocked agent edit/);
   });
 });
