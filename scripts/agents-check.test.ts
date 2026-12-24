@@ -1,11 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import {
+  copyIsRecordFixture,
+  execErrorAppendStreams,
+  scriptTestRepoRoot,
+} from "./vitest-script-fixture.ts";
 
-const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const repoRoot = scriptTestRepoRoot;
 const AGENTS_CHECK_SCRIPT = "scripts/agents-check.ts";
 const AGENTS_CHECK_OK_MESSAGE = /Agent guidance, skills, and npm scripts OK/;
 const NPM_SCRIPT_KIND = "npm-script";
@@ -55,19 +60,10 @@ const CLEAN_FIXTURE_SRC = [
 ].join("\n");
 
 function readExecFailureOutput(error: unknown): string {
-  if (error === null || typeof error !== "object") {
+  if (!(error instanceof Error)) {
     return "";
   }
-  let combined = "";
-  const stdout = Reflect.get(error, "stdout");
-  const stderr = Reflect.get(error, "stderr");
-  if (typeof stdout === "string") {
-    combined += stdout;
-  }
-  if (typeof stderr === "string") {
-    combined += stderr;
-  }
-  return combined;
+  return execErrorAppendStreams(error, "");
 }
 
 async function loadModule() {
@@ -94,6 +90,7 @@ function copyAgentsCheckScript(destinationRoot: string): void {
   for (const fileName of ["agents-check.ts", "agents-check-patterns.ts"]) {
     cpSync(join(repoRoot, "scripts", fileName), join(scriptsDir, fileName));
   }
+  copyIsRecordFixture(repoRoot, destinationRoot);
 }
 
 describe("isPlaceholderToken", () => {
@@ -283,6 +280,20 @@ describe("discoverGuidanceFiles", () => {
       const files = discoverGuidanceFiles(tempDir);
       expect(files).toContain("packages/nested/AGENTS.md");
       expect(files).not.toContain("CONTRIBUTING.md");
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("skips nested AGENTS.md under org reusable checkouts", async () => {
+    const { discoverGuidanceFiles } = await loadModule();
+    const tempDir = mkdtempSync(join(tmpdir(), "agents-check-skip-reusables-"));
+    try {
+      mkdirSync(join(tempDir, "reusables"), { recursive: true });
+      writeFileSync(join(tempDir, "reusables/AGENTS.md"), "# org reusable\n", "utf8");
+      writeFileSync(join(tempDir, PACKAGE_JSON_RELATIVE), MINIMAL_PACKAGE_JSON, "utf8");
+      const files = discoverGuidanceFiles(tempDir);
+      expect(files).not.toContain("reusables/AGENTS.md");
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

@@ -2,6 +2,8 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { isRecord } from "../src/shared/is-record.ts";
+
 export type McpStdioSmokeOptions = {
   serverPath: string;
   expectedTools: readonly string[];
@@ -25,26 +27,26 @@ export function toolsListMatches(expected: readonly string[], actual: readonly s
 }
 
 export function toolNamesFromListResult(result: unknown): string[] {
-  if (typeof result !== "object" || result === null) return [];
-  const tools = Reflect.get(result, "tools");
+  if (!isRecord(result)) return [];
+  const tools = result.tools;
   if (!Array.isArray(tools)) return [];
-  return tools.flatMap((tool) => {
-    if (typeof tool !== "object" || tool === null) return [];
-    const name = Reflect.get(tool, "name");
+  return tools.flatMap((tool: unknown) => {
+    if (!isRecord(tool)) return [];
+    const name = tool.name;
     return typeof name === "string" ? [name] : [];
   });
 }
 
 export function isToolCallError(result: unknown): boolean {
-  if (typeof result !== "object" || result === null) return false;
-  return Reflect.get(result, "isError") === true;
+  if (!isRecord(result)) return false;
+  return result.isError === true;
 }
 
 export function jsonRpcErrorMessage(errorField: unknown): string {
-  if (typeof errorField !== "object" || errorField === null) {
+  if (!isRecord(errorField)) {
     return "unknown error";
   }
-  const message = Reflect.get(errorField, "message");
+  const message = errorField.message;
   return typeof message === "string" ? message : "unknown error";
 }
 
@@ -67,18 +69,18 @@ function handleStdoutLine(
     fail("The server returned an invalid MCP message.");
     return;
   }
-  if (typeof message !== "object" || message === null) return;
-  const id = Reflect.get(message, "id");
+  if (!isRecord(message)) return;
+  const id = message.id;
   if (typeof id !== "number") return;
   const waiting = pending.get(id);
   if (!waiting) return;
   clearTimeout(waiting.timeout);
   pending.delete(id);
-  const error = Reflect.get(message, "error");
-  if (error) {
+  const error = message.error;
+  if (error !== undefined) {
     waiting.reject(new Error(`MCP request failed: ${jsonRpcErrorMessage(error)}`));
   } else {
-    waiting.resolve(Reflect.get(message, "result"));
+    waiting.resolve(message.result);
   }
 }
 

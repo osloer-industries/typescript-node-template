@@ -113,7 +113,15 @@ export async function readHookInput(argv: readonly string[]): Promise<HookInput>
   }
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) {
-    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+    if (typeof chunk === "string") {
+      chunks.push(Buffer.from(chunk));
+      continue;
+    }
+    if (chunk instanceof Buffer) {
+      chunks.push(chunk);
+      continue;
+    }
+    throw new TypeError("Unexpected stdin chunk type");
   }
   const text = Buffer.concat(chunks).toString("utf8");
   if (text.trim().length > 0) {
