@@ -1,0 +1,74 @@
+# Tooling rationale: ADR 0009 (docs/adr/0009-tooling-and-quality-gate-stack.md); opt-in model eval lane (docs/evals.md).
+name: Evals model lane
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: evals-model-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  model-evals:
+    name: Langfuse model experiments
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Gate model eval lane
+        id: gate
+        env:
+          EVALS_MODEL_LANE: ${{ vars.EVALS_MODEL_LANE }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_LABEL: ${{ github.event.label.name }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$PR_LABEL" != "run-evals" ]; then
+            echo "::notice::Skipping model evals: pull_request labeled event without run-evals label."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVALS_MODEL_LANE" != "true" ]; then
+            echo "::notice::EVALS model lane is disabled. Set repository variable EVALS_MODEL_LANE=true and add Langfuse secrets to opt in (see docs/evals.md)."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$PR_HEAD_REPO" != "$REPOSITORY" ]; then
+            echo "::notice::Skipping model evals for fork pull requests."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.gate.outputs.enabled == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.gate.outputs.enabled == 'true'
+        run: npm ci --ignore-scripts
+
+      - name: Run Langfuse experiments
+        if: steps.gate.outputs.enabled == 'true'
+        uses: langfuse/experiment-action@c7c4efe432e37d4e3693a018de469233c0018de4 # v1.0.12
+        with:
+          langfuse_public_key: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          langfuse_secret_key: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          langfuse_base_url: ${{ vars.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com' }}
+          experiment_path: evals/experiments/
+          should_skip_sdk_installation: "true"

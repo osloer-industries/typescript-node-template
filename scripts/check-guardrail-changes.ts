@@ -28,6 +28,7 @@ export const GUARDRAIL_PATH_PREFIXES = [
   "scripts/oxlint-plugin-osloer.ts",
   "scripts/agent-hooks/",
   "packages/eslint-sonarjs/",
+  "evals/",
 ] as const;
 
 export function isGuardrailPath(changedPath: string): boolean {
