@@ -11,6 +11,7 @@ This template stays small: one library entrypoint, one setup CLI, and shared qua
 | --- | --- |
 | `src/index.ts` | Application or library entry after setup (default template greeting until `npm run setup`). |
 | `src/index.test.ts` | Unit tests colocated with the entry module. |
+| `src/shared/errors.ts`, `src/shared/result.ts` | Zero-dependency `AppError` and `Result` conventions ([ADR 0012](adr/0012-result-and-zod-boundary-conventions.md)); copied into mcp, cli, and npm-package setups. |
 | `scripts/setup.ts` | Thin CLI wrapper for project scaffolding. |
 | `scripts/setup-lib.ts` | Setup profiles, argument parsing, and file writes (testable core). |
 | `scripts/setup.test.ts` | Unit and integration tests for setup. |

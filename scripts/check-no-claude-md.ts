@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-
 import { isNotAGitRepositoryError } from "./git-cli-errors.ts";
 
 /** Vendor instruction paths that must not be tracked when AGENTS.md is canonical (ADR 0002). */

@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import { copyIsRecordFixture } from "./copy-is-record-fixture.ts";
+import { isRecord } from "./is-record.ts";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const countSuppressionsRelativePath = "scripts/count-suppressions.ts";
@@ -22,6 +24,7 @@ function createSuppressionFixtureTree(
   for (const relative of [countSuppressionsRelativePath, "scripts/shrink-only-ratchet.ts"]) {
     cpSync(join(repoRoot, relative), join(tempDir, relative));
   }
+  copyIsRecordFixture(repoRoot, tempDir);
   writeFileSync(
     join(tempDir, "scripts/suppression-baseline.json"),
     `${JSON.stringify({ version: 1, total: baselineTotal })}\n`,
@@ -201,10 +204,7 @@ describe("count-suppressions CLI", () => {
       const parsed: unknown = JSON.parse(
         readFileSync(join(tempDir, "scripts/suppression-baseline.json"), utf8),
       );
-      const total =
-        typeof parsed === "object" && parsed !== null
-          ? Reflect.get(parsed, "total")
-          : undefined;
+      const total = isRecord(parsed) ? parsed.total : undefined;
       expect(total).toBe(0);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
