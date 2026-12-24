@@ -377,16 +377,24 @@ describe("gate self-tests (dependency-cruiser graph)", () => {
   });
 });
 
-function initMinimalGuardrailRepo(): { tempDir: string; base: string; head: string } {
-  const git = process.env.GUARDRAIL_GIT_PATH ?? "/usr/bin/git";
-  const tempDir = mkdtempSync(join(tmpdir(), "gate-self-guardrail-"));
+function guardrailGitBinary(): string {
+  return process.env.GUARDRAIL_GIT_PATH ?? "/usr/bin/git";
+}
+
+function commitBaseReadme(tempDir: string, git: string): string {
   execFileSync(git, ["init"], { cwd: tempDir, stdio: "pipe" });
   execFileSync(git, ["config", "user.email", "gate-self@example.com"], { cwd: tempDir, stdio: "pipe" });
   execFileSync(git, ["config", "user.name", "gate-self"], { cwd: tempDir, stdio: "pipe" });
   writeFileSync(join(tempDir, "README.md"), "# base\n", "utf8");
   execFileSync(git, ["add", "README.md"], { cwd: tempDir, stdio: "pipe" });
   execFileSync(git, ["commit", "-m", "base"], { cwd: tempDir, stdio: "pipe" });
-  const base = execFileSync(git, ["rev-parse", "HEAD"], { cwd: tempDir, encoding: "utf8" }).trim();
+  return execFileSync(git, ["rev-parse", "HEAD"], { cwd: tempDir, encoding: "utf8" }).trim();
+}
+
+function initMinimalGuardrailRepo(): { tempDir: string; base: string; head: string } {
+  const git = guardrailGitBinary();
+  const tempDir = mkdtempSync(join(tmpdir(), "gate-self-guardrail-"));
+  const base = commitBaseReadme(tempDir, git);
   writeFileSync(join(tempDir, "AGENTS.md"), "# agents\n", "utf8");
   execFileSync(git, ["add", "AGENTS.md"], { cwd: tempDir, stdio: "pipe" });
   execFileSync(git, ["commit", "-m", "harness"], { cwd: tempDir, stdio: "pipe" });
@@ -430,16 +438,10 @@ describe("gate self-tests (guardrail detect)", () => {
   });
 
   it("passes for non-guardrail diffs", { timeout: 30_000 }, () => {
-    const git = process.env.GUARDRAIL_GIT_PATH ?? "/usr/bin/git";
+    const git = guardrailGitBinary();
     const tempDir = mkdtempSync(join(tmpdir(), "gate-self-guardrail-ok-"));
     try {
-      execFileSync(git, ["init"], { cwd: tempDir, stdio: "pipe" });
-      execFileSync(git, ["config", "user.email", "gate-self@example.com"], { cwd: tempDir, stdio: "pipe" });
-      execFileSync(git, ["config", "user.name", "gate-self"], { cwd: tempDir, stdio: "pipe" });
-      writeFileSync(join(tempDir, "README.md"), "# base\n", "utf8");
-      execFileSync(git, ["add", "README.md"], { cwd: tempDir, stdio: "pipe" });
-      execFileSync(git, ["commit", "-m", "base"], { cwd: tempDir, stdio: "pipe" });
-      const base = execFileSync(git, ["rev-parse", "HEAD"], { cwd: tempDir, encoding: "utf8" }).trim();
+      const base = commitBaseReadme(tempDir, git);
       mkdirSync(join(tempDir, "src"), { recursive: true });
       writeFileSync(join(tempDir, "src/index.ts"), "export {};\n", "utf8");
       execFileSync(git, ["add", "src/index.ts"], { cwd: tempDir, stdio: "pipe" });
