@@ -43,4 +43,5 @@ Task discovery and validation live in `scripts/evals/load-tasks.ts` (strict sche
 | Oracle | `npm run test:evals` in `check` / `check:fast` | Prove graders and reference solutions stay aligned. |
 | Model (opt-in) | `.github/workflows/evals-model.yml` when enabled | Langfuse experiments and traces; never gates merge by default. |
 
-See [docs/evals.md](../docs/evals.md) for the model lane opt-in recipe and security notes.
+Langfuse Cloud EU (`https://cloud.langfuse.com`) is the default `LANGFUSE_BASE_URL`; override with a repository variable
+when using another region. See [docs/evals.md](../docs/evals.md) for the model lane opt-in recipe and security notes.

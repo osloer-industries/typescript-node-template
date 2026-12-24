@@ -38,9 +38,16 @@ Workflow: [`.github/workflows/evals-model.yml`](../.github/workflows/evals-model
 | Weekly schedule | Scheduled regression signal |
 | `pull_request` labeled `run-evals` | Same-repo PRs only |
 
-**Gating:** set repository variable `EVALS_MODEL_LANE=true` and configure Langfuse secrets. When disabled or unset, the
-job still runs, emits a `::notice::` that the feature is off, and exits **0** (never `skipped`, so aggregate gates that
-treat skipped jobs as failure stay green).
+**Gating:** set repository variable `EVALS_MODEL_LANE=true` and configure Langfuse credentials:
+
+| Name | Where | Purpose |
+| --- | --- | --- |
+| `LANGFUSE_PUBLIC_KEY` | secret | Langfuse project public API key |
+| `LANGFUSE_SECRET_KEY` | secret | Langfuse project secret API key |
+| `LANGFUSE_BASE_URL` | variable (optional) | Langfuse API host; defaults to `https://cloud.langfuse.com` (Langfuse Cloud EU) in workflow and action |
+
+When disabled or unset, the job still runs, emits a `::notice::` that the feature is off, and exits **0** (never
+`skipped`, so aggregate gates that treat skipped jobs as failure stay green).
 
 The template ships **no** `evals/experiments/` tree and **no** Langfuse devDependencies — consumers opt in when they need
 traces.
@@ -53,8 +60,9 @@ traces.
 3. Add `evals/experiments/<name>.experiment.ts` exporting `experiment(context)` per
    [Langfuse CI docs](https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd). Reuse task graders as
    Langfuse evaluators so both lanes share scoring logic.
-4. Set `EVALS_MODEL_LANE=true` and repository secrets `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY`. Pass provider keys
-   (for example `ANTHROPIC_API_KEY`) only as step `env` on the experiment step.
+4. Set `EVALS_MODEL_LANE=true`, secrets `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`, and optionally variable
+   `LANGFUSE_BASE_URL` (omit to use Langfuse Cloud EU at `https://cloud.langfuse.com`). Pass provider keys (for example
+   `ANTHROPIC_API_KEY`) only as step `env` on the experiment step.
 5. Wire `evals-model.yml` into your required checks only if you explicitly want model regressions to block merge.
 
 ### Why Langfuse (and not Promptfoo)

@@ -82,12 +82,14 @@ function readOptionalStringArray(
   if (!Array.isArray(value)) {
     throw new TypeError(`${context}: "${key}" must be an array of strings when present`);
   }
+  const strings: string[] = [];
   for (const entry of value) {
     if (typeof entry !== "string" || entry.length === 0) {
       throw new Error(`${context}: "${key}" must contain only non-empty strings`);
     }
+    strings.push(entry);
   }
-  return value;
+  return strings;
 }
 
 function assertNoUnknownKeys(record: Record<string, unknown>, context: string): void {
