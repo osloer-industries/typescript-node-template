@@ -98,6 +98,17 @@ function initGateFixture(
   return tempDir;
 }
 
+function initShrunkDualMjsFixture(prefix: string): string {
+  const paths = [sampleMjsPath, scriptsBMjs];
+  const tempDir = initGateFixture(prefix, paths, [
+    { path: sampleMjsPath, content: emptyMjsExport },
+    { path: scriptsBMjs, content: emptyMjsExport },
+  ]);
+  execFileSync(gitExecutable, ["rm", scriptsBMjs], { cwd: tempDir, stdio: "pipe" });
+  execFileSync(gitExecutable, ["commit", "-m", "drop b"], { cwd: tempDir, stdio: "pipe" });
+  return tempDir;
+}
+
 function seedOnlyExtra(): { path: string; content: string }[] {
   return [{ path: seedMjsPath, content: emptyMjsExport }];
 }
@@ -171,14 +182,8 @@ describe("resolveJsPathsForGate", () => {
 describe("runCheckTsOnlyCli", () => {
   it("writes a shrunk allowlist in write mode", async () => {
     const { runCheckTsOnlyCli } = await loadModule();
-    const paths = [sampleMjsPath, scriptsBMjs];
-    const tempDir = initGateFixture("ts-only-cli-write-", paths, [
-      { path: sampleMjsPath, content: emptyMjsExport },
-      { path: scriptsBMjs, content: emptyMjsExport },
-    ]);
+    const tempDir = initShrunkDualMjsFixture("ts-only-cli-write-");
     try {
-      execFileSync(gitExecutable, ["rm", scriptsBMjs], { cwd: tempDir, stdio: "pipe" });
-      execFileSync(gitExecutable, ["commit", "-m", "drop b"], { cwd: tempDir, stdio: "pipe" });
       const moduleUrl = new URL(`file://${join(tempDir, checkTsOnlyRelativePath)}`).href;
       let output = "";
       const stdout = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
@@ -294,14 +299,8 @@ describe("check-ts-only CLI", () => {
   });
 
   it("writes a shrunk allowlist after conversion", { timeout: 30_000 }, () => {
-    const paths = [sampleMjsPath, scriptsBMjs];
-    const tempDir = initGateFixture("ts-only-write-", paths, [
-      { path: sampleMjsPath, content: emptyMjsExport },
-      { path: scriptsBMjs, content: emptyMjsExport },
-    ]);
+    const tempDir = initShrunkDualMjsFixture("ts-only-write-");
     try {
-      execFileSync(gitExecutable, ["rm", scriptsBMjs], { cwd: tempDir, stdio: "pipe" });
-      execFileSync(gitExecutable, ["commit", "-m", "drop b"], { cwd: tempDir, stdio: "pipe" });
       execFileSync(process.execPath, [...nodeArgs, "--write-allowlist"], {
         cwd: tempDir,
         encoding: utf8,
