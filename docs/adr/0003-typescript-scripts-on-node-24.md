@@ -1,3 +1,20 @@
+---
+adr: "0003"
+title: Repo scripts and CI helpers are TypeScript on Node 24
+status: accepted
+created: 2026-11-05
+updated: 2026-12-25
+changelog:
+  - date: 2026-11-05
+    summary: Accepted initial ADR scaffold.
+  - date: 2026-11-26
+    summary: Document erasableSyntaxOnly and TypeScript workspace scripts.
+  - date: 2026-12-03
+    summary: setup-lib and setup CLI on TypeScript Node 24.
+  - date: 2026-12-25
+    summary: Add YAML frontmatter (fleet ADR standard phase 1).
+---
+
 # ADR 0003: Repo scripts and CI helpers are TypeScript on Node 24
 
 ## Status

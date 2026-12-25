@@ -1,3 +1,18 @@
+---
+adr: "0006"
+title: Escape-hatch lint with shrink-only suppression baseline
+status: accepted
+created: 2026-11-05
+updated: 2026-12-25
+changelog:
+  - date: 2026-11-05
+    summary: Accepted initial ADR scaffold.
+  - date: 2026-11-15
+    summary: Blanket-block every type escape hatch (issue #121).
+  - date: 2026-12-25
+    summary: Add YAML frontmatter (fleet ADR standard phase 1).
+---
+
 # ADR 0006: Escape-hatch lint with shrink-only suppression baseline
 
 ## Status

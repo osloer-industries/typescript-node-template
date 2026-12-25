@@ -4,13 +4,23 @@ We document significant technical decisions as short ADRs in this folder.
 
 ## Format
 
-Each ADR is a markdown file named `NNNN-short-title.md` with:
+Copy [TEMPLATE.md](TEMPLATE.md) when authoring a new ADR. Each numbered file is
+`NNNN-short-title.md` with:
 
-- **Status** — proposed, accepted, deprecated, superseded
+- **YAML frontmatter** (required) — `adr`, `title`, `status`, `created`, `updated`, and a
+  `changelog` list (`date` + `summary` per entry). Put revision history in `changelog`; keep the
+  **Status** section to a single word in title case (`Proposed`, `Accepted`, `Deprecated`, or
+  `Superseded`) and match frontmatter `status` in lowercase.
+- **Status** — current lifecycle state
 - **Context** — what forced the decision
 - **Decision** — what we chose
 - **Consequences** — trade-offs and follow-ups
 - **Alternatives considered** — options we rejected and why
+
+When you change an ADR, add a changelog entry and set `updated` to that entry’s date.
+
+Markdown under `docs/adr/` uses [`.markdownlint.json`](.markdownlint.json) so YAML `title` and the
+document H1 do not trip `MD025`.
 
 ## Index
 
