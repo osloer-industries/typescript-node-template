@@ -1,0 +1,278 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`setup profile generated files > writes byte-identical output for cli 1`] = `
+{
+  "src/index.test.ts": "import { describe, expect, it, vi } from "vitest";
+import { formatGreeting, parseGreetingArgs, parseGreetingArgsResult, runCli, runEntry, shouldRunCli } from "./index.js";
+const sampleName = "Oslo";
+const helloSample = "Hello, Oslo!";
+const helloWorld = "Hello, world!";
+describe("formatGreeting", () => {
+  it("uses an argument", () => expect(formatGreeting([sampleName])).toBe(helloSample));
+  it("has a default", () => expect(formatGreeting([])).toBe(helloWorld));
+  it("falls back for whitespace", () => expect(formatGreeting(["   "])).toBe(helloWorld));
+});
+describe("parseGreetingArgs", () => {
+  it("trims a valid argument", () => expect(parseGreetingArgs(["  Oslo  "])).toBe(sampleName));
+  it("surfaces validation errors via Result", () => {
+    expect(parseGreetingArgsResult([""])).toMatchObject({
+      ok: false,
+      error: { kind: "GreetingArg", code: "CLI_GREETING_ARG_INVALID" },
+    });
+  });
+});
+describe("runCli", () => {
+  it("prints a greeting", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    runCli([sampleName]);
+    expect(log).toHaveBeenCalledWith(helloSample);
+    log.mockRestore();
+  });
+});
+describe("runEntry", () => {
+  it("detects direct execution", () => {
+    const distIndexUrl = "file:///srv/app/dist/index.js";
+    expect(shouldRunCli(distIndexUrl, distIndexUrl)).toBe(true);
+    expect(shouldRunCli(distIndexUrl, "/other/index.js")).toBe(false);
+  });
+  it("skips cli when not direct", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    runEntry(["Oslo"], "file:///a.js", "/b.js");
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+  it("runEntry invokes cli for a matching argv entry", () => {
+    const startCli = vi.fn<(args: readonly string[]) => void>();
+    runEntry(["Oslo"], "file:///srv/app/dist/index.js", "/srv/app/dist/index.js", startCli);
+    expect(startCli).toHaveBeenCalledWith(["Oslo"]);
+  });
+});
+",
+  "src/index.ts": "#!/usr/bin/env node
+import { z } from "zod";
+import { AppError } from "./shared/errors.js";
+import { err, ok, type Result } from "./shared/result.js";
+
+const firstArgSchema = z.string().trim().min(1).optional();
+
+export class GreetingArgError extends AppError<"GreetingArg"> {
+  readonly kind = "GreetingArg";
+  readonly code = "CLI_GREETING_ARG_INVALID";
+}
+
+export type ParseGreetingArgsError = GreetingArgError;
+
+export function parseGreetingArgsResult(args: readonly string[]): Result<string, ParseGreetingArgsError> {
+  const first = args[0];
+  if (first === undefined) return ok("world");
+  const parsed = firstArgSchema.safeParse(first);
+  if (!parsed.success) {
+    return err(new GreetingArgError("Greeting argument failed validation"));
+  }
+  if (parsed.data === undefined) return ok("world");
+  return ok(parsed.data);
+}
+
+export function parseGreetingArgs(args: readonly string[]): string {
+  const result = parseGreetingArgsResult(args);
+  if (!result.ok) {
+    return "world";
+  }
+  return result.value;
+}
+
+export function formatGreeting(args: readonly string[]): string { return \`Hello, \${parseGreetingArgs(args)}!\`; }
+export function runCli(argv: readonly string[]): void { console.log(formatGreeting(argv)); }
+export function shouldRunCli(metaUrl: string, argvEntry: string): boolean {
+  return metaUrl === new URL(argvEntry, "file:").href;
+}
+export function runEntry(
+  argv: readonly string[],
+  metaUrl: string,
+  argvEntry: string,
+  startCli: (args: readonly string[]) => void = runCli,
+): void {
+  if (shouldRunCli(metaUrl, argvEntry)) startCli(argv);
+}
+runEntry(process.argv.slice(2), import.meta.url, process.argv[1] ?? "");
+",
+}
+`;
+
+exports[`setup profile generated files > writes byte-identical output for mcp 1`] = `
+{
+  "src/index.test.ts": "import { describe, expect, it, vi } from "vitest";
+import * as fc from "fast-check";
+import { createGreetingResult, createServer, connectStdio, handleGreetTool, parseGreetName, parseGreetNameResult, runEntry, shouldRunMain } from "./index.js";
+const sampleGreetName = "Oslo";
+const helloSampleGreeting = "Hello, Oslo!";
+describe("MCP server", () => {
+  it("creates a server", () => expect(createServer()).toBeDefined());
+  it("formats responses", () => expect(createGreetingResult(sampleGreetName)).toEqual({ content: [{ type: "text", text: helloSampleGreeting }] }));
+  it("handles greet tool input", () => expect(handleGreetTool({ name: sampleGreetName })).toEqual(createGreetingResult(sampleGreetName)));
+  it("connectStdio calls connect", async () => {
+    const connect = vi.fn<(argument?: unknown) => Promise<void>>().mockResolvedValue(undefined);
+    await connectStdio({ connect });
+    expect(connect).toHaveBeenCalledOnce();
+  });
+  const distIndexUrl = "file:///srv/app/dist/index.js";
+  it("detects direct execution", () => {
+    expect(shouldRunMain(distIndexUrl, distIndexUrl)).toBe(true);
+    expect(shouldRunMain(distIndexUrl, "/other/index.js")).toBe(false);
+  });
+  it("runEntry skips main when not direct", async () => {
+    const startMain = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    await runEntry("file:///a.js", "/b.js", startMain);
+    expect(startMain).not.toHaveBeenCalled();
+  });
+  it("runEntry invokes main for a matching argv entry", async () => {
+    const startMain = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    await runEntry(distIndexUrl, distIndexUrl, startMain);
+    expect(startMain).toHaveBeenCalledOnce();
+  });
+  it("defaults greet name", () => expect(parseGreetName(undefined)).toBe("world"));
+  it("trims greet name", () => expect(parseGreetName("  Oslo  ")).toBe("Oslo"));
+  it("returns validation error for empty greet name", () => {
+    expect(parseGreetNameResult("   ")).toMatchObject({
+      ok: false,
+      error: { kind: "GreetValidation", code: "GREET_VALIDATION_FAILED" },
+    });
+  });
+  it("property-tests greet handler for non-empty trimmed names", () => {
+    fc.assert(
+      fc.property(fc.string().filter((value) => value.trim().length >= 1), (value) => {
+        const trimmed = value.trim();
+        expect(parseGreetName(value)).toBe(trimmed);
+        expect(handleGreetTool({ name: trimmed })).toEqual(createGreetingResult(trimmed));
+      }),
+    );
+  });
+});
+",
+  "src/index.ts": "import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import { AppError } from "./shared/errors.js";
+import { err, ok, type Result } from "./shared/result.js";
+
+export const greetNameSchema = z.string().trim().min(1).default("world");
+
+export class GreetValidationError extends AppError<"GreetValidation"> {
+  readonly kind = "GreetValidation";
+  readonly code = "GREET_VALIDATION_FAILED";
+}
+
+export type ParseGreetNameError = GreetValidationError;
+
+export function parseGreetNameResult(input: unknown): Result<string, ParseGreetNameError> {
+  const parsed = greetNameSchema.safeParse(input);
+  if (!parsed.success) {
+    return err(new GreetValidationError("Invalid greet name"));
+  }
+  return ok(parsed.data);
+}
+
+export function parseGreetName(input: unknown): string {
+  const result = parseGreetNameResult(input);
+  if (!result.ok) {
+    throw result.error;
+  }
+  return result.value;
+}
+
+export function createGreetingResult(name: string) { return { content: [{ type: "text" as const, text: \`Hello, \${name}!\` }] }; }
+export function handleGreetTool(input: { name: string }) { return createGreetingResult(input.name); }
+export function createServer(): McpServer {
+  const server = new McpServer({ name: "example-mcp-server", version: "0.1.0" });
+  server.registerTool(
+    "greet",
+    {
+      description: "Return a greeting",
+      inputSchema: { name: greetNameSchema },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    },
+    handleGreetTool,
+  );
+  return server;
+}
+export type StdioConnectable = { connect(transport: unknown): Promise<void> };
+export async function connectStdio(server: StdioConnectable): Promise<void> { await server.connect(new StdioServerTransport()); }
+export async function main(): Promise<void> { await connectStdio(createServer()); }
+export function shouldRunMain(metaUrl: string, argvEntry: string): boolean {
+  return metaUrl === new URL(argvEntry, "file:").href;
+}
+export async function runEntry(
+  metaUrl: string,
+  argvEntry: string,
+  startMain: () => Promise<void> = main,
+): Promise<void> {
+  if (shouldRunMain(metaUrl, argvEntry)) await startMain();
+}
+await runEntry(import.meta.url, process.argv[1] ?? "");
+",
+}
+`;
+
+exports[`setup profile generated files > writes byte-identical output for npm-package 1`] = `
+{
+  "src/index.test.ts": "import { describe, expect, it } from "vitest";
+import { slugify, slugifyResult } from "./index.js";
+describe("slugify", () => {
+  it("normalizes text", () => expect(slugify(" Hello, TypeScript! ")).toBe("hello-typescript"));
+  it("returns empty for symbols only", () => expect(slugify("!!!")).toBe(""));
+  it("handles unicode letters", () => expect(slugify("Cafe Ole")).toBe("cafe-ole"));
+  it("returns SlugInput for non-string input", () => {
+    expect(slugifyResult(42)).toMatchObject({
+      ok: false,
+      error: { kind: "SlugInput", code: "SLUG_INPUT_INVALID" },
+    });
+  });
+});
+",
+  "src/index.ts": "import { z } from "zod";
+import { AppError } from "./shared/errors.js";
+import { err, ok, type Result } from "./shared/result.js";
+
+const slugInputSchema = z.string();
+
+export class SlugInputError extends AppError<"SlugInput"> {
+  readonly kind = "SlugInput";
+  readonly code = "SLUG_INPUT_INVALID";
+}
+
+export type SlugifyError = SlugInputError;
+
+export function slugifyResult(value: unknown): Result<string, SlugifyError> {
+  const parsed = slugInputSchema.safeParse(value);
+  if (!parsed.success) {
+    return err(new SlugInputError("Slug input must be a string"));
+  }
+  const slug = parsed.data.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return ok(slug);
+}
+
+export function slugify(value: string): string {
+  const result = slugifyResult(value);
+  if (!result.ok) {
+    throw result.error;
+  }
+  return result.value;
+}
+",
+}
+`;
+
+exports[`setup profile generated files > writes byte-identical output for plugin 1`] = `
+{
+  "src/index.test.ts": "import { describe, expect, it, vi } from "vitest";
+import { createPlugin } from "./index.js";
+describe("createPlugin", () => { it("activates", () => { const log = vi.fn<(message: string) => void>(); const plugin = createPlugin("example"); plugin.activate({ log }); expect(log).toHaveBeenCalledWith("example activated"); }); });
+",
+  "src/index.ts": "export interface PluginContext { log(message: string): void; }
+export interface Plugin { name: string; activate(context: PluginContext): void; }
+export function createPlugin(name: string): Plugin {
+  return { name, activate(context) { context.log(\`\${name} activated\`); } };
+}
+",
+}
+`;

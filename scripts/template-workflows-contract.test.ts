@@ -110,7 +110,7 @@ describe("template GitHub workflow callers", () => {
     );
   });
 
-  it("aligns ci-passed needs with org v0.1.15 skip rules on push, schedule, and merge_group", () => {
+  it("aligns ci-passed needs with org ci-passed skip rules on push, schedule, and merge_group", () => {
     const ciYaml = readCiWorkflowYaml();
 
     expect(ciYaml).toMatch(
