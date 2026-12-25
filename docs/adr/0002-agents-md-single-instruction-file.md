@@ -1,3 +1,18 @@
+---
+adr: "0002"
+title: AGENTS.md is the single agent-instruction file
+status: accepted
+created: 2026-11-05
+updated: 2026-12-25
+changelog:
+  - date: 2026-11-05
+    summary: Accepted initial ADR scaffold.
+  - date: 2026-11-11
+    summary: Correct Claude Code memory rationale; enforce no CLAUDE.md in tree.
+  - date: 2026-12-25
+    summary: Add YAML frontmatter (fleet ADR standard phase 1).
+---
+
 # ADR 0002: AGENTS.md is the single agent-instruction file
 
 ## Status

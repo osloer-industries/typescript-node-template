@@ -1,3 +1,48 @@
+---
+adr: "0009"
+title: Tooling and quality-gate stack
+status: accepted
+created: 2026-11-05
+updated: 2026-12-25
+changelog:
+  - date: 2026-11-05
+    summary: Initial tooling and quality-gate stack ADR scaffold.
+  - date: 2026-11-10
+    summary: Document org workflow-security and CodeQL reusables.
+  - date: 2026-11-11
+    summary: MCP contract coverage and tool annotations.
+  - date: 2026-11-13
+    summary: Add knip unused-export detection.
+  - date: 2026-11-14
+    summary: SonarCloud zero-issues gate; fast-check; Stryker mutation tests.
+  - date: 2026-11-15
+    summary: Scope jscpd to Markdown, YAML, and shell.
+  - date: 2026-11-16
+    summary: SonarCloud CI scan with coverage; ci-passed aggregate; PR-only zero-issues.
+  - date: 2026-11-19
+    summary: SonarJS pre-commit gate aligned with CI.
+  - date: 2026-11-20
+    summary: agents:check gate and shared Agent Skills index.
+  - date: 2026-11-23
+    summary: Adopt full org workflow stack.
+  - date: 2026-11-24
+    summary: Dependabot github-actions cooldown keys.
+  - date: 2026-11-26
+    summary: dependency-cruiser graph gate on TypeScript 7.
+  - date: 2026-11-28
+    summary: jscpd pre-commit duplication gate.
+  - date: 2026-12-02
+    summary: Pin TypeScript 7.1 beta; dependency-cruiser TypeScript parser.
+  - date: 2026-12-03
+    summary: SonarJS package drops duplicate require-await rules.
+  - date: 2026-12-05
+    summary: Convert dependency-cruiser config to TypeScript.
+  - date: 2026-12-17
+    summary: Align Quality job with check, jscpd 0%, SonarJS .mts.
+  - date: 2026-12-25
+    summary: Add YAML frontmatter and standard Decision sections.
+---
+
 # ADR 0009: Tooling and quality-gate stack
 
 ## Status
@@ -15,6 +60,23 @@ PR [#27](https://github.com/osloer-industries/typescript-node-template/pull/27) 
 PR [#13](https://github.com/osloer-industries/typescript-node-template/pull/13) (type-aware Oxlint),
 [ADR 0004](0004-workflow-security-zizmor-and-actionlint.md),
 [ADR 0008](0008-codeql-on-private-repos.md).
+
+## Decision
+
+Maintain this file as the canonical catalog of root devDependencies, `packages/eslint-sonarjs`
+devDependencies, and CI integrations. Each subsection records **Why chosen**, **Alternatives
+considered**, and **Why they lost** (or equivalent).
+
+## Consequences
+
+- Pull requests that add, remove, or replace stack tools must update the matching subsection here.
+- Operational commands and thresholds stay in `AGENTS.md` and linked docs; this ADR records **why**
+  each tool remains in the stack.
+
+## Alternatives considered
+
+Rejected options are recorded per tool in subsections below. A single fleet-wide shortlist does not
+apply to the full stack.
 
 ---
 
