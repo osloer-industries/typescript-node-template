@@ -411,7 +411,7 @@ when any needed job fails or is cancelled. Skip rules: `sonar-zero-open-issues` 
 `pull_request`; on `pull_request` it must succeed. The calling job keeps `name: ci-passed` so branch protection can
 require check context **`ci-passed / ci-passed`**. Consuming repos should register only that context—not individual
 scanner jobs. Template harness approval keeps **`harness-approval`** in **`needs`** with step-level environment
-only when `guardrail-detect` outputs `guardrail_changed: true` ([ADR 0012](0012-blocking-guardrail-change-check.md)).
+only when `guardrail-detect` outputs `guardrail_changed: true` ([ADR 0014](0014-blocking-guardrail-change-check.md)).
 
 ### CI: zizmor
 

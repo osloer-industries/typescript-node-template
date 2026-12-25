@@ -1,4 +1,4 @@
-# ADR 0012: Blocking guardrail change check in CI (not branch rulesets)
+# ADR 0014: Blocking guardrail change check in CI (not branch rulesets)
 
 ## Status
 
@@ -25,9 +25,11 @@ Related: [issue #60](https://github.com/osloer-industries/typescript-node-templa
 - **`guardrail-detect`** runs **`scripts/check-guardrail-changes.ts`** on pull requests. It **never fails
   the workflow on its own**; it writes **`guardrail_changed=true|false`** to `GITHUB_OUTPUT` and logs
   which harness paths changed.
-- **`harness-approval`** always runs after **`guardrail-detect`** succeeds. When **`guardrail_changed`** is
-  **`false`**, the job uses **no** deployment environment and a waiver step exits **`success`**. When **`true`**, the
-  job uses Environment **`harness-approval`** at job level (required reviewer **`@tn819`**, admin bypass disabled)
+- **`harness-approval`** always runs after **`guardrail-detect`** succeeds. The job **`environment`** expression
+  must yield **`''`** when no guardrail paths changed (`… && 'harness-approval' || ''`, not bare `false` —
+  [#198](https://github.com/osloer-industries/typescript-node-template/issues/198)). When **`guardrail_changed`**
+  is **`false`**, GitHub treats that as **no** environment; a waiver step exits **`success`**. When **`true`**, the
+  job uses Environment **`harness-approval`** (required reviewer **`@tn819`**, admin bypass disabled)
   and stays **waiting** until Thomas uses **Review deployments** on the PR checks (including GitHub mobile) and
   taps **Approve**. A **new push** requires a **fresh** deployment approval for the new commit SHA.
 - The aggregate org **`ci-passed.yml`** job **`needs`** every CI job, including **`harness-approval`** and

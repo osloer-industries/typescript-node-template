@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import { copyIsRecordFixture } from "./copy-is-record-fixture.ts";
 import {
   collectGuidanceFindings,
   collectSkillFindings,
@@ -41,6 +42,7 @@ function copyHarnessScripts(targetRoot: string): void {
   for (const fileName of ["agents-check.ts", "agents-check-patterns.mjs"]) {
     cpSync(join(repoRoot, "scripts", fileName), join(scriptsDir, fileName));
   }
+  copyIsRecordFixture(repoRoot, targetRoot);
 }
 
 describe("skill frontmatter validation", () => {

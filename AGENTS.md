@@ -54,6 +54,7 @@ These rules apply to every agent (Cursor, Grok Bot, any other) working in this r
 | Path | Purpose |
 | --- | --- |
 | `src/` | Application or library source and colocated Vitest files. |
+| `src/shared/errors.ts`, `src/shared/result.ts` | `AppError` + `Result` helpers (mcp/cli/npm-package setup; [ADR 0012](docs/adr/0012-result-and-zod-boundary-conventions.md)). |
 | `scripts/setup.ts` | CLI entry for `npm run setup`. |
 | `scripts/setup-lib.ts` | Setup profiles and testable helpers. |
 | `scripts/setup.test.ts` | Setup unit and integration tests. |
@@ -282,6 +283,10 @@ Tracked `*.mjs` / `*.cjs` / `*.js` / `*.jsx` / `*.d.mts` must appear in **`quali
 
 ## Architecture and implementation
 
+- **Expected errors:** `Result<T, E extends AppError>` (`src/shared/result.ts`, `src/shared/errors.ts`); see [ADR 0012](docs/adr/0012-result-and-zod-boundary-conventions.md).
+- **Boundaries:** Zod 4 `safeParse` on untrusted input; enforced by `typescript/no-unsafe-*` (ADR 0012).
+- **Defects:** `throw new Error` / `assertNever`, not `Result`; `typescript/only-throw-error` (ADR 0012).
+- **Handlers:** exhaustive `switch (error.kind)` + `assertNever` (`typescript/switch-exhaustiveness-check`).
 - Use strict TypeScript, ECMAScript modules, and explicit `.js` extensions for
   relative imports compiled with NodeNext.
 - Keep public APIs small and document intentional changes to exports, CLI
@@ -331,6 +336,6 @@ Browser automation dependencies (for example Playwright) must follow
 - Never bypass required reviews, checks, or organization rules.
 - Harness/guardrail path edits require the **`harness-approval`** GitHub Environment deployment
   (CODEOWNER approves via **Review deployments** → **Approve** on the PR checks); see
-  [CONTRIBUTING.md](CONTRIBUTING.md) and [ADR 0012](docs/adr/0012-blocking-guardrail-change-check.md).
+  [CONTRIBUTING.md](CONTRIBUTING.md) and [ADR 0014](docs/adr/0014-blocking-guardrail-change-check.md).
 
 For system design and scenario behavior, read [docs/architecture.md](docs/architecture.md).
