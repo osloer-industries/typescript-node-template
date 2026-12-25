@@ -11,10 +11,10 @@ contributors and agents.
 ## Steps
 
 1. Read the format and index rules in [docs/adr/README.md](../../../docs/adr/README.md).
-2. Pick the next sequential number by scanning existing numbered files under `docs/adr/`.
-3. Add a new numbered ADR file under `docs/adr/` (next `NNNN-short-title.md` pattern in
-   [docs/adr/README.md](../../../docs/adr/README.md)) with **Status**, **Context**, **Decision**,
-   **Consequences**, and **Alternatives considered** sections.
+2. Copy [docs/adr/TEMPLATE.md](../../../docs/adr/TEMPLATE.md) and pick the next sequential number by
+   scanning existing numbered files under `docs/adr/`.
+3. Add a new numbered ADR file under `docs/adr/` (`NNNN-short-title.md`) with YAML frontmatter and
+   **Status**, **Context**, **Decision**, **Consequences**, and **Alternatives considered** sections.
 4. Add a row to the index table in [docs/adr/README.md](../../../docs/adr/README.md).
 5. If the decision affects agent workflow or verification, add a short pointer from
    [AGENTS.md](../../../AGENTS.md) instead of duplicating the ADR body.

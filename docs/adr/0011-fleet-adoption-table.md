@@ -1,3 +1,16 @@
+---
+adr: "0011"
+title: Fleet adoption table and workflow sync gate
+status: accepted
+created: 2026-11-16
+updated: 2026-12-25
+changelog:
+  - date: 2026-11-16
+    summary: Accepted fleet adoption table and workflow sync gate.
+  - date: 2026-12-25
+    summary: Add YAML frontmatter (fleet ADR standard phase 1).
+---
+
 # ADR 0011: Fleet adoption table and workflow sync gate
 
 ## Status
@@ -29,3 +42,9 @@ into push-triggered `ci-passed`) is discovered only when CI breaks on `main`.
 - `sonarcloud-zero-issues.yml` is **pull_request-only** by design; callers that list it under
   `ci-passed` on `push` must gate the job with `if: github.event_name == 'pull_request'` and ensure
   the aggregate gate treats a PR-only skip as success on `push` (see fleet-adoption Sonar row).
+
+## Alternatives considered
+
+- **Track fleet drift only in issues** — rejected; no durable, reviewable map tied to workflow PRs.
+- **Per-repo adoption docs without a template gate** — rejected; template workflow changes would not
+  force an explicit fleet impact update.
