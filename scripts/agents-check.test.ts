@@ -87,7 +87,7 @@ function writeAgentsCheckFixture(destination: string, variant: keyof typeof FIXT
 function copyAgentsCheckScript(destinationRoot: string): void {
   const scriptsDir = join(destinationRoot, "scripts");
   mkdirSync(scriptsDir, { recursive: true });
-  for (const fileName of ["agents-check.ts", "agents-check-patterns.mjs"]) {
+  for (const fileName of ["agents-check.ts", "agents-check-patterns.ts"]) {
     cpSync(join(repoRoot, "scripts", fileName), join(scriptsDir, fileName));
   }
   copyIsRecordFixture(repoRoot, destinationRoot);

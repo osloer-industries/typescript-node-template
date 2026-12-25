@@ -357,12 +357,12 @@ describe("applySetup metadata", () => {
       );
       const testMcpScript = scripts["test:mcp"];
       expect(typeof testMcpScript).toBe("string");
-      expect(testMcpScript).toMatch(/scripts\/test-mcp\.mjs/);
-      expect(readFileSync(join(tempDir, "scripts/test-mcp.mjs"), "utf8")).toContain(
+      expect(testMcpScript).toMatch(/scripts\/test-mcp\.ts/);
+      expect(readFileSync(join(tempDir, "scripts/test-mcp.ts"), "utf8")).toContain(
         "runGeneratedTestMcpCli"
       );
-      expect(readFileSync(join(tempDir, "scripts/mcp-stdio-smoke.mjs"), "utf8")).toContain("runMcpStdioSmoke");
-      expect(readFileSync(join(tempDir, "scripts/test-mcp.test.mjs"), "utf8")).toContain("runGeneratedTestMcpCli");
+      expect(readFileSync(join(tempDir, "scripts/mcp-stdio-smoke.ts"), "utf8")).toContain("runMcpStdioSmoke");
+      expect(readFileSync(join(tempDir, "scripts/test-mcp.test.ts"), "utf8")).toContain("runGeneratedTestMcpCli");
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

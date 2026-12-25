@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { isRecord } from "./is-record.ts";
-import { listJsPathsOnDisk } from "./list-untyped-js-on-disk.mjs";
+import { listJsPathsOnDisk } from "./list-untyped-js-on-disk.ts";
 
 function writeFixtureJsAllowlist(targetDir: string): void {
   const paths = listJsPathsOnDisk(targetDir).toSorted((a, b) => a.localeCompare(b));
@@ -71,17 +71,17 @@ const pathGroups: readonly (readonly string[])[] = [
     "scripts/ci-npm-workspace.ts",
     "scripts/run-sonar-coverage.ts",
     "scripts/lint-deps.ts",
-    "scripts/lint-sonarjs.mjs",
+    "scripts/lint-sonarjs.ts",
     "scripts/count-suppressions.ts",
     "scripts/check-ts-only.ts",
     "scripts/shrink-only-ratchet.ts",
-    "scripts/list-untyped-js-on-disk.mjs",
+    "scripts/list-untyped-js-on-disk.ts",
     "quality/js-allowlist.json",
     "scripts/oxlint-plugin-osloer.ts",
     "scripts/check-no-claude-md.ts",
     "scripts/git-cli-errors.ts",
     "scripts/agents-check.ts",
-    "scripts/agents-check-patterns.mjs",
+    "scripts/agents-check-patterns.ts",
     "scripts/is-record.ts",
     "scripts/copy-is-record-fixture.ts",
     "scripts/exec-error-text.ts",
