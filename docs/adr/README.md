@@ -28,3 +28,4 @@ Each ADR is a markdown file named `NNNN-short-title.md` with:
 | [0010](0010-agent-and-local-files-not-committed.md) | Agent and local working files are not committed |
 | [0011](0011-fleet-adoption-table.md) | Fleet adoption table and workflow sync gate |
 | [0012](0012-result-and-zod-boundary-conventions.md) | Result for expected errors and Zod at every boundary |
+| [0014](0014-blocking-guardrail-change-check.md) | Blocking guardrail change check in CI |
