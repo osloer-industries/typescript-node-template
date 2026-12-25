@@ -3,6 +3,7 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isRecord } from "./is-record.ts";
 import { runNpm } from "./run-npm.ts";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
@@ -25,10 +26,6 @@ export interface SetupReader {
 const setupLibDir = dirname(fileURLToPath(import.meta.url));
 const templateRootDir = resolve(setupLibDir, "..");
 const packageJsonFileName = "package.json";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function stringRecordFromUnknown(value: unknown): Record<string, string> {
   if (!isRecord(value)) {
@@ -129,10 +126,7 @@ export function appendJsAllowlistPaths(baseDir: string, relativePaths: readonly 
   } catch {
     return;
   }
-  const pathsField =
-    typeof parsed === "object" && parsed !== null && "paths" in parsed
-      ? Reflect.get(parsed, "paths")
-      : undefined;
+  const pathsField = isRecord(parsed) ? parsed.paths : undefined;
   if (!Array.isArray(pathsField)) {
     return;
   }
@@ -157,11 +151,29 @@ export const generatedTestMcpScript = `import { runGeneratedTestMcpCli } from ".
 await runGeneratedTestMcpCli(import.meta.url, process.argv[1], import.meta.dirname);
 `;
 
+const scenariosWithSharedConventions: ReadonlySet<SetupScenario> = new Set(["mcp", "cli", "npm-package"]);
+
 export function writeProfileFiles(baseDir: string, files: Record<string, string>): void {
   for (const [relativePath, content] of Object.entries(files)) {
     const destination = join(baseDir, relativePath);
     mkdirSync(dirname(destination), { recursive: true });
     writeFileSync(destination, content);
+  }
+}
+
+export function writeSharedConventionFiles(baseDir: string): void {
+  const sharedDir = join(baseDir, "src", "shared");
+  mkdirSync(sharedDir, { recursive: true });
+  for (const fileName of [
+    "errors.ts",
+    "is-record.ts",
+    "result.ts",
+    "errors.test.ts",
+    "is-record.test.ts",
+    "result.test.ts",
+  ] as const) {
+    const sourcePath = join(templateRootDir, "src", "shared", fileName);
+    writeFileSync(join(sharedDir, fileName), readFileSync(sourcePath, "utf8"), "utf8");
   }
 }
 
@@ -204,8 +216,34 @@ describe("createPlugin", () => { it("activates", () => { const log = vi.fn<(mess
       "src/index.ts": `import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { AppError } from "./shared/errors.js";
+import { err, ok, type Result } from "./shared/result.js";
+
 export const greetNameSchema = z.string().trim().min(1).default("world");
-export function parseGreetName(input: unknown): string { return greetNameSchema.parse(input); }
+
+export class GreetValidationError extends AppError<"GreetValidation"> {
+  readonly kind = "GreetValidation";
+  readonly code = "GREET_VALIDATION_FAILED";
+}
+
+export type ParseGreetNameError = GreetValidationError;
+
+export function parseGreetNameResult(input: unknown): Result<string, ParseGreetNameError> {
+  const parsed = greetNameSchema.safeParse(input);
+  if (!parsed.success) {
+    return err(new GreetValidationError("Invalid greet name"));
+  }
+  return ok(parsed.data);
+}
+
+export function parseGreetName(input: unknown): string {
+  const result = parseGreetNameResult(input);
+  if (!result.ok) {
+    throw result.error;
+  }
+  return result.value;
+}
+
 export function createGreetingResult(name: string) { return { content: [{ type: "text" as const, text: \`Hello, \${name}!\` }] }; }
 export function handleGreetTool(input: { name: string }) { return createGreetingResult(input.name); }
 export function createServer(): McpServer {
@@ -238,7 +276,7 @@ await runEntry(import.meta.url, process.argv[1] ?? "");
 `,
       "src/index.test.ts": `import { describe, expect, it, vi } from "vitest";
 import * as fc from "fast-check";
-import { createGreetingResult, createServer, connectStdio, handleGreetTool, parseGreetName, runEntry, shouldRunMain } from "./index.js";
+import { createGreetingResult, createServer, connectStdio, handleGreetTool, parseGreetName, parseGreetNameResult, runEntry, shouldRunMain } from "./index.js";
 const sampleGreetName = "Oslo";
 const helloSampleGreeting = "Hello, Oslo!";
 describe("MCP server", () => {
@@ -267,7 +305,12 @@ describe("MCP server", () => {
   });
   it("defaults greet name", () => expect(parseGreetName(undefined)).toBe("world"));
   it("trims greet name", () => expect(parseGreetName("  Oslo  ")).toBe("Oslo"));
-  it("rejects empty greet name", () => expect(() => parseGreetName("   ")).toThrow(/Too small: expected string to have >=1 characters/));
+  it("returns validation error for empty greet name", () => {
+    expect(parseGreetNameResult("   ")).toMatchObject({
+      ok: false,
+      error: { kind: "GreetValidation", code: "GREET_VALIDATION_FAILED" },
+    });
+  });
   it("property-tests greet handler for non-empty trimmed names", () => {
     fc.assert(
       fc.property(fc.string().filter((value) => value.trim().length >= 1), (value) => {
@@ -287,18 +330,47 @@ describe("MCP server", () => {
     dependencies: { "zod": "4.6.7" },
     files: {
       "src/index.ts": `import { z } from "zod";
+import { AppError } from "./shared/errors.js";
+import { err, ok, type Result } from "./shared/result.js";
+
 const slugInputSchema = z.string();
+
+export class SlugInputError extends AppError<"SlugInput"> {
+  readonly kind = "SlugInput";
+  readonly code = "SLUG_INPUT_INVALID";
+}
+
+export type SlugifyError = SlugInputError;
+
+export function slugifyResult(value: unknown): Result<string, SlugifyError> {
+  const parsed = slugInputSchema.safeParse(value);
+  if (!parsed.success) {
+    return err(new SlugInputError("Slug input must be a string"));
+  }
+  const slug = parsed.data.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return ok(slug);
+}
+
 export function slugify(value: string): string {
-  const parsed = slugInputSchema.parse(value);
-  return parsed.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const result = slugifyResult(value);
+  if (!result.ok) {
+    throw result.error;
+  }
+  return result.value;
 }
 `,
       "src/index.test.ts": `import { describe, expect, it } from "vitest";
-import { slugify } from "./index.js";
+import { slugify, slugifyResult } from "./index.js";
 describe("slugify", () => {
   it("normalizes text", () => expect(slugify(" Hello, TypeScript! ")).toBe("hello-typescript"));
   it("returns empty for symbols only", () => expect(slugify("!!!")).toBe(""));
   it("handles unicode letters", () => expect(slugify("Cafe Ole")).toBe("cafe-ole"));
+  it("returns SlugInput for non-string input", () => {
+    expect(slugifyResult(42)).toMatchObject({
+      ok: false,
+      error: { kind: "SlugInput", code: "SLUG_INPUT_INVALID" },
+    });
+  });
 });
 `,
     },
@@ -311,14 +383,37 @@ describe("slugify", () => {
     files: {
       "src/index.ts": `#!/usr/bin/env node
 import { z } from "zod";
+import { AppError } from "./shared/errors.js";
+import { err, ok, type Result } from "./shared/result.js";
+
 const firstArgSchema = z.string().trim().min(1).optional();
-export function parseGreetingArgs(args: readonly string[]): string {
-  const first = args[0];
-  if (first === undefined) return "world";
-  const parsed = firstArgSchema.safeParse(first);
-  if (!parsed.success || parsed.data === undefined) return "world";
-  return parsed.data;
+
+export class GreetingArgError extends AppError<"GreetingArg"> {
+  readonly kind = "GreetingArg";
+  readonly code = "CLI_GREETING_ARG_INVALID";
 }
+
+export type ParseGreetingArgsError = GreetingArgError;
+
+export function parseGreetingArgsResult(args: readonly string[]): Result<string, ParseGreetingArgsError> {
+  const first = args[0];
+  if (first === undefined) return ok("world");
+  const parsed = firstArgSchema.safeParse(first);
+  if (!parsed.success) {
+    return err(new GreetingArgError("Greeting argument failed validation"));
+  }
+  if (parsed.data === undefined) return ok("world");
+  return ok(parsed.data);
+}
+
+export function parseGreetingArgs(args: readonly string[]): string {
+  const result = parseGreetingArgsResult(args);
+  if (!result.ok) {
+    return "world";
+  }
+  return result.value;
+}
+
 export function formatGreeting(args: readonly string[]): string { return \`Hello, \${parseGreetingArgs(args)}!\`; }
 export function runCli(argv: readonly string[]): void { console.log(formatGreeting(argv)); }
 export function shouldRunCli(metaUrl: string, argvEntry: string): boolean {
@@ -335,7 +430,7 @@ export function runEntry(
 runEntry(process.argv.slice(2), import.meta.url, process.argv[1] ?? "");
 `,
       "src/index.test.ts": `import { describe, expect, it, vi } from "vitest";
-import { formatGreeting, parseGreetingArgs, runCli, runEntry, shouldRunCli } from "./index.js";
+import { formatGreeting, parseGreetingArgs, parseGreetingArgsResult, runCli, runEntry, shouldRunCli } from "./index.js";
 const sampleName = "Oslo";
 const helloSample = "Hello, Oslo!";
 const helloWorld = "Hello, world!";
@@ -346,6 +441,12 @@ describe("formatGreeting", () => {
 });
 describe("parseGreetingArgs", () => {
   it("trims a valid argument", () => expect(parseGreetingArgs(["  Oslo  "])).toBe(sampleName));
+  it("surfaces validation errors via Result", () => {
+    expect(parseGreetingArgsResult([""])).toMatchObject({
+      ok: false,
+      error: { kind: "GreetingArg", code: "CLI_GREETING_ARG_INVALID" },
+    });
+  });
 });
 describe("runCli", () => {
   it("prints a greeting", () => {
@@ -516,7 +617,11 @@ export function applySetup(
   options: { runInstall?: boolean; baseDir?: string } = {},
 ): void {
   const baseDir = options.baseDir ?? ".";
-  const pkg: Record<string, unknown> = JSON.parse(readFileSync(join(baseDir, packageJsonFileName), "utf8"));
+  const pkgRaw: unknown = JSON.parse(readFileSync(join(baseDir, packageJsonFileName), "utf8"));
+  if (!isRecord(pkgRaw)) {
+    throw new Error("Invalid package.json");
+  }
+  const pkg: Record<string, unknown> = pkgRaw;
   configureHarnessDevDependencies(pkg, selected.scenario, baseDir);
   let scripts: Record<string, string>;
   if (isRecord(pkg.scripts)) {
@@ -550,6 +655,9 @@ export function applySetup(
   }
   writeFileSync(join(baseDir, packageJsonFileName), `${JSON.stringify(pkg, null, 2)}\n`);
   writeProfileFiles(baseDir, selected.profile.files);
+  if (scenariosWithSharedConventions.has(selected.scenario)) {
+    writeSharedConventionFiles(baseDir);
+  }
   writeFileSync(
     join(baseDir, "SETUP.md"),
     `# Setup result\n\nScenario: ${selected.scenario}\n\nPackage: ${selected.name}\n\nUpdate repository URLs in \`package.json\`, then remove this file.\n`

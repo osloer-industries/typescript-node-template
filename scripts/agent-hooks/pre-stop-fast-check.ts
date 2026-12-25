@@ -1,3 +1,4 @@
+import { execErrorText } from "../exec-error-text.ts";
 import { runNpm } from "../run-npm.ts";
 import { runAgentHookMain } from "./cli-entry.js";
 import {
@@ -43,19 +44,7 @@ export function evaluatePreStopFastCheck(
 }
 
 function formatExecError(error: unknown): string {
-  if (!(error instanceof Error)) {
-    return String(error);
-  }
-  let text = error.message;
-  const stdout = Reflect.get(error, "stdout");
-  const stderr = Reflect.get(error, "stderr");
-  if (typeof stdout === "string" && stdout.length > 0) {
-    text += `\n${stdout}`;
-  }
-  if (typeof stderr === "string" && stderr.length > 0) {
-    text += `\n${stderr}`;
-  }
-  return text;
+  return execErrorText(error);
 }
 
 export async function runPreStopFastCheckCli(

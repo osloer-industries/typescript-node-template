@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isNotAGitRepositoryError } from "./git-cli-errors.ts";
+import { isRecord } from "./is-record.ts";
 import { listJsPathsOnDisk } from "./list-untyped-js-on-disk.ts";
 import {
   assertAllowlistWriteShrinkOnly,
@@ -46,11 +47,11 @@ export function resolveJsPathsForGate(rootDir: string): string[] {
 
 export function loadJsAllowlist(allowlistPath: string): JsAllowlist {
   const parsed: unknown = JSON.parse(readFileSync(allowlistPath, "utf8"));
-  if (typeof parsed !== "object" || parsed === null) {
+  if (!isRecord(parsed)) {
     throw new Error("Invalid JS allowlist JSON");
   }
-  const version = Reflect.get(parsed, "version");
-  const pathsValue = Reflect.get(parsed, "paths");
+  const version = parsed.version;
+  const pathsValue = parsed.paths;
   if (version !== 1 || !Array.isArray(pathsValue)) {
     throw new Error("Invalid JS allowlist shape");
   }

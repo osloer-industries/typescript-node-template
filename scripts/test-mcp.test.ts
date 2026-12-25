@@ -3,7 +3,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { generatedTestMcpScript, writeMcpSmokeScripts } from "./setup-lib.ts";
+import {
+  generatedTestMcpScript,
+  writeMcpSmokeScripts,
+  writeSharedConventionFiles,
+} from "./setup-lib.ts";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 
@@ -13,6 +17,7 @@ function resolveGeneratedTestMcpPath(): { testMcpPath: string; cleanup: () => vo
     return { testMcpPath: adjacent, cleanup: () => {} };
   }
   const tempDir = mkdtempSync(join(tmpdir(), "test-mcp-probe-"));
+  writeSharedConventionFiles(tempDir);
   writeMcpSmokeScripts(tempDir);
   return {
     testMcpPath: join(tempDir, "scripts", "test-mcp.ts"),

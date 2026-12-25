@@ -1,5 +1,6 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { isRecord } from "./is-record.ts";
 import { listJsPathsOnDisk } from "./list-untyped-js-on-disk.ts";
 
 function writeFixtureJsAllowlist(targetDir: string): void {
@@ -81,12 +82,24 @@ const pathGroups: readonly (readonly string[])[] = [
     "scripts/git-cli-errors.ts",
     "scripts/agents-check.ts",
     "scripts/agents-check-patterns.ts",
+    "scripts/is-record.ts",
+    "scripts/copy-is-record-fixture.ts",
+    "scripts/exec-error-text.ts",
     "scripts/check-guardrail-changes.ts",
     "scripts/git-list-changed-paths.ts",
     "scripts/suppression-baseline.json",
     "scripts/fixture-vitest.config.ts",
   ],
-  ["src/index.ts", "src/index.test.ts"],
+  [
+    "src/index.ts",
+    "src/index.test.ts",
+    "src/shared/errors.ts",
+    "src/shared/is-record.ts",
+    "src/shared/result.ts",
+    "src/shared/errors.test.ts",
+    "src/shared/is-record.test.ts",
+    "src/shared/result.test.ts",
+  ],
   [
     "packages/eslint-sonarjs/package.json",
     "packages/eslint-sonarjs/package-lock.json",
@@ -103,10 +116,12 @@ const pathGroups: readonly (readonly string[])[] = [
 ];
 
 function buildFixtureTsconfig(repoRoot: string): string {
-  const base: { compilerOptions: Record<string, unknown> } = JSON.parse(
-    readFileSync(join(repoRoot, "tsconfig.json"), "utf8"),
-  );
-  const compilerOptions = { ...base.compilerOptions };
+  const parsed: unknown = JSON.parse(readFileSync(join(repoRoot, "tsconfig.json"), "utf8"));
+  if (!isRecord(parsed)) {
+    throw new Error("Invalid tsconfig.json");
+  }
+  const compilerOptionsField = parsed.compilerOptions;
+  const compilerOptions = isRecord(compilerOptionsField) ? { ...compilerOptionsField } : {};
   return `${JSON.stringify(
     {
       compilerOptions,
