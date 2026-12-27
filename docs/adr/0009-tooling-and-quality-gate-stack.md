@@ -3,7 +3,7 @@ adr: "0009"
 title: Tooling and quality-gate stack
 status: accepted
 created: 2026-11-05
-updated: 2026-12-25
+updated: 2026-12-27
 changelog:
   - date: 2026-11-05
     summary: Initial tooling and quality-gate stack ADR scaffold.
@@ -41,6 +41,8 @@ changelog:
     summary: Align Quality job with check, jscpd 0%, SonarJS .mts.
   - date: 2026-12-25
     summary: Add YAML frontmatter and standard Decision sections.
+  - date: 2026-12-27
+    summary: Point the SonarQube Cloud provider choice to the org ADR.
 ---
 
 # ADR 0009: Tooling and quality-gate stack
@@ -456,6 +458,9 @@ GHAS, Sonar-only).
 **Why chosen:** Org `sonarqube-cloud-node.yml` on `.github/workflows/ci.yml` runs `npm run coverage:sonar` and
 uploads analysis plus LCOV coverage (`sonar.javascript.lcov.reportPaths` in `sonar-project.properties`).
 Automatic Analysis must stay **off** on SonarCloud projects ([docs/sonar-quality-gate.md](../sonar-quality-gate.md)).
+
+**Alternatives considered:** the choice of provider is recorded for the whole org in
+[ADR 0004 of osloer-industries/.github](https://github.com/osloer-industries/.github/blob/main/docs/adr/0004-sonarqube-cloud-quality-gate.md).
 
 ### CI: SonarCloud zero open issues (org reusable)
 
