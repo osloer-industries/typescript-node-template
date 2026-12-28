@@ -17,19 +17,19 @@ merge-queue `merge_group` / scoped Sonar jobs; scheduled `auto-merge.yml` (`15 6
 
 <!-- fleet-adoption:pin-snapshot:begin -->
 
-*Generated at 2026-12-24. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
+*Generated at 2026-12-28. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
 
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
 | typescript-node-template | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
-| lunch-money | *none* |
-| lunch-money-de-invest-sync | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| vakt | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| homeexchange-mcp | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| coast-fire-visualizer | *none* |
+| lunch-money | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
+| lunch-money-de-invest-sync | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
+| vakt | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
+| homeexchange-mcp | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
+| coast-fire-visualizer | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
 | markdown-link-check | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| osloer-industries/.github | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
-| expat-finance-hub | *none* |
+| osloer-industries/.github | `accb4916d947045222d82f3c94126b187ccebca7` (`# v0.1.15`) |
+| expat-finance-hub | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
 
 <!-- fleet-adoption:pin-snapshot:end -->
 
@@ -93,23 +93,23 @@ matrix below.
 
 <!-- fleet-adoption:org-reusable-matrix:begin -->
 
-*Generated at 2026-12-24. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
+*Generated at 2026-12-28. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
 
 | Org reusable | typescript-node-template | lunch-money | lunch-money-de-invest-sync | vakt | homeexchange-mcp | coast-fire-visualizer | markdown-link-check | osloer-industries/.github | expat-finance-hub |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| workflow-security.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| agent-files-guard.yml | `# v0.1.18` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
-| codeql-javascript-typescript.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| node-npm-quality.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| mutation-changed.yml | `# v0.1.18` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
-| node-setup-smoke.yml | `# v0.1.18` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
-| sonarqube-cloud-node.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| sonarcloud-zero-issues.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| ci-passed.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| semantic-pull-request.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.8` | *none* |
-| dependency-review.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| release-please.yml | `# v0.1.18` | *none* | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| auto-merge.yml | `# v0.1.18` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
+| workflow-security.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` |
+| agent-files-guard.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | *none* | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` |
+| codeql-javascript-typescript.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` |
+| node-npm-quality.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` |
+| mutation-changed.yml | `# v0.1.19` | *none* | *none* | `# v0.1.19` | *none* | *none* | *none* | *none* | *none* |
+| node-setup-smoke.yml | `# v0.1.19` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
+| sonarqube-cloud-node.yml | `# v0.1.19` | *none* | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` |
+| sonarcloud-zero-issues.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` |
+| ci-passed.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` |
+| semantic-pull-request.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | `# v0.1.15` | `# v0.1.19` |
+| dependency-review.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` |
+| release-please.yml | `# v0.1.19` | *none* | `# v0.1.19` | *none* | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` |
+| auto-merge.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` |
 
 <!-- fleet-adoption:org-reusable-matrix:end -->
 
