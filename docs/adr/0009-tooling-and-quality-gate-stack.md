@@ -241,7 +241,7 @@ config in `.markdownlint-cli2.jsonc`; skipping markdown lint would allow broken 
 
 <!-- devDependency: tsx -->
 
-**Why chosen:** Runs `scripts/run-markdown-link-check-worker.mjs`
+**Why chosen:** Runs `scripts/run-markdown-link-check-worker.ts`
 with `node --import tsx` so the fork’s `.mts` link extractors load from `node_modules` on Node 24 (see
 `npm run lint:md-links` and [`.markdown-link-check.json`](../../.markdown-link-check.json)).
 

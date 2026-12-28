@@ -13,7 +13,6 @@
     "scripts/lint-sonarjs.test.mjs",
     "scripts/list-untyped-js-on-disk.mjs",
     "scripts/mcp-stdio-smoke.mjs",
-    "scripts/run-markdown-link-check-worker.mjs",
     "scripts/mcp-stdio-smoke.test.mjs",
     "scripts/test-mcp.test.mjs",
     "scripts/vitest-global-setup.mjs",
