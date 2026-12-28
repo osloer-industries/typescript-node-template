@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -14,9 +15,11 @@ import {
 import { checkMarkdownFileLinks, runMarkdownLinkCheckRepo } from "./markdown-link-check-repo.js";
 
 const exampleHttpsUrl = "https://example.com";
+const githubRepoUrl = "https://github.com/org/repo";
 const markdownLinkConfigName = ".markdown-link-check.json";
 const reusablesPmDirectory = "reusables-pm";
 const emptyConfigName = "empty-config.json";
+const templateRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("markdown-link-check-repo", () => {
   afterEach(() => {
@@ -32,7 +35,7 @@ describe("markdown-link-check-repo", () => {
 
   it("adds GitHub API headers when a token is set", () => {
     vi.stubEnv("GITHUB_TOKEN", "tok");
-    const headers = githubRequestHeaders("https://github.com/org/repo");
+    const headers = githubRequestHeaders(githubRepoUrl);
     expect(headers?.Authorization).toBe("Bearer tok");
     expect(githubRequestHeaders(exampleHttpsUrl)).toBeUndefined();
   });
@@ -65,7 +68,9 @@ describe("markdown-link-check-repo", () => {
   });
 
   it("checks repository-relative and HTTP links via the fork", async () => {
-    const checkHttpLink = vi.fn<(url: string) => Promise<void>>().mockResolvedValue(undefined);
+    const checkHttpLink = vi
+      .fn<(url: string, options: Record<string, unknown>) => Promise<void>>()
+      .mockResolvedValue(undefined);
     const fork = {
       checkHttpLink,
       isHttpLink: (url: string) => url.startsWith("https://"),
@@ -85,11 +90,32 @@ describe("markdown-link-check-repo", () => {
       fork,
     });
 
+    vi.stubEnv("GITHUB_TOKEN", "tok");
+    await checkMarkdownFileLinks(
+      "[gh](https://github.com/org/repo)",
+      "/repo/readme.md",
+      { headers: { "X-Custom": "1" } },
+      { extract: () => [githubRepoUrl], fork },
+    );
+    const githubCall = checkHttpLink.mock.calls.find(([url]) => url === githubRepoUrl);
+    expect(githubCall?.[1]?.headers).toMatchObject({
+      Authorization: "Bearer tok",
+      "X-Custom": "1",
+    });
     expect(checkHttpLink).toHaveBeenCalledWith(exampleHttpsUrl, expect.any(Object));
     await expect(
       checkMarkdownFileLinks("[x](./bad.md)", "/repo/bad.md", {}, { extract: () => ["./bad.md"], fork }),
     ).rejects.toThrow(/missing target/);
+    await expect(
+      checkMarkdownFileLinks("[ok](./ok.md)", join(templateRoot, "README.md"), {}, { extract: () => ["./ok.md"], fork }),
+    ).resolves.toBeUndefined();
   });
+
+  it("loads the org fork and resolves a template-relative link", async () => {
+    await expect(
+      checkMarkdownFileLinks("[agents](./AGENTS.md)", join(templateRoot, "README.md"), {}),
+    ).resolves.toBeUndefined();
+  }, 60_000);
 
   it("collects per-file link-check failures under the repository root", async () => {
     const root = mkdtempSync(join(tmpdir(), "md-link-run-"));

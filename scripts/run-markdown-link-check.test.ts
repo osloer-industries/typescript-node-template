@@ -39,6 +39,12 @@ describe("run-markdown-link-check entry", () => {
     expect(args).toContain(".markdown-link-check.json");
   });
 
+  it("throws when spawnSync fails", () => {
+    const spawnError = new Error("spawn failed");
+    vi.mocked(spawnSync).mockReturnValueOnce({ ...spawnSyncSuccess(), error: spawnError });
+    expect(() => runMarkdownLinkCheckCli([])).toThrow(spawnError);
+  });
+
   it("detects the configured worker path next to the entry module", () => {
     const dir = mkdtempSync(join(tmpdir(), "md-link-entry-"));
     const entry = join(dir, "run-markdown-link-check.ts");

@@ -244,6 +244,8 @@ config in `.markdownlint-cli2.jsonc`; skipping markdown lint would allow broken 
 **Why chosen:** Runs `scripts/run-markdown-link-check-worker.ts`
 with `node --import tsx` so the fork’s `.mts` link extractors load from `node_modules` on Node 24 (see
 `npm run lint:md-links` and [`.markdown-link-check.json`](../../.markdown-link-check.json)).
+Vitest uses the same `tsx` import hook via `execArgv` in [`vitest.config.ts`](../../vitest.config.ts)
+so unit tests can exercise the link-check runner without a separate subprocess harness.
 
 **Alternatives considered:** Pinning only the upstream CLI bin (symlink entry detection skips the repo check);
 adding `tsx` as a production dependency of the fork only.

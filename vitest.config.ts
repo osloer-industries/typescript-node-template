@@ -6,6 +6,7 @@ export default defineConfig({
     globalSetup: ["scripts/vitest-global-setup.mjs"],
     isolate: true,
     fileParallelism: false,
+    execArgv: ["--import", "tsx"],
     include: [
       "src/**/*.test.ts",
       "scripts/**/*.test.ts",
@@ -30,6 +31,7 @@ export default defineConfig({
         "src/**/*.spec.ts",
         "scripts/**/*.test.ts",
         "scripts/**/*.test.mjs",
+        "scripts/**/*.d.ts",
         "scripts/vitest-global-setup.mjs",
         "packages/**/*.test.mjs",
       ],

@@ -10,8 +10,13 @@ import {
   shouldIgnoreLink,
   type MarkdownLinkCheckConfig,
 } from "./markdown-link-check-repo-lib.js";
+import { isRecord } from "./is-record.js";
 
 type MarkdownLinkExtractor = (markdown: string) => string[];
+
+function isMarkdownLinkExtractor(value: unknown): value is MarkdownLinkExtractor {
+  return typeof value === "function";
+}
 
 type MarkdownLinkCheckFork = {
   checkHttpLink: (url: string, options: Record<string, unknown>) => Promise<void>;
@@ -29,27 +34,27 @@ let markdownLinkExtractorPromise: Promise<MarkdownLinkExtractor> | undefined;
 let markdownLinkCheckForkPromise: Promise<MarkdownLinkCheckFork> | undefined;
 
 async function markdownLinkExtractor(): Promise<MarkdownLinkExtractor> {
-  if (markdownLinkExtractorPromise === undefined) {
+  markdownLinkExtractorPromise ??= (async () => {
     const modulePath = new URL(
       "../node_modules/@osloer-industries/markdown-link-check/extract-markdown-links.mts",
       import.meta.url,
     );
-    markdownLinkExtractorPromise = import(modulePath.href).then(
-      (module: { default: MarkdownLinkExtractor }) => module.default,
-    );
-  }
+    const loaded: unknown = await import(modulePath.href);
+    if (!isRecord(loaded) || !isMarkdownLinkExtractor(loaded.default)) {
+      throw new Error("Invalid markdown link extractor module");
+    }
+    return loaded.default;
+  })();
   return markdownLinkExtractorPromise;
 }
 
 async function markdownLinkCheckFork(): Promise<MarkdownLinkCheckFork> {
-  if (markdownLinkCheckForkPromise === undefined) {
-    markdownLinkCheckForkPromise = import("@osloer-industries/markdown-link-check").then((module) => ({
-      checkHttpLink: module.checkHttpLink,
-      isHttpLink: module.isHttpLink,
-      isSkippableLink: module.isSkippableLink,
-      resolveRepositoryLink: module.resolveRepositoryLink,
-    }));
-  }
+  markdownLinkCheckForkPromise ??= import("@osloer-industries/markdown-link-check").then((module) => ({
+    checkHttpLink: module.checkHttpLink,
+    isHttpLink: module.isHttpLink,
+    isSkippableLink: module.isSkippableLink,
+    resolveRepositoryLink: module.resolveRepositoryLink,
+  }));
   return markdownLinkCheckForkPromise;
 }
 
