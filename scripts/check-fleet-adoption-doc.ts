@@ -1,22 +1,17 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  isCompositeActionHarnessChange,
+  isWorkflowHarnessChange,
+  isWorkflowYamlPath,
+  workflowChangeTouchesOrgReusablePins,
+} from "./fleet-adoption-workflow-diff.ts";
 import { listChangedPaths as listGitChangedPaths } from "./git-list-changed-paths.ts";
 
 /** Checked-in source of truth for org reusable and template-feature adoption. */
 export const FLEET_ADOPTION_DOC_PATH = "docs/fleet-adoption.md";
 
-/** Prefixes that count as workflow or composite-action harness edits. */
-export const WORKFLOW_HARNESS_PREFIXES = [
-  ".github/workflows/",
-  ".github/actions/",
-] as const;
-
-export function isWorkflowHarnessChange(changedPath: string): boolean {
-  const normalized = changedPath.replaceAll("\\", "/");
-  return WORKFLOW_HARNESS_PREFIXES.some(
-    (prefix) => normalized === prefix.slice(0, -1) || normalized.startsWith(prefix),
-  );
-}
+export { isWorkflowHarnessChange } from "./fleet-adoption-workflow-diff.ts";
 
 const GIT_EXECUTABLE = process.env.FLEET_ADOPTION_GIT_PATH ?? "/usr/bin/git";
 
@@ -24,19 +19,64 @@ export function listChangedPaths(baseRef: string, headRef: string, cwd: string):
   return listGitChangedPaths(baseRef, headRef, cwd, GIT_EXECUTABLE);
 }
 
-export function evaluateFleetAdoptionDocSync(changedPaths: readonly string[]): {
+export interface FleetAdoptionDocSyncContext {
+  readonly changedPaths: readonly string[];
+  readonly baseRef: string;
+  readonly headRef: string;
+  readonly repoRoot: string;
+  readonly gitExecutable: string;
+}
+
+export function workflowHarnessChangesRequiringFleetDoc(
+  context: FleetAdoptionDocSyncContext,
+): string[] {
+  const requiring: string[] = [];
+  for (const changedPath of context.changedPaths) {
+    if (isCompositeActionHarnessChange(changedPath)) {
+      requiring.push(changedPath);
+      continue;
+    }
+    if (!isWorkflowYamlPath(changedPath)) {
+      continue;
+    }
+    if (
+      workflowChangeTouchesOrgReusablePins(
+        changedPath,
+        context.baseRef,
+        context.headRef,
+        context.repoRoot,
+        context.gitExecutable,
+      )
+    ) {
+      requiring.push(changedPath);
+    }
+  }
+  return requiring.toSorted((left, right) => left.localeCompare(right));
+}
+
+export function evaluateFleetAdoptionDocSync(context: FleetAdoptionDocSyncContext): {
   ok: boolean;
   workflowChanges: string[];
   message: string;
 } {
-  const workflowChanges = changedPaths.filter(isWorkflowHarnessChange);
-  const docUpdated = changedPaths.includes(FLEET_ADOPTION_DOC_PATH);
+  const workflowChanges = workflowHarnessChangesRequiringFleetDoc(context);
+  const docUpdated = context.changedPaths.includes(FLEET_ADOPTION_DOC_PATH);
 
   if (workflowChanges.length === 0) {
+    const harnessTouched = context.changedPaths.filter(isWorkflowHarnessChange);
+    if (harnessTouched.length === 0) {
+      return {
+        ok: true,
+        workflowChanges,
+        message: "No workflow or composite-action path changes detected.",
+      };
+    }
     return {
       ok: true,
       workflowChanges,
-      message: "No workflow or composite-action path changes detected.",
+      message:
+        `Workflow harness paths changed (${harnessTouched.length}) without org reusable pin ` +
+        "or composite-action edits; fleet adoption doc sync not required.",
     };
   }
 
@@ -45,7 +85,7 @@ export function evaluateFleetAdoptionDocSync(changedPaths: readonly string[]): {
       ok: true,
       workflowChanges,
       message:
-        `Workflow or composite-action paths changed (${workflowChanges.length}) and ` +
+        `Workflow harness paths requiring fleet adoption doc (${workflowChanges.length}) and ` +
         `${FLEET_ADOPTION_DOC_PATH} was updated.`,
     };
   }
@@ -54,8 +94,9 @@ export function evaluateFleetAdoptionDocSync(changedPaths: readonly string[]): {
     ok: false,
     workflowChanges,
     message:
-      `Workflow or composite-action paths changed (${workflowChanges.length}): ${workflowChanges.join(", ")}. ` +
-      `Update ${FLEET_ADOPTION_DOC_PATH} in the same pull request (fleet adoption rule in AGENTS.md).`,
+      `Workflow harness paths require ${FLEET_ADOPTION_DOC_PATH} (${workflowChanges.length}): ` +
+      `${workflowChanges.join(", ")}. ` +
+      "Update the adoption table when org reusable pins or composite actions change (AGENTS.md).",
   };
 }
 
@@ -70,7 +111,13 @@ export function runFleetAdoptionDocCheckCli(moduleUrl: string, argv: readonly st
   }
 
   const changed = listChangedPaths(baseRef, headRef, repoRoot);
-  const result = evaluateFleetAdoptionDocSync(changed);
+  const result = evaluateFleetAdoptionDocSync({
+    changedPaths: changed,
+    baseRef,
+    headRef,
+    repoRoot,
+    gitExecutable: GIT_EXECUTABLE,
+  });
   process.stdout.write(`${result.message}\n`);
   return result.ok ? 0 : 1;
 }
