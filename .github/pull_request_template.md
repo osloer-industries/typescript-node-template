@@ -1,8 +1,14 @@
 # Pull request
 
+## Why
+
+- **Original request:** What was asked for, in plain language (issue title, user story, or link to the request).
+- **Linked issue:** Closes #
+- **Problem solved:** What was wrong or missing, and what this change fixes for users or maintainers.
+
 ## Summary
 
-Describe the change and why it is needed.
+What changed at a high level (behavior, APIs, or harness).
 
 What did this remove or reuse?
 
@@ -21,7 +27,9 @@ The squash-merge commit uses this title so Release Please can calculate the vers
 
 ## Verification
 
-See [AGENTS.md](../AGENTS.md) for the verification ladder. At minimum:
+See [AGENTS.md](../AGENTS.md) and the
+[org agent workflow standard](https://github.com/osloer-industries/.github/blob/main/.github/agents-org-workflow-block.md)
+for the verification ladder. At minimum:
 
 - [ ] `npm run check` (includes `lint:md` and `lint:md-links`)
 - [ ] `npm audit --omit=dev` when dependencies or the lockfile changed
@@ -31,13 +39,11 @@ See [AGENTS.md](../AGENTS.md) for the verification ladder. At minimum:
 
 ## Ready for review
 
-See [AGENTS.md](../AGENTS.md) (Agent workflow). Confirm all of the following before requesting review:
+See [AGENTS.md](../AGENTS.md) and the
+[org agent workflow standard](https://github.com/osloer-industries/.github/blob/main/.github/agents-org-workflow-block.md)
+(Agent workflow). Confirm all of the following before requesting review:
 
 - [ ] No merge conflicts; branch is up to date with `main` (merge `main` in — do not rebase or force-push)
 - [ ] Every required check on the current head is green (pending is not ready)
 - [ ] No unresolved review threads, requested changes, or open SonarCloud issues
-- [ ] Linked issues are referenced in the PR description
-
-## Related issue
-
-Closes #
+- [ ] `## Why` above names the request, links the issue when one exists, and explains the problem in plain language
