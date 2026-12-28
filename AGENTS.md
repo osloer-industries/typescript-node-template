@@ -95,9 +95,12 @@ Regenerate this index with `npm run agents:index` after adding or editing a skil
 
 Markdown link checking uses the org fork
 [`@osloer-industries/markdown-link-check`](https://github.com/osloer-industries/markdown-link-check)
-(pinned in root `package.json` via a `github:…#tag` devDependency). Dependabot does not bump git-tag
-dependencies; when the fork publishes a new annotated tag, update the `#v…` ref in `package.json`, run
-`npm install`, and commit the lockfile change.
+(pinned in root `package.json` via a `github:…#tag` or `#commit` devDependency). Dependabot does not bump
+git dependencies; when the fork publishes a new annotated tag (or you need a commit before a tag exists),
+update the ref in `package.json`, run `npm install`, and commit the lockfile change.
+`npm run lint:md-links` uses `scripts/run-markdown-link-check.ts` so
+`ignorePatterns` in [`.markdown-link-check.json`](.markdown-link-check.json) apply (including Release Please
+compare URLs and sibling fleet-repo tracking links that are not reachable without a GitHub session).
 
 ## Verification
 

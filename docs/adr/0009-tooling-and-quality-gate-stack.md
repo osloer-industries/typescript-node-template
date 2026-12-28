@@ -230,12 +230,26 @@ config in `.markdownlint-cli2.jsonc`; skipping markdown lint would allow broken 
 
 <!-- devDependency: @osloer-industries/markdown-link-check -->
 
-**Why chosen:** Link checking via org fork pinned by git tag in `package.json` (`npm run lint:md-links`);
-documented in `AGENTS.md` because Dependabot does not bump git-tag dependencies.
+**Why chosen:** Link checking via org fork pinned by git ref (tag or commit SHA) in `package.json`
+(`npm run lint:md-links`); documented in `AGENTS.md` because Dependabot does not bump git dependencies.
 
 **Alternatives considered:** Upstream `markdown-link-check`; no link checking.
 
 **Why they lost:** Fork carries org-specific fixes/tags; no link check allows dead links in harness docs.
+
+### `tsx`
+
+<!-- devDependency: tsx -->
+
+**Why chosen:** Runs `scripts/run-markdown-link-check-worker.mjs`
+with `node --import tsx` so the fork’s `.mts` link extractors load from `node_modules` on Node 24 (see
+`npm run lint:md-links` and [`.markdown-link-check.json`](../../.markdown-link-check.json)).
+
+**Alternatives considered:** Pinning only the upstream CLI bin (symlink entry detection skips the repo check);
+adding `tsx` as a production dependency of the fork only.
+
+**Why they lost:** The stock bin shim never invoked `runCheckRepoCli`; fork-only `tsx` without a template runner
+still blocks `ignorePatterns` until upstream exports are fixed.
 
 ### `agents:check` (npm script)
 

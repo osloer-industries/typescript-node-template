@@ -52,6 +52,7 @@ export const harnessDevDependencyKeys = [
   "markdownlint-cli2",
   "oxlint",
   "oxlint-tsgolint",
+  "tsx",
   "typescript",
   "vitest",
 ];

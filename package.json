@@ -34,7 +34,7 @@
     "lint:dup": "jscpd --config .jscpd.json",
     "lint:knip": "knip",
     "lint:md": "markdownlint-cli2",
-    "lint:md-links": "markdown-link-check-repo --config .markdown-link-check.json",
+    "lint:md-links": "node --import tsx scripts/run-markdown-link-check.ts --config .markdown-link-check.json",
     "lint:sonarjs": "node scripts/lint-sonarjs.mjs",
     "prepare": "lefthook install",
     "setup": "node scripts/setup.ts",
@@ -58,7 +58,6 @@
   "license": "MIT",
   "overrides": {
     "basic-ftp": "6.2.6",
-    "css-what": "8.1.0",
     "katex": "0.19.1",
     "minimatch": "11.0.10",
     "qs": "6.16.1",
@@ -67,7 +66,7 @@
   "devDependencies": {
     "@fast-check/vitest": "0.6.2",
     "@modelcontextprotocol/sdk": "1.32.3",
-    "@osloer-industries/markdown-link-check": "github:osloer-industries/markdown-link-check#v4.0.0-osloer.1",
+    "@osloer-industries/markdown-link-check": "github:osloer-industries/markdown-link-check#2b0b4e2045775a83919548b3ad2903481152065f",
     "@stryker-mutator/core": "10.2.0",
     "@stryker-mutator/vitest-runner": "10.2.0",
     "@types/node": "24.19.5",
@@ -80,6 +79,7 @@
     "markdownlint-cli2": "0.25.0",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
+    "tsx": "4.21.0",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   }

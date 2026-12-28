@@ -31,6 +31,8 @@ export default defineConfig({
         "scripts/**/*.test.ts",
         "scripts/**/*.test.mjs",
         "scripts/vitest-global-setup.mjs",
+        "scripts/run-markdown-link-check.ts",
+        "scripts/run-markdown-link-check-worker.mjs",
         "packages/**/*.test.mjs",
       ],
       thresholds: { branches: 80, functions: 80, lines: 80, statements: 80 },
