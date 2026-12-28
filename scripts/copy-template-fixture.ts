@@ -42,6 +42,7 @@ const agentsSkillsDir = ".agents/skills";
 const agentsCheckPathStubs = [
   "scripts/setup.test.ts",
   "scripts/check-fleet-adoption-doc.ts",
+  "scripts/fleet-adoption-workflow-diff.ts",
   "scripts/journey.e2e.test.ts",
 ] as const;
 
