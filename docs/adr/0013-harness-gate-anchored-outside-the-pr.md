@@ -2,14 +2,16 @@
 
 ## Status
 
-Proposed. Supersedes in part [ADR 0012](https://github.com/osloer-industries/typescript-node-template/pull/103)
-(blocking guardrail change check, still in review in #103): the **verdict** moves out of the PR's own
+Proposed. Supersedes in part the in-PR harness gate in
+[#103](https://github.com/osloer-industries/typescript-node-template/pull/103) (blocking guardrail change
+check, still open): the **verdict** moves out of the PR's own
 workflow into a dedicated GitHub App service; the `harness-approval` environment and its per-SHA
 approval stay as the approval UI.
 
 ## Context
 
-ADR 0012 enforces "harness changes need maintainer approval" with two jobs in `ci.yml`
+[#103](https://github.com/osloer-industries/typescript-node-template/pull/103) enforces "harness changes need
+maintainer approval" with two jobs in `ci.yml`
 (`guardrail-detect`, `harness-approval`) aggregated by `ci-passed`, and deliberately avoids rulesets
 because repository settings are not versioned and differ across the fleet.
 
@@ -69,7 +71,8 @@ Constraints:
    `ready_for_review`) the app reads that file **at the PR's base SHA** and the PR's changed files from
    the API (`GET /pulls/{n}/files`; fail closed at the 3000-file API limit), and matches them. It never
    checks out, installs or runs anything from the PR.
-3. **Approval keeps ADR 0012's UI.** `ci.yml` still runs `harness-approval`, which waits on the
+3. **Approval keeps [#103](https://github.com/osloer-industries/typescript-node-template/pull/103)'s UI.**
+   `ci.yml` still runs `harness-approval`, which waits on the
    `harness-approval` environment (required reviewer Thomas, no admin bypass), so approving stays one
    tap in GitHub, including mobile. The app does not trust that job's result. It looks up the PR head
    SHA's `pull_request` workflow runs and their review history
@@ -178,7 +181,8 @@ the exposure window, and treat merges that relied on them as needing manual revi
 
 ## Alternatives considered
 
-- **Keep ADR 0012 as is** — rejected: a PR can disable its own gate.
+- **Keep the [#103](https://github.com/osloer-industries/typescript-node-template/pull/103) in-PR gate as is** —
+  rejected: a PR can disable its own gate.
 - **`pull_request_target` workflow posting the check** (this ADR's first draft) — rejected: zizmor's
   `dangerous-triggers` audit flags the trigger regardless of use, and `AGENTS.md` forbids the ignore
   comment it would need. Its safety would rest on review discipline alone.

@@ -34,9 +34,26 @@
     "no-await-in-loop": "error",
     "no-empty": ["error", { "allowEmptyCatch": false }],
     "typescript/require-await": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/only-throw-error": "error",
     "vitest/no-focused-tests": "error"
   },
   "overrides": [
+    {
+      "files": ["**/*.mjs"],
+      "rules": {
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-argument": "off"
+      }
+    },
     {
       "files": ["**/*.test.ts", "**/*.spec.ts", "scripts/**/*.test.mjs", "packages/**/*.test.mjs"],
       "rules": {
