@@ -117,7 +117,7 @@ describe("template GitHub workflow callers", () => {
       /sonar-analyze:[\s\S]*?\(\s*github\.event_name != 'pull_request' \|\|[\s\S]*?product-code-changed == 'true'[\s\S]*?workflows-changed == 'false'/u,
     );
 
-    expect(ciYaml).toMatch(/agent-files-guard:[\s\S]*?uses: osloer-industries/u);
+    expect(ciYaml).toMatch(/agent-files-guard:[\s\S]*?node-version-file: \.nvmrc/u);
     const agentGuardPattern = /agent-files-guard:[\s\S]*?(?=\n {2}quality:)/u;
     const agentGuardExec = agentGuardPattern.exec(ciYaml);
     const agentGuardBlock = agentGuardExec?.[0] ?? "";
@@ -149,12 +149,11 @@ describe("template GitHub workflow callers", () => {
     expect(ciYaml).toMatch(/id: fleet-adoption-base[\s\S]*?github\.event_name == 'schedule'/u);
   });
 
-  it("calls org agent-files-guard and gates ci-passed on it", () => {
+  it("runs agent-files-guard at org pin and gates ci-passed on it", () => {
     const ciYaml = readFileSync(new URL(CI_WORKFLOW, import.meta.url), "utf8");
     expect(ciYaml).toContain("agent-files-guard:");
-    expect(ciYaml).toContain(
-      "osloer-industries/.github/.github/workflows/agent-files-guard.yml@",
-    );
+    expect(ciYaml).toContain(".github/scripts/agent-files-guard.ts");
+    expect(ciYaml).toContain("ref: f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a # v0.1.19");
 
     const ciPassedIndex = ciYaml.indexOf("ci-passed:");
     expect(ciPassedIndex).toBeGreaterThan(-1);
