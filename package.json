@@ -18,7 +18,14 @@
   "engines": {
     "node": ">=24 <25"
   },
-  "packageManager": "npm@10.9.8",
+  "packageManager": "npm@11.19.1",
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": "11.19.1",
+      "onFail": "error"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "check": "npm run check:no-claude-md && npm run check:ts-only && npm run agents:check && npm run lint:deps && npm run lint:md && npm run lint:md-links && npm run precommit && npm run test:coverage && npm run build && npm run lint:knip",
