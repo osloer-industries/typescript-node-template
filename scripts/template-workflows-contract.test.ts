@@ -114,10 +114,7 @@ describe("template GitHub workflow callers", () => {
     const ciYaml = readCiWorkflowYaml();
 
     expect(ciYaml).toMatch(
-      /sonar-analyze:[\s\S]*?\(\s*github\.event_name != 'pull_request' \|\|[\s\S]*?product-code-changed == 'true'/u,
-    );
-    expect(ciYaml).toMatch(
-      /sonar-analyze:[\s\S]*?workflows-changed == 'false'[\s\S]*?product-code-changed == 'false'/u,
+      /sonar-analyze:[\s\S]*?\(\s*github\.event_name != 'pull_request' \|\|[\s\S]*?product-code-changed == 'true'[\s\S]*?workflows-changed == 'false'/u,
     );
     expect(ciYaml).toMatch(
       /sonar-zero-open-issues:[\s\S]*?product-code-changed == 'true' \|\|[\s\S]*?workflows-changed == 'false'/u,

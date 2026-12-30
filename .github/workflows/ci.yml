@@ -95,10 +95,7 @@ jobs:
       (
         github.event_name != 'pull_request' ||
         needs.ci-paths-scope.outputs.product-code-changed == 'true' ||
-        (
-          needs.ci-paths-scope.outputs.workflows-changed == 'false' &&
-          needs.ci-paths-scope.outputs.product-code-changed == 'false'
-        )
+        needs.ci-paths-scope.outputs.workflows-changed == 'false'
       )
     uses: osloer-industries/.github/.github/workflows/sonarqube-cloud-node.yml@f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a # v0.1.19
     with:
