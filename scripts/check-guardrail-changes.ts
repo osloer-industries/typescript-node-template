@@ -13,6 +13,7 @@ export const GUARDRAIL_PATH_PREFIXES = [
   "CODEOWNERS",
   "scripts/agents-check.ts",
   "scripts/check-fleet-adoption-doc.ts",
+  "scripts/fleet-adoption-workflow-diff.ts",
   "scripts/check-consuming-org-reusables-doc.ts",
   "scripts/refresh-fleet-adoption.ts",
   "scripts/fleet-adoption-publish-pr.ts",
