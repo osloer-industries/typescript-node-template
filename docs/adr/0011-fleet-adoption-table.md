@@ -27,9 +27,10 @@ into push-triggered `ci-passed`) is discovered only when CI breaks on `main`.
 
 1. Maintain **`docs/fleet-adoption.md`** as the source of truth for adoption state, pins, caveats,
    and links to implementing PRs or issues in each consuming repo.
-2. Require every change to **`.github/workflows/**`** or **`.github/actions/**`** in this template to
-   update `docs/fleet-adoption.md` in the same pull request, enforced by
-   `scripts/check-fleet-adoption-doc.ts` in CI (`fleet-adoption-doc` job, listed under `ci-passed`).
+2. Require changes that touch **org reusable pins** in **`.github/workflows/**`** or **`.github/actions/**`**
+   to update `docs/fleet-adoption.md` in the same pull request, enforced by
+   `scripts/check-fleet-adoption-doc.ts` (third-party `uses:` pin bumps alone do not require it). CI runs
+   the check in the `fleet-adoption-doc` job, listed under `ci-passed`.
 3. When adding or changing a template feature or org reusable, open or reference tracking work in
    each consuming repo and record links in the table.
 4. Optional helper: `scripts/print-fleet-adoption-matrix.ts` prints the row/column skeleton for
