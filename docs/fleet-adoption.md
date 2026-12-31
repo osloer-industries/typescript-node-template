@@ -21,14 +21,14 @@ merge-queue `merge_group` / scoped Sonar jobs; scheduled `auto-merge.yml` (`15 6
 
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
-| typescript-node-template | `36cc575b5e8d5b64d91b5d1bc7b3f7aead86c6ba` (`# v0.1.18`) |
+| typescript-node-template | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
 | lunch-money | *none* |
 | lunch-money-de-invest-sync | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | vakt | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | homeexchange-mcp | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
 | coast-fire-visualizer | *none* |
 | markdown-link-check | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| osloer-industries/.github | `36cc575b5e8d5b64d91b5d1bc7b3f7aead86c6ba` (`# v0.1.18`) |
+| osloer-industries/.github | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
 | expat-finance-hub | *none* |
 
 <!-- fleet-adoption:pin-snapshot:end -->
@@ -192,8 +192,10 @@ When you add or change a template feature or an org reusable in this repository:
 2. Open or reference a PR/issue in **each** consuming repository that should adopt the change.
 3. Record those links in the table column for that repo.
 
-CI enforces step 1 on pull requests: workflow or composite-action edits require
-`docs/fleet-adoption.md` in the same diff (`scripts/check-fleet-adoption-doc.ts`).
+CI enforces step 1 on pull requests when org reusable pins or composite actions change:
+`scripts/check-fleet-adoption-doc.ts` compares the PR diff to the base ref and requires
+`docs/fleet-adoption.md` in the same diff only for those harness edits (third-party
+`uses:` pin bumps alone do not require a hand-edited table; generated pin blocks refresh weekly).
 Weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) regenerates the pin
 snapshot and org reusable matrix blocks from the GitHub API (never on ordinary PR CI), then commits via
 [`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) when the doc changed. Regenerate locally with
