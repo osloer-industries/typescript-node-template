@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isRecord } from "./is-record.ts";
 import { assertShrinkOnly } from "./shrink-only-ratchet.ts";
 
 export { assertShrinkOnly } from "./shrink-only-ratchet.ts";
@@ -65,11 +66,11 @@ export function countSuppressions(rootDir: string): number {
 
 export function loadBaseline(baselinePath: string): SuppressionBaseline {
   const parsed: unknown = JSON.parse(readFileSync(baselinePath, "utf8"));
-  if (typeof parsed !== "object" || parsed === null) {
+  if (!isRecord(parsed)) {
     throw new Error("Invalid suppression baseline JSON");
   }
-  const version = Reflect.get(parsed, "version");
-  const total = Reflect.get(parsed, "total");
+  const version = parsed.version;
+  const total = parsed.total;
   if (version !== 1 || typeof total !== "number" || !Number.isInteger(total) || total < 0) {
     throw new Error("Invalid suppression baseline shape");
   }

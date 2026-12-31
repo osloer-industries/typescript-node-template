@@ -17,10 +17,9 @@ describe("evaluateDepcruiseGate", () => {
 
   it("rejects zero modules cruised", () => {
     const result = evaluateDepcruiseGate('{"summary":{"totalCruised":0,"error":0,"warn":0}}');
-    expect(result).toMatchObject({
-      ok: false,
-      message: expect.stringMatching(/0 modules/),
-    });
+    expect(result.ok).toBe(false);
+    const message = !result.ok ? result.message : "";
+    expect(message).toMatch(/0 modules/);
   });
 
   it("rejects missing totalCruised", () => {
@@ -35,12 +34,16 @@ describe("evaluateDepcruiseGate", () => {
 
   it("rejects non-object JSON", () => {
     const result = evaluateDepcruiseGate("[]");
-    expect(result).toMatchObject({ ok: false, message: expect.stringMatching(/not an object/) });
+    expect(result.ok).toBe(false);
+    const message = !result.ok ? result.message : "";
+    expect(message).toMatch(/not an object/);
   });
 
   it("rejects invalid summary shape", () => {
     const result = evaluateDepcruiseGate('{"summary":"bad"}');
-    expect(result).toMatchObject({ ok: false, message: expect.stringMatching(/summary was not an object/) });
+    expect(result.ok).toBe(false);
+    const message = !result.ok ? result.message : "";
+    expect(message).toMatch(/summary was not an object/);
   });
 });
 

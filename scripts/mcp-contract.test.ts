@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { copyTemplateFixture } from "./copy-template-fixture.ts";
+import { isRecord } from "./is-record.ts";
 import { applySetup, resolveSetupOptions } from "./setup-lib.ts";
 import { runNpm } from "./run-npm.ts";
 
@@ -20,6 +21,10 @@ type ConnectableMcpServer = {
   close(): Promise<void>;
 };
 
+function isUnknownFunction(value: unknown): value is (...args: unknown[]) => unknown {
+  return typeof value === "function";
+}
+
 type McpScaffold = {
   readonly tempDir: string;
   readonly createServer: () => ConnectableMcpServer;
@@ -29,24 +34,27 @@ type McpScaffold = {
 };
 
 function readFunctionExport(moduleValue: object, exportName: string): (...args: unknown[]) => unknown {
-  const exported = Reflect.get(moduleValue, exportName);
-  if (typeof exported !== "function") {
+  if (!isRecord(moduleValue)) {
+    throw new Error("Invalid module exports");
+  }
+  const exported = moduleValue[exportName];
+  if (!isUnknownFunction(exported)) {
     throw new Error(`Missing ${exportName} export`);
   }
   return exported;
 }
 
 function expectGreetingResult(value: unknown): GreetingResult {
-  if (typeof value !== "object" || value === null) {
+  if (!isRecord(value)) {
     throw new Error("Expected greeting result object");
   }
-  const contentValue = Reflect.get(value, "content");
+  const contentValue = value.content;
   if (!Array.isArray(contentValue)) throw new Error("Expected greeting content array");
   const content: GreetingResult["content"] = [];
   for (const entry of contentValue) {
-    if (typeof entry !== "object" || entry === null) throw new Error("Invalid greeting content entry");
-    const type = Reflect.get(entry, "type");
-    const text = Reflect.get(entry, "text");
+    if (!isRecord(entry)) throw new Error("Invalid greeting content entry");
+    const type = entry.type;
+    const text = entry.text;
     if (type !== "text" || typeof text !== "string") throw new Error("Invalid greeting text entry");
     content.push({ type: "text", text });
   }
@@ -54,18 +62,19 @@ function expectGreetingResult(value: unknown): GreetingResult {
 }
 
 function expectConnectableServer(value: unknown): ConnectableMcpServer {
-  if (typeof value !== "object" || value === null) throw new Error("Invalid MCP server");
-  const connect = Reflect.get(value, "connect");
-  const close = Reflect.get(value, "close");
+  if (!isRecord(value)) throw new Error("Invalid MCP server");
+  const connect = value.connect;
+  const close = value.close;
   if (typeof connect !== "function" || typeof close !== "function") {
     throw new Error("MCP server is missing connect/close");
   }
+  const server = value;
   return {
     connect: async (transport: unknown) => {
-      await Reflect.apply(connect, value, [transport]);
+      await connect.call(server, transport);
     },
     close: async () => {
-      await Reflect.apply(close, value, []);
+      await close.call(server);
     },
   };
 }

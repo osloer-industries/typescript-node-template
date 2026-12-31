@@ -1,0 +1,1 @@
+export { isRecord } from "../src/shared/is-record.ts";
