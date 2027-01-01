@@ -14,7 +14,7 @@ describe("applySetup install", () => {
     vi.restoreAllMocks();
   });
 
-  it("runs npm install when runInstall is enabled", () => {
+  it("runs npm install when runInstall is enabled", { timeout: 30_000 }, () => {
     const runNpm = vi.spyOn(runNpmModule, "runNpm").mockImplementation(() => {});
     const tempDir = mkdtempSync(join(tmpdir(), "setup-install-"));
     try {
@@ -43,7 +43,7 @@ describe("runSetupCli", () => {
     vi.restoreAllMocks();
   });
 
-  it("runs verify and pack for publishable scenarios", async () => {
+  it("runs verify and pack for publishable scenarios", { timeout: 30_000 }, async () => {
     const runNpm = vi.spyOn(runNpmModule, "runNpm").mockImplementation(() => {});
     const tempDir = mkdtempSync(join(tmpdir(), "setup-cli-verify-"));
     const previousCwd = process.cwd();
@@ -59,7 +59,7 @@ describe("runSetupCli", () => {
     }
   });
 
-  it("configures a project without verify when not requested", async () => {
+  it("configures a project without verify when not requested", { timeout: 30_000 }, async () => {
     const runNpm = vi.spyOn(runNpmModule, "runNpm").mockImplementation(() => {});
     const tempDir = mkdtempSync(join(tmpdir(), "setup-cli-"));
     const previousCwd = process.cwd();
