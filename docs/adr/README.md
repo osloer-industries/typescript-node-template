@@ -1,6 +1,8 @@
 # Architecture Decision Records
 
-We document significant technical decisions as short ADRs in this folder.
+We document significant technical decisions as short ADRs in this folder. They follow the
+[org ADR standard](https://github.com/osloer-industries/.github/blob/main/docs/adr/README.md), which also says when an
+external provider needs one.
 
 ## Format
 
