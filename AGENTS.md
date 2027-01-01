@@ -98,9 +98,8 @@ Markdown link checking uses the org fork
 (pinned in root `package.json` via a `github:…#tag` or `#commit` devDependency). Dependabot does not bump
 git dependencies; when the fork publishes a new annotated tag (or you need a commit before a tag exists),
 update the ref in `package.json`, run `npm install`, and commit the lockfile change.
-`npm run lint:md-links` uses `scripts/run-markdown-link-check.ts` so
-`ignorePatterns` in [`.markdown-link-check.json`](.markdown-link-check.json) apply (including Release Please
-compare URLs and sibling fleet-repo tracking links that are not reachable without a GitHub session).
+`npm run lint:md-links` runs the fork’s `markdown-link-check-repo` CLI with
+[`.markdown-link-check.json`](.markdown-link-check.json) (`ignorePatterns`, `skipDirectories`, and related options).
 
 ## Verification
 
