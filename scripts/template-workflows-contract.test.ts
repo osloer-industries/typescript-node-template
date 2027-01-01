@@ -116,6 +116,9 @@ describe("template GitHub workflow callers", () => {
     expect(ciYaml).toMatch(
       /sonar-analyze:[\s\S]*?\(\s*github\.event_name != 'pull_request' \|\|[\s\S]*?product-code-changed == 'true'[\s\S]*?workflows-changed == 'false'/u,
     );
+    expect(ciYaml).toMatch(
+      /sonar-zero-open-issues:[\s\S]*?product-code-changed == 'true' \|\|[\s\S]*?workflows-changed == 'false'/u,
+    );
 
     expect(ciYaml).toMatch(/agent-files-guard:[\s\S]*?uses: osloer-industries/u);
     const agentGuardPattern = /agent-files-guard:[\s\S]*?(?=\n {2}quality:)/u;
