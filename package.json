@@ -18,7 +18,14 @@
   "engines": {
     "node": ">=24 <25"
   },
-  "packageManager": "npm@10.9.8",
+  "packageManager": "npm@11.19.1",
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.19.1 <12",
+      "onFail": "error"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "check": "npm run check:no-claude-md && npm run check:ts-only && npm run agents:check && npm run lint:deps && npm run lint:md && npm run lint:md-links && npm run precommit && npm run test:evals && npm run test:coverage && npm run build && npm run lint:knip",
@@ -35,7 +42,7 @@
     "lint:knip": "knip",
     "lint:md": "markdownlint-cli2",
     "lint:md-links": "markdown-link-check-repo --config .markdown-link-check.json",
-    "lint:sonarjs": "node scripts/lint-sonarjs.mjs",
+    "lint:sonarjs": "node scripts/lint-sonarjs.ts",
     "prepare": "lefthook install",
     "setup": "node scripts/setup.ts",
     "test": "vitest run",
@@ -69,18 +76,18 @@
     "@fast-check/vitest": "0.6.2",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@osloer-industries/markdown-link-check": "github:osloer-industries/markdown-link-check#v4.0.0-osloer.1",
-    "@stryker-mutator/core": "10.1.1",
-    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
     "dependency-cruiser": "18.9.1",
     "fast-check": "4.11.1",
     "jscpd": "5.4.4",
-    "knip": "6.56.0",
+    "knip": "6.57.0",
     "lefthook": "2.3.3",
-    "markdownlint-cli2": "0.24.2",
-    "oxlint": "1.97.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "markdownlint-cli2": "0.25.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   }

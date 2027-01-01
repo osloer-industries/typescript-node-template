@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     include: [
       "src/**/*.test.ts",
-      "scripts/test-mcp.test.mjs",
+      "scripts/test-mcp.test.ts",
       "evals/**/*.eval.test.ts",
       "scripts/evals/load-tasks.test.ts",
     ],

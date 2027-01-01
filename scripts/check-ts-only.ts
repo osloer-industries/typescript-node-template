@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isNotAGitRepositoryError } from "./git-cli-errors.ts";
 import { isRecord } from "./is-record.ts";
-import { listJsPathsOnDisk } from "./list-untyped-js-on-disk.mjs";
+import { listJsPathsOnDisk } from "./list-untyped-js-on-disk.ts";
 import {
   assertAllowlistWriteShrinkOnly,
   assertTrackedPathsMatchAllowlist,
