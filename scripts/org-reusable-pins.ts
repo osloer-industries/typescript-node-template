@@ -72,7 +72,7 @@ function releaseTagParts(tag: string): [number, number, number] {
   const minor = Number(parts[1]);
   const patch = Number(parts[2]);
   if (!Number.isFinite(major) || !Number.isFinite(minor) || !Number.isFinite(patch)) {
-    throw new Error(`Invalid org reusable tag for comparison: ${tag}`);
+    throw new TypeError(`Invalid org reusable tag for comparison: ${tag}`);
   }
   return [major, minor, patch];
 }
