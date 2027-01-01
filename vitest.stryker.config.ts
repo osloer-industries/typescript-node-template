@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    globalSetup: ["scripts/vitest-global-setup.mjs"],
+    globalSetup: ["scripts/vitest-global-setup.ts"],
     isolate: true,
     fileParallelism: false,
     include: ["src/**/*.test.ts"],
