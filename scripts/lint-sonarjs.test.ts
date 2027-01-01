@@ -1,31 +1,35 @@
+import { type ExecFileSyncOptions } from "node:child_process";
+import type { PathLike } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("node:fs", async (importOriginal) => {
-  const actual = await importOriginal();
+  const actual = await importOriginal<typeof import("node:fs")>();
   return {
     ...actual,
-    existsSync: vi.fn(),
+    existsSync: vi.fn<(path: PathLike) => boolean>(),
   };
 });
 
 vi.mock("node:child_process", () => ({
-  spawnSync: vi.fn(),
+  spawnSync: vi.fn<typeof import("node:child_process").spawnSync>(),
 }));
 
 vi.mock("./run-npm.ts", () => ({
-  runNpm: vi.fn(),
+  runNpm: vi.fn<(args: readonly string[], options?: ExecFileSyncOptions) => void>(),
 }));
 
 const { existsSync } = await import("node:fs");
 const { spawnSync } = await import("node:child_process");
 const { runNpm } = await import("./run-npm.ts");
 const { ensureEslintSonarjsDependencies, eslintSonarjsInstallMarker, runLintSonarjs } = await import(
-  "./lint-sonarjs.mjs",
+  "./lint-sonarjs.ts",
 );
 
 describe("eslintSonarjsInstallMarker", () => {
   it("points at nested eslint package.json", () => {
-    expect(eslintSonarjsInstallMarker()).toMatch(/packages[/\\]eslint-sonarjs[/\\]node_modules[/\\]eslint[/\\]package\.json$/);
+    expect(eslintSonarjsInstallMarker()).toMatch(
+      /packages[/\\]eslint-sonarjs[/\\]node_modules[/\\]eslint[/\\]package\.json$/,
+    );
   });
 });
 

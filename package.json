@@ -18,7 +18,14 @@
   "engines": {
     "node": ">=24 <25"
   },
-  "packageManager": "npm@10.9.8",
+  "packageManager": "npm@11.19.1",
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.19.1 <12",
+      "onFail": "error"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "check": "npm run check:no-claude-md && npm run check:ts-only && npm run agents:check && npm run lint:deps && npm run lint:md && npm run lint:md-links && npm run precommit && npm run test:coverage && npm run build && npm run lint:knip",
@@ -35,7 +42,7 @@
     "lint:knip": "knip",
     "lint:md": "markdownlint-cli2",
     "lint:md-links": "markdown-link-check-repo --config .markdown-link-check.json",
-    "lint:sonarjs": "node scripts/lint-sonarjs.mjs",
+    "lint:sonarjs": "node scripts/lint-sonarjs.ts",
     "prepare": "lefthook install",
     "setup": "node scripts/setup.ts",
     "test": "vitest run",
