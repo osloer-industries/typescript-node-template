@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   collectPinsFromYamlFiles,
+  compareReleaseTags,
   summarizeRepositoryPins,
   type OrgReusablePinOccurrence,
 } from "./org-reusable-pins.ts";
@@ -59,7 +60,22 @@ export const FLEET_REPOSITORIES = [
     repo: "expat-finance-hub",
     defaultBranch: "main",
   },
+  {
+    label: "demo-repository",
+    owner: OSLOER_GITHUB_OWNER,
+    repo: "demo-repository",
+    defaultBranch: "main",
+  },
+  {
+    label: "expat-onboarding-agent",
+    owner: OSLOER_GITHUB_OWNER,
+    repo: "expat-onboarding-agent",
+    defaultBranch: "main",
+  },
 ] as const;
+
+/** Shown when the fleet refresh token cannot read workflow files for a repository. */
+export const FLEET_REPO_NOT_READABLE = "*not readable by sync token*";
 
 /** Stable row order for the org reusable × repo pin matrix. */
 export const ORG_REUSABLE_MATRIX_ROWS = [
@@ -86,13 +102,18 @@ export interface WorkflowFileContent {
 export interface FleetRepoPins {
   readonly label: string;
   readonly pins: OrgReusablePinOccurrence[];
+  readonly readable: boolean;
 }
+
+export type WorkflowFetchResult =
+  | { readonly access: "ok"; readonly files: WorkflowFileContent[] }
+  | { readonly access: "denied" };
 
 export type WorkflowContentFetcher = (
   owner: string,
   repo: string,
   defaultBranch: string,
-) => Promise<WorkflowFileContent[]>;
+) => Promise<WorkflowFetchResult>;
 
 function decodeGitHubContent(encoded: unknown): string {
   if (typeof encoded !== "string") {
@@ -126,7 +147,7 @@ function hasGitHubFileContent(value: unknown): value is { content: unknown } {
 async function gitHubGetJson(
   token: string,
   path: string,
-): Promise<unknown> {
+): Promise<{ kind: "ok"; body: unknown } | { kind: "missing" } | { kind: "denied"; status: number }> {
   const response = await fetch(`https://api.github.com${path}`, {
     headers: {
       Accept: "application/vnd.github+json",
@@ -135,22 +156,28 @@ async function gitHubGetJson(
     },
   });
   if (response.status === 404) {
-    return null;
+    return { kind: "missing" };
+  }
+  if (response.status === 401 || response.status === 403) {
+    return { kind: "denied", status: response.status };
   }
   if (!response.ok) {
     throw new Error(`GitHub API ${path} failed: ${response.status} ${response.statusText}`);
   }
-  return response.json();
+  return { kind: "ok", body: await response.json() };
 }
 
 export function createGitHubWorkflowFetcher(token: string): WorkflowContentFetcher {
   return async (owner, repo, defaultBranch) => {
     const listingPath = `/repos/${owner}/${repo}/contents/.github/workflows?ref=${encodeURIComponent(defaultBranch)}`;
     const listing = await gitHubGetJson(token, listingPath);
-    if (listing === null || !Array.isArray(listing)) {
-      return [];
+    if (listing.kind === "denied" || listing.kind === "missing") {
+      return { access: "denied", files: [] };
     }
-    const workflowEntries = listing.filter((entry): entry is { type: string; path: string } => {
+    if (!Array.isArray(listing.body)) {
+      return { access: "ok", files: [] };
+    }
+    const workflowEntries = listing.body.filter((entry): entry is { type: string; path: string } => {
       if (!isWorkflowListingEntry(entry)) {
         return false;
       }
@@ -166,17 +193,20 @@ export function createGitHubWorkflowFetcher(token: string): WorkflowContentFetch
           token,
           `/repos/${owner}/${repo}/contents/${record.path}?ref=${encodeURIComponent(defaultBranch)}`,
         );
-        if (!hasGitHubFileContent(fileMeta)) {
+        if (fileMeta.kind !== "ok" || !hasGitHubFileContent(fileMeta.body)) {
           return undefined;
         }
         return {
           relativePath: record.path,
-          content: decodeGitHubContent(fileMeta.content),
+          content: decodeGitHubContent(fileMeta.body.content),
         };
       }),
     );
 
-    return fileContents.filter((file): file is WorkflowFileContent => file !== undefined);
+    return {
+      access: "ok",
+      files: fileContents.filter((file): file is WorkflowFileContent => file !== undefined),
+    };
   };
 }
 
@@ -188,20 +218,29 @@ export function buildFleetRepoPins(
 ): Promise<FleetRepoPins[]> {
   return Promise.all(
     repoEntries.map(async (entry) => {
-      const files = await fetcher(entry.owner, entry.repo, entry.defaultBranch);
-      const pins = collectPinsFromYamlFiles(files);
-      return { label: entry.label, pins };
+      const fetched = await fetcher(entry.owner, entry.repo, entry.defaultBranch);
+      if (fetched.access === "denied") {
+        return { label: entry.label, pins: [], readable: false };
+      }
+      const pins = collectPinsFromYamlFiles(fetched.files);
+      return { label: entry.label, pins, readable: true };
     }),
   );
 }
 
 export function renderPinSnapshotTable(
+  repos: ReadonlyArray<FleetRepoPins>,
   summaries: ReadonlyArray<ReturnType<typeof summarizeRepositoryPins>>,
 ): string {
   const lines = [
     "| Repository | Org `.github` pin (comment) |",
     "| --- | --- |",
-    ...summaries.map((row) => `| ${row.label} | ${row.displayPin} |`),
+    ...summaries.map((row, index) => {
+      const repo = repos[index];
+      const pinCell =
+        repo !== undefined && !repo.readable ? FLEET_REPO_NOT_READABLE : row.displayPin;
+      return `| ${row.label} | ${pinCell} |`;
+    }),
   ];
   return lines.join("\n");
 }
@@ -214,25 +253,13 @@ function cellForReusable(
   if (matches.length === 0) {
     return FLEET_MATRIX_NONE;
   }
-  const tags = [...new Set(matches.map((pin) => pin.tag))].toSorted((left, right) =>
-    left.localeCompare(right),
-  );
+  const tags = [...new Set(matches.map((pin) => pin.tag))].toSorted(compareReleaseTags);
   if (tags.length === 1) {
     return `\`# ${tags[0] ?? ""}\``;
   }
-  const byFile = new Map<string, Set<string>>();
-  for (const pin of matches) {
-    const tagSet = byFile.get(pin.callerPath) ?? new Set<string>();
-    tagSet.add(pin.tag);
-    byFile.set(pin.callerPath, tagSet);
-  }
-  const parts = [...byFile.entries()].map(([path, tagSet]) => {
-    const fileTags = [...tagSet].toSorted((left, right) => left.localeCompare(right));
-    return fileTags.length === 1
-      ? `\`${path}\` \`# ${fileTags[0] ?? ""}\``
-      : `\`${path}\` mixed`;
-  });
-  return parts.join("; ");
+  const lowest = tags[0] ?? "";
+  const tagList = tags.map((tag) => `\`${tag}\``).join(", ");
+  return `\`# ${lowest}\` (mixed tags: ${tagList})`;
 }
 
 export function renderOrgReusableMatrix(repos: ReadonlyArray<FleetRepoPins>): string {
@@ -240,7 +267,9 @@ export function renderOrgReusableMatrix(repos: ReadonlyArray<FleetRepoPins>): st
   const header = `| ${["Org reusable", ...columns].join(" | ")} |`;
   const separator = `| ${["---", ...columns.map(() => "---")].join(" | ")} |`;
   const rows = ORG_REUSABLE_MATRIX_ROWS.map((reusable) => {
-    const cells = repos.map((repo) => cellForReusable(repo.pins, reusable));
+    const cells = repos.map((repo) =>
+      repo.readable ? cellForReusable(repo.pins, reusable) : FLEET_REPO_NOT_READABLE,
+    );
     return `| ${[reusable, ...cells].join(" | ")} |`;
   });
   return [header, separator, ...rows].join("\n");
@@ -275,7 +304,7 @@ export function renderGeneratedSections(
 } {
   const preamble = formatGeneratedBlockPreamble(generatedAtIso);
   const summaries = repos.map((repo) => summarizeRepositoryPins(repo.label, repo.pins));
-  const pinTable = renderPinSnapshotTable(summaries);
+  const pinTable = renderPinSnapshotTable(repos, summaries);
   const matrix = renderOrgReusableMatrix(repos);
   return {
     pinSnapshot: `${preamble}\n\n${pinTable}`,
@@ -297,7 +326,7 @@ export function buildFleetPinsFromFixtureMap(
 ): FleetRepoPins[] {
   return FLEET_REPOSITORIES.map((entry) => {
     const files = fixtureMap[entry.label] ?? [];
-    return { label: entry.label, pins: collectPinsFromYamlFiles([...files]) };
+    return { label: entry.label, pins: collectPinsFromYamlFiles([...files]), readable: true };
   });
 }
 

@@ -14,24 +14,41 @@ export interface OrgReusablePinOccurrence extends OrgReusablePin {
   readonly callerPath: string;
 }
 
+const ORG_REUSABLE_LINE_USES =
+  /^\s*uses:\s*osloer-industries\/\.github\/\.github\/workflows\/([^\s@]+)@([0-9a-f]{40})\s*#\s*(v[^\s]+)/u;
+
+/** Active workflow lines only (not YAML comments). */
+export function parseOrgReusablePinLine(line: string): OrgReusablePin | undefined {
+  const trimmed = line.trimStart();
+  if (trimmed.startsWith("#")) {
+    return undefined;
+  }
+  const match = ORG_REUSABLE_LINE_USES.exec(line);
+  if (match === null) {
+    return undefined;
+  }
+  const reusableName = match[1] ?? "";
+  const sha = match[2] ?? "";
+  const tag = match[3] ?? "";
+  if (reusableName.length === 0 || sha.length === 0 || tag.length === 0) {
+    return undefined;
+  }
+  return { workflowFile: reusableName, reusableName, sha, tag, sourceYaml: "" };
+}
+
 export function parseOrgReusablePinsFromYaml(
   yaml: string,
   callerPath: string,
 ): OrgReusablePinOccurrence[] {
   const pins: OrgReusablePinOccurrence[] = [];
-  for (const match of yaml.matchAll(ORG_REUSABLE_USES_PATTERN)) {
-    const reusableName = match[1] ?? "";
-    const sha = match[2] ?? "";
-    const tag = match[3] ?? "";
-    if (reusableName.length === 0 || sha.length === 0 || tag.length === 0) {
+  for (const line of yaml.split(/\r?\n/u)) {
+    const parsed = parseOrgReusablePinLine(line);
+    if (parsed === undefined) {
       continue;
     }
     pins.push({
       callerPath,
-      workflowFile: reusableName,
-      reusableName,
-      sha,
-      tag,
+      ...parsed,
       sourceYaml: callerPath,
     });
   }
@@ -46,6 +63,30 @@ export function collectPinsFromYamlFiles(
     all.push(...parseOrgReusablePinsFromYaml(file.content, file.relativePath));
   }
   return all;
+}
+
+function releaseTagParts(tag: string): [number, number, number] {
+  const stripped = tag.replace(/^v/u, "");
+  const parts = stripped.split(".");
+  const major = Number(parts[0]);
+  const minor = Number(parts[1]);
+  const patch = Number(parts[2]);
+  if (!Number.isFinite(major) || !Number.isFinite(minor) || !Number.isFinite(patch)) {
+    throw new Error(`Invalid org reusable tag for comparison: ${tag}`);
+  }
+  return [major, minor, patch];
+}
+
+export function compareReleaseTags(left: string, right: string): number {
+  const [lMajor, lMinor, lPatch] = releaseTagParts(left);
+  const [rMajor, rMinor, rPatch] = releaseTagParts(right);
+  if (lMajor !== rMajor) {
+    return lMajor - rMajor;
+  }
+  if (lMinor !== rMinor) {
+    return lMinor - rMinor;
+  }
+  return lPatch - rPatch;
 }
 
 export function assertUniformOrgReusablePin(pins: ReadonlyArray<OrgReusablePinOccurrence>): {
@@ -86,6 +127,14 @@ export interface RepoPinSummary {
   readonly displayPin: string;
 }
 
+function shaForTag(pins: ReadonlyArray<OrgReusablePinOccurrence>, tag: string): string {
+  const shas = [...new Set(pins.filter((pin) => pin.tag === tag).map((pin) => pin.sha))];
+  if (shas.length !== 1) {
+    return shas.toSorted((left, right) => left.localeCompare(right))[0] ?? "";
+  }
+  return shas[0] ?? "";
+}
+
 export function summarizeRepositoryPins(
   label: string,
   pins: ReadonlyArray<OrgReusablePinOccurrence>,
@@ -94,15 +143,8 @@ export function summarizeRepositoryPins(
     return { label, pins, displayPin: "*none*" };
   }
 
-  const tagToShas = new Map<string, Set<string>>();
-  for (const pin of pins) {
-    const shaSet = tagToShas.get(pin.tag) ?? new Set<string>();
-    shaSet.add(pin.sha);
-    tagToShas.set(pin.tag, shaSet);
-  }
-
-  const uniqueTags = [...tagToShas.keys()].toSorted((left, right) => left.localeCompare(right));
-  const uniqueShas = [...new Set(pins.map((p) => p.sha))];
+  const uniqueTags = [...new Set(pins.map((pin) => pin.tag))].toSorted(compareReleaseTags);
+  const uniqueShas = [...new Set(pins.map((pin) => pin.sha))];
 
   if (uniqueTags.length === 1 && uniqueShas.length === 1) {
     const tag = uniqueTags[0] ?? "";
@@ -110,21 +152,14 @@ export function summarizeRepositoryPins(
     return { label, pins, displayPin: `\`${sha}\` (\`# ${tag}\`)` };
   }
 
-  const byFile = new Map<string, OrgReusablePinOccurrence[]>();
-  for (const pin of pins) {
-    const list = byFile.get(pin.callerPath) ?? [];
-    list.push(pin);
-    byFile.set(pin.callerPath, list);
-  }
-  const fileSummaries = [...byFile.entries()].map(([path, filePins]) => {
-    const tags = [...new Set(filePins.map((p) => p.tag))];
-    const shas = [...new Set(filePins.map((p) => p.sha))];
-    if (tags.length === 1 && shas.length === 1) {
-      return `\`${path}\` \`# ${tags[0] ?? ""}\``;
-    }
-    return `\`${path}\` mixed tags`;
-  });
-  return { label, pins, displayPin: fileSummaries.join("; ") };
+  const lowestTag = uniqueTags[0] ?? "";
+  const lowestSha = shaForTag(pins, lowestTag);
+  const tagList = uniqueTags.map((tag) => `\`${tag}\``).join(", ");
+  return {
+    label,
+    pins,
+    displayPin: `\`${lowestSha}\` (\`# ${lowestTag}\`) (mixed tags: ${tagList})`,
+  };
 }
 
 export const TEMPLATE_CALLER_WORKFLOWS = [

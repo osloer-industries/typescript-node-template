@@ -33,6 +33,8 @@ const REPO_COLUMNS = [
   "markdown-link-check",
   "osloer-industries/.github",
   "expat-finance-hub",
+  "demo-repository",
+  "expat-onboarding-agent",
 ] as const;
 
 const header = ["Feature", ...REPO_COLUMNS].join(" | ");

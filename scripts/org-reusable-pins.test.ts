@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   assertUniformOrgReusablePin,
   collectPinsFromYamlFiles,
+  compareReleaseTags,
   parseOrgReusablePinsFromYaml,
   summarizeRepositoryPins,
 } from "./org-reusable-pins.js";
@@ -20,6 +21,25 @@ describe("org-reusable-pins", () => {
       "    uses: osloer-industries/.github/.github/workflows/ci.yml@short # v0.0.0",
     ].join("\n");
     expect(parseOrgReusablePinsFromYaml(yaml, CI_WORKFLOW_PATH)).toEqual([]);
+  });
+
+  it("ignores commented example pins", () => {
+    const yaml = [
+      "jobs:",
+      "  noop:",
+      "    steps:",
+      "      - run: echo",
+      "#       uses: osloer-industries/.github/.github/workflows/dependency-review.yml@accb4916d947045222d82f3c94126b187ccebca7 # v0.1.15",
+      "    uses: osloer-industries/.github/.github/workflows/ci-passed.yml@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v0.1.17",
+    ].join("\n");
+    const pins = parseOrgReusablePinsFromYaml(yaml, CI_WORKFLOW_PATH);
+    expect(pins).toHaveLength(1);
+    expect(pins[0]?.tag).toBe("v0.1.17");
+  });
+
+  it("orders release tags by semver", () => {
+    expect(compareReleaseTags("v0.1.19", "v0.1.13")).toBeGreaterThan(0);
+    expect(compareReleaseTags("v0.1.13", "v0.1.19")).toBeLessThan(0);
   });
 
   it("rejects mixed org reusable tags", () => {
@@ -60,7 +80,9 @@ describe("org-reusable-pins", () => {
         { relativePath: RELEASE_WORKFLOW_PATH, content: mixedRelease },
       ]),
     );
-    expect(mixed.displayPin).toContain("release.yml");
+    expect(mixed.displayPin).toContain("mixed tags");
+    expect(mixed.displayPin).toContain("v0.1.6");
+    expect(mixed.displayPin).toContain("v0.1.11");
 
     const empty = summarizeRepositoryPins("demo", []);
     expect(empty.displayPin).toBe("*none*");
