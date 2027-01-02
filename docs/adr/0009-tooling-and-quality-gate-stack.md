@@ -230,12 +230,14 @@ config in `.markdownlint-cli2.jsonc`; skipping markdown lint would allow broken 
 
 <!-- devDependency: @osloer-industries/markdown-link-check -->
 
-**Why chosen:** Link checking via org fork pinned by git tag in `package.json` (`npm run lint:md-links`);
-documented in `AGENTS.md` because Dependabot does not bump git-tag dependencies.
+**Why chosen:** Link checking via org fork pinned by git ref (tag or commit SHA) in `package.json`
+(`npm run lint:md-links`); documented in `AGENTS.md` because Dependabot does not bump git dependencies.
 
 **Alternatives considered:** Upstream `markdown-link-check`; no link checking.
 
 **Why they lost:** Fork carries org-specific fixes/tags; no link check allows dead links in harness docs.
+Pin `github:osloer-industries/markdown-link-check#…` at a tag or commit that includes the cheerio-free link
+parser and Node 24–compatible `markdown-link-check-repo` CLI (see fork `master` after PR #20).
 
 ### `agents:check` (npm script)
 

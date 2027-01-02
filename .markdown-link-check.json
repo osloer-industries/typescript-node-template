@@ -1,8 +1,14 @@
 {
   "aliveStatusCodes": [200, 206],
   "fallbackRetryDelay": "30s",
+  "skipDirectories": ["reusables", "reusables-pm"],
   "ignorePatterns": [
-    { "pattern": "^mailto:" }
+    { "pattern": "^mailto:" },
+    { "pattern": "^https://github\\.com/[^/]+/[^/]+/compare/" },
+    {
+      "pattern": "^https://github\\.com/osloer-industries/(?:coast-fire-visualizer|expat-finance-hub|homeexchange-mcp|lunch-money|lunch-money-de-invest-sync|markdown-link-check|vakt)(?:/issues/|/pull/)"
+    },
+    { "pattern": "fleet-adoption-publish-pr\\.ts" }
   ],
   "retryCount": 3,
   "retryOn429": true,

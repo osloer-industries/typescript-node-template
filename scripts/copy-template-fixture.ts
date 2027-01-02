@@ -33,6 +33,8 @@ const rootFiles = [
   "CONTRIBUTING.md",
   "README.md",
   "SECURITY.md",
+  "LICENSE",
+  "sonar-project.properties",
   ".github/pull_request_template.md",
 ] as const;
 
@@ -60,6 +62,7 @@ const jscpdFixturePaths = [
   ".github/workflows/pr-title.yml",
   ".github/workflows/release.yml",
   ".github/workflows/auto-merge.yml",
+  ".github/workflows/fleet-adoption-refresh.yml",
 ] as const;
 
 const pathGroups: readonly (readonly string[])[] = [
