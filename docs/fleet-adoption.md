@@ -3,13 +3,12 @@
 Deterministic map of [org reusable workflows](https://github.com/osloer-industries/.github/blob/main/docs/consuming-workflows.md)
 and template harness features across consuming repositories.
 
-**Verification date:** 2026-12-24 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
-`# v0.1.18` at `36cc575…` with `ci-paths-scope.yml`, org `agent-files-guard.yml`,
-merge-queue `merge_group` / scoped Sonar jobs; scheduled `auto-merge.yml` (`15 6,12,18 * * *` UTC) +
-`reviewer-environment: osloer-reviewer` on release/auto-merge org callers
-([#209](https://github.com/osloer-industries/typescript-node-template/pull/209),
-[`.github` #99](https://github.com/osloer-industries/.github/pull/99)) — tag
-[`v0.1.18`](https://github.com/osloer-industries/.github/releases/tag/v0.1.18);
+**Verification date:** 2026-01-01 (template org reusables at [`.github/workflows/ci.yml`](../.github/workflows/ci.yml);
+`# v0.1.19` at `f35fbfdd…`; org stack including `ci-paths-scope.yml`, `agent-files-guard.yml`, harness-approval
+([#103](https://github.com/osloer-industries/typescript-node-template/pull/103)); scheduled `auto-merge.yml`
+(`15 6,12,18 * * *` UTC) + `reviewer-environment: osloer-reviewer` on release/auto-merge org callers
+([#209](https://github.com/osloer-industries/typescript-node-template/pull/209)) — tag
+[`v0.1.19`](https://github.com/osloer-industries/.github/releases/tag/v0.1.19);
 `actions/setup-node` **v7.2.0** in `journey-e2e` and
 [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml)).
 
@@ -17,19 +16,21 @@ merge-queue `merge_group` / scoped Sonar jobs; scheduled `auto-merge.yml` (`15 6
 
 <!-- fleet-adoption:pin-snapshot:begin -->
 
-*Generated at 2026-12-24. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
+*Generated at 2027-01-01. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
 
 | Repository | Org `.github` pin (comment) |
 | --- | --- |
 | typescript-node-template | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
-| lunch-money | *none* |
-| lunch-money-de-invest-sync | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| vakt | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| homeexchange-mcp | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| coast-fire-visualizer | *none* |
+| lunch-money | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
+| lunch-money-de-invest-sync | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
+| vakt | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
+| homeexchange-mcp | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
+| coast-fire-visualizer | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
 | markdown-link-check | `8fc4cbb025b3f92b6da790d2ac5231824b60641f` (`# v0.1.13`) |
-| osloer-industries/.github | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
-| expat-finance-hub | *none* |
+| osloer-industries/.github | `4a87f11b8f048f6d0e97bcfeb1106bb238a57bca` (`# v0.1.17`) |
+| expat-finance-hub | `f35fbfddfbfb2fd4e8e7ec8ccd915c7f166e237a` (`# v0.1.19`) |
+| demo-repository | *not readable by sync token* |
+| expat-onboarding-agent | *not readable by sync token* |
 
 <!-- fleet-adoption:pin-snapshot:end -->
 
@@ -41,11 +42,13 @@ merge-queue `merge_group` / scoped Sonar jobs; scheduled `auto-merge.yml` (`15 6
 | lunch-money | Bun repo; `ci-paths-scope` + org stack on `main` |
 | lunch-money-de-invest-sync | Consolidated `ci.yml` on `main` |
 | vakt | Consolidated `ci.yml` on `main` |
-| homeexchange-mcp | Org stack on `main`; mixed pins until unified ([#111](https://github.com/osloer-industries/homeexchange-mcp/issues/111)) |
-| expat-finance-hub | Consolidated `ci.yml` on `main` |
-| coast-fire-visualizer | Next.js app; org `ci.yml` on `main` |
-| markdown-link-check | Legacy Actions; default branch `master` |
-| osloer-industries/.github | Publisher; latest tag at template pin snapshot |
+| homeexchange-mcp | Org stack on `main` at `# v0.1.19` ([#111](https://github.com/osloer-industries/homeexchange-mcp/issues/111)) |
+| expat-finance-hub | Consolidated `ci.yml` on `main` at `# v0.1.19` |
+| coast-fire-visualizer | Next.js app; org `ci.yml` on `main` at `# v0.1.19` |
+| markdown-link-check | Legacy Actions; default branch `master`; pins at `# v0.1.13` |
+| demo-repository | GitHub demo repo; included in fleet scan list — workflows unreadable until release app token lists repository |
+| expat-onboarding-agent | Agent app; fleet scan lists repo — **migrating** org reusables to `# v0.1.20` via [#11](https://github.com/osloer-industries/expat-onboarding-agent/pull/11) (unmerged) |
+| osloer-industries/.github | Publisher; consumes org `semantic-pull-request.yml` in `pr-title.yml` at `# v0.1.17` (not the fleet consumer pin `v0.1.19`) |
 
 Cell legend: **adopted** · **partial** · **migrating** · **not adopted** · **n/a**. Each cell is
 `state` — caveat — tracking (`not adopted, no tracking issue` only when the repo has issues disabled).
@@ -73,7 +76,7 @@ and `node-setup-smoke.yml`. Bun repos pass `package-manager: bun` on pins **≥ 
 | [`mutation-changed.yml`](https://github.com/osloer-industries/.github/blob/v0.1.7/.github/workflows/mutation-changed.yml) | `bun install` + configured mutation scripts | Still invokes **`node_modules/.bin/stryker`** |
 | [`node-setup-smoke.yml`](https://github.com/osloer-industries/.github/blob/v0.1.7/.github/workflows/node-setup-smoke.yml) | `bun install` + setup script via `bun run` | Default `scenarios-json` includes **`npm-package`** — trim for Bun |
 
-**lunch-money** (`main`, verified 2026-11-27) — org reusables at **`d357428…`**: `ci-paths-scope.yml`;
+**lunch-money** (`main`, verified 2026-01-01) — org reusables at **`f35fbfdd…` (`# v0.1.19`)**: `ci-paths-scope.yml`;
 `node-npm-quality.yml` with `package-manager: bun`; scoped `workflow-security.yml` / `codeql-javascript-typescript.yml`
 (artifact mode, `security-extended`); PR-only `sonarcloud-zero-issues.yml` in `ci-passed` `needs`
 (`sonar-zero-issues-job: sonar-zero-open-issues`; Sonar automatic analysis restored locally — no
@@ -93,23 +96,23 @@ matrix below.
 
 <!-- fleet-adoption:org-reusable-matrix:begin -->
 
-*Generated at 2026-12-24. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
+*Generated at 2027-01-01. Fleet pins in this block may lag other repositories by up to one week; only the weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) workflow updates it from the GitHub API.*
 
-| Org reusable | typescript-node-template | lunch-money | lunch-money-de-invest-sync | vakt | homeexchange-mcp | coast-fire-visualizer | markdown-link-check | osloer-industries/.github | expat-finance-hub |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| workflow-security.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| agent-files-guard.yml | `# v0.1.18` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
-| codeql-javascript-typescript.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| node-npm-quality.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| mutation-changed.yml | `# v0.1.18` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
-| node-setup-smoke.yml | `# v0.1.18` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* |
-| sonarqube-cloud-node.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| sonarcloud-zero-issues.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| ci-passed.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| semantic-pull-request.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | `# v0.1.8` | *none* |
-| dependency-review.yml | `# v0.1.18` | *none* | `# v0.1.13` | `# v0.1.13` | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* |
-| release-please.yml | `# v0.1.18` | *none* | `# v0.1.13` | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* |
-| auto-merge.yml | `# v0.1.18` | *none* | *none* | `# v0.1.13` | *none* | *none* | *none* | *none* | *none* |
+| Org reusable | typescript-node-template | lunch-money | lunch-money-de-invest-sync | vakt | homeexchange-mcp | coast-fire-visualizer | markdown-link-check | osloer-industries/.github | expat-finance-hub | demo-repository | expat-onboarding-agent |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| workflow-security.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| agent-files-guard.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | *none* | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| codeql-javascript-typescript.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| node-npm-quality.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| mutation-changed.yml | `# v0.1.19` | *none* | *none* | `# v0.1.19` | *none* | *none* | *none* | *none* | *none* | *not readable by sync token* | *not readable by sync token* |
+| node-setup-smoke.yml | `# v0.1.19` | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *none* | *not readable by sync token* | *not readable by sync token* |
+| sonarqube-cloud-node.yml | `# v0.1.19` | *none* | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| sonarcloud-zero-issues.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| ci-passed.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| semantic-pull-request.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | `# v0.1.17` | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| dependency-review.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.13` | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| release-please.yml | `# v0.1.19` | *none* | `# v0.1.19` | *none* | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
+| auto-merge.yml | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | `# v0.1.19` | *none* | *none* | `# v0.1.19` | *not readable by sync token* | *not readable by sync token* |
 
 <!-- fleet-adoption:org-reusable-matrix:end -->
 
@@ -201,6 +204,10 @@ CI enforces step 1 on pull requests when org reusable pins or composite actions 
 `uses:` pin bumps alone do not require a hand-edited table; generated pin blocks refresh weekly).
 Weekly [`fleet-adoption-refresh.yml`](../.github/workflows/fleet-adoption-refresh.yml) regenerates the pin
 snapshot and org reusable matrix blocks from the GitHub API (never on ordinary PR CI), then commits via
-[`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) when the doc changed. Regenerate locally with
-`node scripts/refresh-fleet-adoption.ts` when needed (`FLEET_ADOPTION_GITHUB_TOKEN` or `GITHUB_TOKEN` with org read).
+[`fleet-adoption-publish-pr.ts`](../scripts/fleet-adoption-publish-pr.ts) when the doc changed. The scan lists every
+repository in `FLEET_REPOSITORIES` (`scripts/refresh-fleet-adoption.ts`); repositories missing from the release app
+`create-github-app-token` `repositories:` allow-list show as **not readable by sync token** until
+`demo-repository` and `expat-onboarding-agent` are added alongside the existing nine fleet repos. Regenerate locally with
+`node scripts/refresh-fleet-adoption.ts` when needed (`FLEET_ADOPTION_GITHUB_TOKEN` or `GITHUB_TOKEN` with matching
+read access).
 Blank row/column scaffold: `node scripts/print-fleet-adoption-matrix.ts`.

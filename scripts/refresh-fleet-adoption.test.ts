@@ -5,6 +5,7 @@ import {
   buildFleetPinsFromFixtureMap,
   buildFleetRepoPins,
   createGitHubWorkflowFetcher,
+  FLEET_REPO_NOT_READABLE,
   formatGeneratedBlockPreamble,
   isSafeGitHubWorkflowPath,
   ORG_MATRIX_BEGIN,
@@ -53,9 +54,9 @@ describe("refresh-fleet-adoption", () => {
     expect(pinSnapshot).toContain("# v0.1.11");
     expect(orgMatrix).toContain("workflow-security.yml");
     expect(orgMatrix).toContain("homeexchange-mcp");
-    expect(orgMatrix).toContain("`# v0.1.6`");
-    expect(orgMatrix).toContain("`# v0.1.11`");
-    expect(orgMatrix).toContain("security.yml");
+    expect(orgMatrix).toContain("mixed tags");
+    expect(orgMatrix).toContain("`v0.1.6`");
+    expect(orgMatrix).toContain("`v0.1.11`");
   });
 
   it("builds fleet repo pins from a custom fetcher", async () => {
@@ -63,9 +64,9 @@ describe("refresh-fleet-adoption", () => {
     const pins = await buildFleetRepoPins(async (_owner, repo) => {
       await Promise.resolve();
       if (repo === TEMPLATE_REPO) {
-        return [{ relativePath: CI_WORKFLOW_FIXTURE, content: templateCi }];
+        return { access: "ok", files: [{ relativePath: CI_WORKFLOW_FIXTURE, content: templateCi }] };
       }
-      return [];
+      return { access: "ok", files: [] };
     }, [
       {
         label: TEMPLATE_REPO,
@@ -75,6 +76,24 @@ describe("refresh-fleet-adoption", () => {
       },
     ]);
     expect(pins[0]?.pins.length).toBeGreaterThan(0);
+    expect(pins[0]?.readable).toBe(true);
+  });
+
+  it("marks repositories the token cannot read", async () => {
+    const pins = await buildFleetRepoPins(async () => {
+      await Promise.resolve();
+      return { access: "denied", files: [] };
+    }, [
+      {
+        label: "demo-repository",
+        owner: OSLOER_OWNER,
+        repo: "demo-repository",
+        defaultBranch: "main",
+      },
+    ]);
+    expect(pins[0]?.readable).toBe(false);
+    const matrix = renderOrgReusableMatrix(pins);
+    expect(matrix).toContain(FLEET_REPO_NOT_READABLE);
   });
 
   it("replaces only marked generated blocks", () => {
@@ -138,8 +157,8 @@ describe("createGitHubWorkflowFetcher", () => {
       "fetch",
       vi.fn(() => Promise.resolve(new Response(null, { status: 404 }))),
     );
-    const files = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
-    expect(files).toEqual([]);
+    const result = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
+    expect(result).toEqual({ access: "denied", files: [] });
   });
 
   it("skips unsafe listing entries and decodes workflow content", async () => {
@@ -175,10 +194,14 @@ describe("createGitHubWorkflowFetcher", () => {
         return Promise.resolve(new Response("missing", { status: 404 }));
       }),
     );
-    const files = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
-    expect(files).toHaveLength(1);
-    expect(files[0]?.relativePath).toBe(CI_WORKFLOW_FIXTURE);
-    expect(files[0]?.content).toBe(yamlBody);
+    const result = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
+    expect(result.access).toBe("ok");
+    if (result.access !== "ok") {
+      throw new Error("expected ok access");
+    }
+    expect(result.files).toHaveLength(1);
+    expect(result.files[0]?.relativePath).toBe(CI_WORKFLOW_FIXTURE);
+    expect(result.files[0]?.content).toBe(yamlBody);
   });
 
   it("throws when GitHub file content is not base64 text", async () => {
@@ -212,8 +235,17 @@ describe("createGitHubWorkflowFetcher", () => {
         return Promise.resolve(new Response("missing", { status: 404 }));
       }),
     );
-    const files = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
-    expect(files).toEqual([]);
+    const result = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
+    expect(result).toEqual({ access: "ok", files: [] });
+  });
+
+  it("treats GitHub auth errors as not readable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response(null, { status: 403, statusText: "Forbidden" }))),
+    );
+    const result = await createGitHubWorkflowFetcher("token")(OSLOER_OWNER, "demo", "main");
+    expect(result).toEqual({ access: "denied", files: [] });
   });
 
   it("surfaces GitHub API errors", async () => {
