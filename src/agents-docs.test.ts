@@ -125,6 +125,19 @@ describe("agent documentation contract", () => {
     expect(typeof checkFast).toBe("string");
     expect(checkFast).toContain(AGENTS_CHECK_SCRIPT);
     expect(checkFast).toContain("lint:deps");
+    expect(checkFast).toContain("test:evals");
+  });
+
+  it("includes test:evals in npm run check", () => {
+    const scripts = parsePackageJsonScripts(packageJson);
+    const check = Reflect.get(scripts, "check");
+    expect(typeof check).toBe("string");
+    expect(check).toContain("test:evals");
+  });
+
+  it("links evals documentation from AGENTS.md", () => {
+    expect(agentsMd).toMatch(/docs\/evals\.md/);
+    expect(agentsMd).toMatch(/`evals\//);
   });
 
   it("includes SonarJS, duplication, and knip gates in npm run check", () => {

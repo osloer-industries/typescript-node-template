@@ -10,6 +10,8 @@ export default defineConfig({
       "src/**/*.test.ts",
       "scripts/**/*.test.ts",
       "scripts/**/*.e2e.test.ts",
+      "evals/**/*.test.ts",
+      "evals/**/*.eval.test.ts",
       "packages/eslint-sonarjs/**/*.test.mjs",
     ],
     coverage: {
@@ -18,6 +20,7 @@ export default defineConfig({
       include: [
         "src/**/*.ts",
         "scripts/**/*.ts",
+        "evals/**/*.ts",
         "packages/eslint-sonarjs/eslint.config.mjs",
         "packages/eslint-sonarjs/run.mjs",
         "packages/eslint-sonarjs/list-enabled-rules.mjs",
@@ -27,6 +30,9 @@ export default defineConfig({
         "src/**/*.test.ts",
         "src/**/*.spec.ts",
         "scripts/**/*.test.ts",
+        "scripts/**/*.test.mjs",
+        "evals/**/*.test.ts",
+        "evals/**/*.eval.test.ts",
         "scripts/vitest-global-setup.ts",
         "packages/**/*.test.mjs",
       ],

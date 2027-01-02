@@ -29,3 +29,4 @@
 /scripts/oxlint-plugin-osloer.ts @osloer-industries/platform
 /scripts/agent-hooks/ @osloer-industries/platform
 /packages/eslint-sonarjs/ @osloer-industries/platform
+/evals/ @osloer-industries/platform

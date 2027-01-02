@@ -60,6 +60,7 @@ Review `SETUP.md`, update repository URLs in `package.json`, then remove `SETUP.
 
 Further patterns (provider-neutral):
 
+- [Eval tasks](docs/evals.md) — oracle-graded `evals/` scaffold and opt-in Langfuse model lane
 - [MCP stdio smoke test](docs/mcp-stdio-smoke-test.md) — credential-free handshake after build
 - [MCP account data and agents](docs/mcp-account-data-agents.md) — approval-gated writes and redaction
 - [Playwright vs CI installs](docs/playwright-ci-dependencies.md) — keep `--ignore-scripts` in CI
@@ -76,6 +77,7 @@ Further patterns (provider-neutral):
 | `npm run typecheck` | Check types without emitting files |
 | `npm test` | Run unit tests |
 | `npm run test:coverage` | Test and enforce coverage thresholds |
+| `npm run test:evals` | Oracle-graded eval tasks under `evals/` |
 | `npm run test:mutation` | Stryker mutation testing on `src/` (80% break threshold; separate from `check`) |
 | `npm run build` | Compile to `dist/` |
 | `npm run agents:check` | Validate agent guidance paths, npm scripts, and shared skills |

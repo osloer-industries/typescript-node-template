@@ -60,6 +60,7 @@ const jscpdFixturePaths = [
   ".github/workflows/pr-title.yml",
   ".github/workflows/release.yml",
   ".github/workflows/auto-merge.yml",
+  ".github/workflows/evals-model.yml",
 ] as const;
 
 const pathGroups: readonly (readonly string[])[] = [
@@ -90,6 +91,16 @@ const pathGroups: readonly (readonly string[])[] = [
     "scripts/git-list-changed-paths.ts",
     "scripts/suppression-baseline.json",
     "scripts/fixture-vitest.config.ts",
+    "scripts/evals/load-tasks.ts",
+    "scripts/evals/load-tasks.test.ts",
+  ],
+  [
+    "evals/README.md",
+    "evals/oracle.eval.test.ts",
+    "evals/tasks/slugify-basic/task.json",
+    "evals/tasks/slugify-basic/oracle.ts",
+    "evals/tasks/slugify-basic/grader.ts",
+    "evals/tasks/slugify-basic/slugify-lib.ts",
   ],
   [
     "src/index.ts",
@@ -131,6 +142,7 @@ function buildFixtureTsconfig(repoRoot: string): string {
         "scripts/**/*.ts",
         "scripts/**/*.mts",
         "scripts/**/*.d.ts",
+        "evals/**/*.ts",
         "vitest.config.ts",
       ],
       exclude: ["dist", "coverage", "node_modules"],
