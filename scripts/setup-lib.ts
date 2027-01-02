@@ -12,8 +12,8 @@ export type SetupScenario = "plugin" | "mcp" | "npm-package" | "cli";
 
 export interface SetupProfile {
   description: string;
-  source: string;
-  test: string;
+  /** Repo-relative path → file content written by `applySetup`. */
+  files: Record<string, string>;
   publishable?: boolean;
   bin?: boolean;
   dependencies?: Record<string, string>;
@@ -153,6 +153,14 @@ await runGeneratedTestMcpCli(import.meta.url, process.argv[1], import.meta.dirna
 
 const scenariosWithSharedConventions: ReadonlySet<SetupScenario> = new Set(["mcp", "cli", "npm-package"]);
 
+export function writeProfileFiles(baseDir: string, files: Record<string, string>): void {
+  for (const [relativePath, content] of Object.entries(files)) {
+    const destination = join(baseDir, relativePath);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, content);
+  }
+}
+
 export function writeSharedConventionFiles(baseDir: string): void {
   const sharedDir = join(baseDir, "src", "shared");
   mkdirSync(sharedDir, { recursive: true });
@@ -188,21 +196,24 @@ export function writeMcpSmokeScripts(baseDir: string): void {
 export const profiles = {
   plugin: {
     description: "Provider-neutral plugin package",
-    source: `export interface PluginContext { log(message: string): void; }
+    files: {
+      "src/index.ts": `export interface PluginContext { log(message: string): void; }
 export interface Plugin { name: string; activate(context: PluginContext): void; }
 export function createPlugin(name: string): Plugin {
   return { name, activate(context) { context.log(\`\${name} activated\`); } };
 }
 `,
-    test: `import { describe, expect, it, vi } from "vitest";
+      "src/index.test.ts": `import { describe, expect, it, vi } from "vitest";
 import { createPlugin } from "./index.js";
 describe("createPlugin", () => { it("activates", () => { const log = vi.fn<(message: string) => void>(); const plugin = createPlugin("example"); plugin.activate({ log }); expect(log).toHaveBeenCalledWith("example activated"); }); });
-`
+`,
+    },
   },
   mcp: {
     description: "Model Context Protocol stdio server",
     dependencies: { "@modelcontextprotocol/sdk": "1.32.2", "zod": "4.6.7" },
-    source: `import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+    files: {
+      "src/index.ts": `import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { AppError } from "./shared/errors.js";
@@ -263,7 +274,7 @@ export async function runEntry(
 }
 await runEntry(import.meta.url, process.argv[1] ?? "");
 `,
-    test: `import { describe, expect, it, vi } from "vitest";
+      "src/index.test.ts": `import { describe, expect, it, vi } from "vitest";
 import * as fc from "fast-check";
 import { createGreetingResult, createServer, connectStdio, handleGreetTool, parseGreetName, parseGreetNameResult, runEntry, shouldRunMain } from "./index.js";
 const sampleGreetName = "Oslo";
@@ -310,13 +321,15 @@ describe("MCP server", () => {
     );
   });
 });
-`
+`,
+    },
   },
   "npm-package": {
     description: "Publishable npm library",
     publishable: true,
     dependencies: { "zod": "4.6.7" },
-    source: `import { z } from "zod";
+    files: {
+      "src/index.ts": `import { z } from "zod";
 import { AppError } from "./shared/errors.js";
 import { err, ok, type Result } from "./shared/result.js";
 
@@ -346,7 +359,7 @@ export function slugify(value: string): string {
   return result.value;
 }
 `,
-    test: `import { describe, expect, it } from "vitest";
+      "src/index.test.ts": `import { describe, expect, it } from "vitest";
 import { slugify, slugifyResult } from "./index.js";
 describe("slugify", () => {
   it("normalizes text", () => expect(slugify(" Hello, TypeScript! ")).toBe("hello-typescript"));
@@ -359,14 +372,16 @@ describe("slugify", () => {
     });
   });
 });
-`
+`,
+    },
   },
   cli: {
     description: "Command-line application",
     publishable: true,
     bin: true,
     dependencies: { "zod": "4.6.7" },
-    source: `#!/usr/bin/env node
+    files: {
+      "src/index.ts": `#!/usr/bin/env node
 import { z } from "zod";
 import { AppError } from "./shared/errors.js";
 import { err, ok, type Result } from "./shared/result.js";
@@ -414,7 +429,7 @@ export function runEntry(
 }
 runEntry(process.argv.slice(2), import.meta.url, process.argv[1] ?? "");
 `,
-    test: `import { describe, expect, it, vi } from "vitest";
+      "src/index.test.ts": `import { describe, expect, it, vi } from "vitest";
 import { formatGreeting, parseGreetingArgs, parseGreetingArgsResult, runCli, runEntry, shouldRunCli } from "./index.js";
 const sampleName = "Oslo";
 const helloSample = "Hello, Oslo!";
@@ -459,7 +474,8 @@ describe("runEntry", () => {
     expect(startCli).toHaveBeenCalledWith(["Oslo"]);
   });
 });
-`
+`,
+    },
   },
 } satisfies Record<SetupScenario, SetupProfile>;
 
@@ -638,8 +654,7 @@ export function applySetup(
     delete scripts["test:mcp"];
   }
   writeFileSync(join(baseDir, packageJsonFileName), `${JSON.stringify(pkg, null, 2)}\n`);
-  writeFileSync(join(baseDir, "src/index.ts"), selected.profile.source);
-  writeFileSync(join(baseDir, "src/index.test.ts"), selected.profile.test);
+  writeProfileFiles(baseDir, selected.profile.files);
   if (scenariosWithSharedConventions.has(selected.scenario)) {
     writeSharedConventionFiles(baseDir);
   }
