@@ -1,3 +1,16 @@
+---
+adr: "0005"
+title: "CI reusables in org `.github`, repo-shaped config in the template"
+status: accepted
+created: 2026-11-05
+updated: 2026-12-25
+changelog:
+  - date: 2026-11-05
+    summary: Accepted org `.github` vs template placement ADR (#68).
+  - date: 2026-12-25
+    summary: Backfill YAML frontmatter (fleet ADR standard phase 1).
+---
+
 # ADR 0005: CI reusables in org `.github`, repo-shaped config in the template
 
 ## Status

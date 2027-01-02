@@ -1,3 +1,18 @@
+---
+adr: "0010"
+title: Agent and local working files are not committed
+status: accepted
+created: 2026-11-15
+updated: 2026-12-25
+changelog:
+  - date: 2026-11-15
+    summary: Accepted ADR and org agent-files-guard enforcement.
+  - date: 2026-11-16
+    summary: Document local CLAUDE.md switching AGENTS.md off.
+  - date: 2026-12-25
+    summary: Add YAML frontmatter (fleet ADR standard phase 1).
+---
+
 # ADR 0010: Agent and local working files are not committed
 
 ## Status

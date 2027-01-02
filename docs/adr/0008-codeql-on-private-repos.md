@@ -1,3 +1,18 @@
+---
+adr: "0008"
+title: CodeQL on private repositories
+status: proposed
+created: 2026-11-05
+updated: 2026-12-25
+changelog:
+  - date: 2026-11-05
+    summary: Proposed initial ADR scaffold (awaiting Thomas).
+  - date: 2026-11-26
+    summary: Link org reusable bump and private-repo CodeQL artifact mode.
+  - date: 2026-12-25
+    summary: Add YAML frontmatter (fleet ADR standard phase 1).
+---
+
 # ADR 0008: CodeQL on private repositories
 
 ## Status

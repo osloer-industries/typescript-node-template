@@ -1,3 +1,16 @@
+---
+adr: "0012"
+title: Result for expected errors and Zod at every boundary
+status: accepted
+created: 2026-12-23
+updated: 2026-12-25
+changelog:
+  - date: 2026-12-23
+    summary: Accepted Result and Zod boundary conventions (#210).
+  - date: 2026-12-25
+    summary: Add YAML frontmatter (fleet ADR standard phase 1).
+---
+
 # ADR 0012: Result for expected errors and Zod at every boundary
 
 ## Status

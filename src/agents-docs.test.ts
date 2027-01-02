@@ -79,6 +79,30 @@ describe("agent documentation contract", () => {
     }
   });
 
+  it.each(listAdrMarkdownFilenames())("ADR %s has fleet YAML frontmatter", (filename) => {
+    const statusRe = /^(?:proposed|accepted|deprecated|superseded)$/u;
+    const dateLineRe = /^created: \d{4}-\d{2}-\d{2}$/mu;
+    const updatedLineRe = /^updated: \d{4}-\d{2}-\d{2}$/mu;
+    const adrId = filename.slice(0, 4);
+    const body = readFileSync(new URL(filename, adrDirUrl), "utf8");
+    expect(body).toMatch(/^---\n/u);
+    const frontmatterEnd = body.indexOf("\n---\n", 4);
+    expect(frontmatterEnd).toBeGreaterThan(0);
+    const frontmatter = body.slice(4, frontmatterEnd);
+    expect(frontmatter).toContain(`adr: "${adrId}"`);
+    expect(frontmatter).toMatch(/^title: .+/mu);
+    const statusMatch = /^status: (\S+)/mu.exec(frontmatter);
+    expect(statusMatch?.[1]).toMatch(statusRe);
+    expect(frontmatter).toMatch(dateLineRe);
+    expect(frontmatter).toMatch(updatedLineRe);
+    expect(frontmatter).toContain("changelog:\n");
+    const frontmatterLines = frontmatter.split("\n");
+    expect(
+      frontmatterLines.some((line) => /^\s+-\s+date: \d{4}-\d{2}-\d{2}$/u.test(line)),
+    ).toBe(true);
+    expect(frontmatterLines.some((line) => /^\s+summary: /u.test(line))).toBe(true);
+  });
+
   it("documents every root devDependency in ADR 0009", () => {
     const names = readDevDependencyNames(packageJson);
     expect.assertions(names.length);

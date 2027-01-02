@@ -1,3 +1,16 @@
+---
+adr: "0004"
+title: Workflow security via zizmor and checksum-verified actionlint
+status: accepted
+created: 2026-11-05
+updated: 2026-12-25
+changelog:
+  - date: 2026-11-05
+    summary: Accepted zizmor and actionlint workflow security ADR (#68).
+  - date: 2026-12-25
+    summary: Backfill YAML frontmatter (fleet ADR standard phase 1).
+---
+
 # ADR 0004: Workflow security via zizmor and checksum-verified actionlint
 
 ## Status
